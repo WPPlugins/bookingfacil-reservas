@@ -1,0 +1,352 @@
+/**
+ * Estilos específicos de la pantalla de Reservas y Calendario (Scheduler)
+ */
+
+/* Scheduler / Calendario Grid */
+.wp-booking-scheduler-grid {
+    display: grid;
+    grid-template-columns: 220px 1fr; /* Columna fija para unidades, columna flexible para el grid de días */
+    min-width: 800px;
+}
+
+.wp-booking-scheduler-sidebar {
+    background: #f6f7f7;
+    border-right: 1px solid #dcdcde;
+    z-index: 12;
+}
+
+.wp-booking-scheduler-timeline {
+    overflow-x: auto;
+}
+
+.wp-booking-scheduler-header {
+    display: flex;
+    background: #f6f7f7;
+    border-bottom: 2px solid #dcdcde;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.wp-booking-scheduler-row {
+    display: flex;
+    border-bottom: 1px solid #f0f0f1;
+    min-height: 55px;
+    position: relative;
+}
+
+/* Encabezado lateral e ítems laterales */
+.wp-booking-scheduler-sidebar-header {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    padding: 0 15px;
+    font-weight: bold;
+    border-bottom: 2px solid #dcdcde;
+}
+
+.wp-booking-scheduler-sidebar-row {
+    height: 55px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 15px;
+    border-bottom: 1px solid #f0f0f1;
+    box-sizing: border-box;
+}
+
+.wp-booking-scheduler-sidebar-row.unit-type-header {
+    background: #e2e4e7;
+    font-weight: bold;
+    font-size: 13px;
+    color: #1d2327;
+    height: 35px;
+    padding-left: 10px;
+    justify-content: center;
+}
+
+.wp-booking-scheduler-sidebar-row.physical-unit-row {
+    padding-left: 25px;
+    background: #fff;
+    font-size: 13px;
+    color: #50575e;
+}
+
+/* Celdas del Calendario (Días) */
+.wp-booking-scheduler-cells-row {
+    display: flex;
+    position: relative;
+    height: 55px;
+    background: #fff;
+    box-sizing: border-box;
+}
+
+.wp-booking-scheduler-cells-row.unit-type-header-cells {
+    background: #f1f3f5;
+    height: 35px;
+}
+
+.wp-booking-scheduler-day-column {
+    width: 40px;
+    min-width: 40px;
+    border-right: 1px solid #f0f0f1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: #50575e;
+    box-sizing: border-box;
+}
+
+.wp-booking-scheduler-day-column.weekend {
+    background: #f9f9fb;
+}
+
+.wp-booking-scheduler-day-column.today {
+    background: #e8f5ff;
+    font-weight: bold;
+    color: #007cba;
+}
+
+.wp-booking-scheduler-day-header-cell {
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    border-right: 1px solid #dcdcde;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    box-sizing: border-box;
+}
+
+.wp-booking-scheduler-day-header-cell.weekend {
+    background: #f0f0f1;
+}
+
+.wp-booking-scheduler-day-header-cell.today {
+    background: #d0ebff;
+    color: #005a87;
+    font-weight: bold;
+    border-bottom: 2px solid #007cba;
+}
+
+/* Bloques de reserva posicionados de forma absoluta */
+.wp-booking-scheduler-reservation-block {
+    position: absolute;
+    height: 38px;
+    top: 8px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 10px;
+    font-size: 11px;
+    font-weight: 500;
+    color: #1d2327;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    cursor: pointer;
+    overflow: hidden;
+    z-index: 5;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    box-sizing: border-box;
+}
+
+.wp-booking-scheduler-reservation-block:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+    z-index: 8;
+}
+
+.wp-booking-scheduler-reservation-block .block-guest {
+    font-weight: bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: block;
+}
+
+.wp-booking-scheduler-reservation-block .block-dates {
+    font-size: 9px;
+    opacity: 0.8;
+    display: block;
+}
+
+.wp-booking-scheduler-reservation-block.confirmed {
+    background: #e7f4ec;
+    border: 1px solid #107c41;
+    color: #0e6231;
+}
+
+.wp-booking-scheduler-reservation-block.pending_payment {
+    background: #fdf6e2;
+    border: 1px solid #b25e00;
+    color: #854600;
+}
+
+.wp-booking-scheduler-reservation-block.blocked {
+    background: #f0f0f1;
+    border: 1px solid #787c82;
+    color: #2c3338;
+}
+
+.wp-booking-scheduler-reservation-block.maintenance-block {
+    background: #fff3cd;
+    border: 1px solid #e67e22;
+    color: #7d3c00;
+    background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 4px,
+        rgba(230, 126, 34, 0.15) 4px,
+        rgba(230, 126, 34, 0.15) 8px
+    );
+}
+
+/* Barra de reservas pendientes de asignación */
+#wp-booking-pending-assignment-list .pending-badge {
+    background: #fff;
+    border: 1px solid #ffb900;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+#wp-booking-pending-assignment-list .pending-badge:hover {
+    background: #fff8e5;
+    border-color: #d89f00;
+}
+
+/* Scheduler / Calendario Grid en Oscuro */
+.wp-booking-saas-container .wp-booking-scheduler-grid {
+    background: #18181b !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 8px !important;
+    overflow: hidden !important;
+    overflow-x: auto !important;
+}
+
+.wp-booking-saas-container .wp-booking-scheduler-sidebar {
+    background: #18181b !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.wp-booking-saas-container .wp-booking-scheduler-sidebar-header {
+    background: #18181b !important;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+}
+
+.wp-booking-saas-container .wp-booking-scheduler-sidebar-row {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important;
+    background: transparent !important;
+    color: #e4e4e7 !important;
+}
+
+.wp-booking-saas-container .wp-booking-scheduler-sidebar-row.unit-type-header {
+    background: rgba(255, 255, 255, 0.03) !important;
+    color: #ffffff !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.wp-booking-saas-container .wp-booking-scheduler-sidebar-row.physical-unit-row {
+    background: transparent !important;
+    color: #a1a1aa !important;
+}
+
+.wp-booking-saas-container .wp-booking-scheduler-header {
+    background: #18181b !important;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.wp-booking-saas-container .wp-booking-scheduler-day-header-cell {
+    border-right: 1px solid rgba(255, 255, 255, 0.04) !important;
+    color: #a1a1aa !important;
+    background: transparent !important;
+}
+
+.wp-booking-saas-container .wp-booking-scheduler-day-header-cell.weekend {
+    background: rgba(255, 255, 255, 0.01) !important;
+}
+
+.wp-booking-saas-container .wp-booking-scheduler-day-header-cell.today {
+    background: rgba(0, 180, 185, 0.1) !important;
+    color: #00b4b9 !important;
+    border-bottom: 2px solid #00b4b9 !important;
+}
+
+.wp-booking-saas-container .wp-booking-scheduler-cells-row {
+    background: transparent !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important;
+}
+
+.wp-booking-saas-container .wp-booking-scheduler-cells-row.unit-type-header-cells {
+    background: rgba(255, 255, 255, 0.02) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.wp-booking-saas-container .wp-booking-scheduler-day-column {
+    border-right: 1px solid rgba(255, 255, 255, 0.04) !important;
+    background: transparent !important;
+}
+
+.wp-booking-saas-container .wp-booking-scheduler-day-column.weekend {
+    background: rgba(255, 255, 255, 0.01) !important;
+}
+
+.wp-booking-saas-container .wp-booking-scheduler-day-column.today {
+    background: rgba(0, 180, 185, 0.08) !important;
+}
+
+/* Bloques de reserva estilizados */
+.wp-booking-saas-container .wp-booking-scheduler-reservation-block.confirmed {
+    background: rgba(16, 124, 65, 0.15) !important;
+    border: 1px solid #107c41 !important;
+    color: #4ade80 !important;
+}
+
+.wp-booking-saas-container .wp-booking-scheduler-reservation-block.pending_payment {
+    background: rgba(178, 94, 0, 0.15) !important;
+    border: 1px solid #b25e00 !important;
+    color: #fbbf24 !important;
+}
+
+.wp-booking-saas-container .wp-booking-scheduler-reservation-block.blocked {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    color: #a1a1aa !important;
+}
+
+.wp-booking-saas-container .wp-booking-scheduler-reservation-block.maintenance-block {
+    background: rgba(230, 126, 34, 0.15) !important;
+    border: 1px solid #e67e22 !important;
+    color: #fb923c !important;
+    background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 4px,
+        rgba(230, 126, 34, 0.1) 4px,
+        rgba(230, 126, 34, 0.1) 8px
+    ) !important;
+}
+
+/* Estilos específicos de selects de filtros para evitar cortes de texto en Mac */
+#wp-booking-filter-status-select,
+#wp-booking-filter-unit-select {
+    height: 35px !important;
+    line-height: 33px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    padding-left: 10px !important;
+    padding-right: 36px !important;
+    box-sizing: border-box !important;
+    vertical-align: middle !important;
+    font-size: 13px !important;
+}

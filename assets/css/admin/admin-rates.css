@@ -1,0 +1,109 @@
+.wp-booking-rates-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.wp-booking-rates-selector {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 280px;
+    flex: 1;
+}
+
+.wp-booking-rates-select-input {
+    min-width: 250px;
+    flex: 1;
+    height: 40px !important;
+    line-height: 1.5 !important;
+    background: #121215 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #fff !important;
+    border-radius: 8px !important;
+    padding: 6px 12px !important;
+    outline: none !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    transition: all 0.2s ease !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+    box-sizing: border-box !important;
+}
+
+.wp-booking-rates-select-input:focus {
+    border-color: #00b4b9 !important;
+    box-shadow: 0 0 0 2px rgba(0, 180, 185, 0.2) !important;
+}
+
+.wp-booking-rates-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.wp-booking-rates-btn-primary {
+    background: linear-gradient(135deg, #00b4b9 0%, #00f2fe 100%) !important;
+    color: #09090b !important;
+    border: none !important;
+    border-radius: 8px !important;
+    padding: 10px 20px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    box-shadow: 0 4px 12px rgba(0, 180, 185, 0.2) !important;
+    transition: all 0.2s ease !important;
+    line-height: 20px !important;
+    text-decoration: none !important;
+    vertical-align: middle !important;
+}
+
+.wp-booking-rates-btn-primary span {
+    vertical-align: middle;
+    margin-right: 4px;
+    font-size: 14px;
+}
+
+.wp-booking-rates-btn-primary:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 16px rgba(0, 180, 185, 0.35) !important;
+    opacity: 0.95 !important;
+}
+
+.wp-booking-rates-btn-primary:active {
+    transform: translateY(0) !important;
+}
+
+.wp-booking-rates-btn-secondary {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+    border-radius: 8px !important;
+    padding: 9px 20px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+    line-height: 20px !important;
+    text-decoration: none !important;
+    vertical-align: middle !important;
+}
+
+.wp-booking-rates-btn-secondary span {
+    vertical-align: middle;
+    margin-right: 4px;
+    font-size: 14px;
+}
+
+.wp-booking-rates-btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+    color: #ffffff !important;
+}

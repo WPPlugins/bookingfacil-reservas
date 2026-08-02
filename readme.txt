@@ -1,0 +1,118 @@
+=== BookingFacil Reservations for Accommodations ===
+Contributors: pabloaronnabookingfacil
+Tags: booking, reservations, accommodation, payments, saas
+Requires at least: 5.8
+Tested up to: 7.0
+Requires PHP: 7.4
+Stable tag: 1.2.14
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Accept online guest reservations for your accommodations and manage rates, availability, payments, and confirmations from WordPress.
+
+== Description ==
+
+BookingFacil Reservations for Accommodations connects WordPress accommodation websites with the BookingFacil SaaS platform. It lets property owners manage accommodation units, rates, availability, reservations, guests, and payment settings from WordPress.
+
+Features include:
+
+* Accommodation unit, rate, and availability management.
+* Reservations, booking blocks, and guest CRM.
+* Mercado Pago integration for online payments.
+* Shortcodes to display a search form and accommodation catalog on any page.
+* Housekeeping reporting.
+* Discount coupons.
+
+== Installation ==
+
+1. Upload the plugin folder to `/wp-content/plugins/`, or install the ZIP through the WordPress Plugins screen.
+2. Activate the plugin through the WordPress Plugins screen.
+3. Go to “BookingFacil > License” and follow the steps to connect the site to the BookingFacil service.
+4. Configure your property in “BookingFacil > Settings”.
+
+== Frequently Asked Questions ==
+
+= Do I need a license? =
+
+Yes. The plugin requires an active BookingFacil subscription to synchronize accommodations, rates, and reservations with the central service.
+
+= Can I use the plugin without Mercado Pago? =
+
+Yes. You can enable pay-at-property or bank transfer as alternative payment methods.
+
+= Where is my data stored? =
+
+Accommodation, rate, and reservation data are synchronized with the BookingFacil service. The plugin stores the license API key and email in the WordPress options table.
+
+== External services ==
+
+This plugin connects to the following external services:
+
+* **BookingFacil SaaS**: required to provide accommodation management, availability, reservations, license validation, and optional telemetry.
+  * The plugin sends the site URL, configured property and reservation data, the license email and API key, and an installation identifier when needed to validate the license, synchronize the property, or process a reservation. If the administrator explicitly opts in to telemetry, it also sends the site name, administrator email, WordPress version, and plugin version.
+  * Service terms: https://bookingfacil.com.ar/terminos
+  * Privacy policy: https://bookingfacil.com.ar/privacidad
+* **iCalendar (iCal) feeds**: used to provide accommodation availability feeds that property owners may optionally import into third-party calendar services, such as Airbnb or Booking.com.
+  * The plugin provides a BookingFacil-hosted `.ics` feed URL containing availability and booking-blocking dates for an accommodation unit. The plugin does not send data directly to third-party calendar services; data is shared with them only if the property owner manually adds the feed URL to those services.
+  * Privacy policy: https://bookingfacil.com.ar/privacidad
+* **Mercado Pago**: used only when the administrator enables Mercado Pago payment processing or tests Mercado Pago credentials.
+  * The plugin sends the merchant access token to Mercado Pago to verify the connected merchant account. When the administrator clicks "Test connection", the access token is sent to the `https://api.mercadopago.com/users/me` endpoint. Guest payment data is processed by Mercado Pago during payment flows.
+  * Terms of service: https://www.mercadopago.com.ar/ayuda/terminos-y-condiciones_299
+  * Privacy policy: https://www.mercadopago.com.ar/privacidad/declaracion-privacidad
+* **Cloudflare Turnstile**: optional anti-bot protection for the public booking form when a Turnstile site key is configured by the BookingFacil service.
+  * When the booking form is displayed, the visitor’s browser loads Cloudflare’s Turnstile script and sends the data required by Cloudflare to evaluate the challenge.
+  * Terms of service: https://www.cloudflare.com/terms/
+  * Privacy policy: https://www.cloudflare.com/privacypolicy/
+* **WhatsApp**: optional contact links for property owners and guests.
+  * When a visitor or administrator selects a WhatsApp contact link, their browser is redirected to `https://api.whatsapp.com/send` (or `https://wa.me`) with the configured phone number and the message text. No data is sent to WhatsApp until the link is selected.
+  * Terms of service: https://www.whatsapp.com/legal/terms-of-service
+  * Privacy policy: https://www.whatsapp.com/legal/privacy-policy
+
+== Screenshots ==
+
+1. Integrated availability search form.
+2. Accommodation unit view.
+3. Accommodation unit editor.
+4. Confirmed reservation.
+5. Booking calendar view.
+6. Reservation view.
+7. Payment methods.
+8. Housekeeping control.
+
+== Changelog ==
+
+= 1.2.14 =
+* Removed remote image URLs from shortcode examples in the integration page.
+* Removed inline <style> blocks from frontend QR payment status and moved spinner animation to frontend-common.css.
+* Adjusted guest booking email subject/body to indicate "pending payment" status when the booking is not yet confirmed.
+
+= 1.2.13 =
+* Replaced remote sample asset URLs in admin integration examples and placeholders with local relative paths.
+* Renamed localized JavaScript global variables to use the bookingFacil prefix (bookingFacilConfig, bookingFacilProxy, bookingFacilAdminFetch) complying with WordPress.org guidelines.
+* Removed hardcoded fallback phone numbers from WhatsApp actions.
+
+= 1.2.12 =
+* Fixed loading of administrative styles and scripts on plugin submenu pages.
+
+= 1.2.11 =
+* Updated the plugin identity and English directory metadata.
+* Sanitized proxied query parameters and JSON request bodies.
+* Documented external services.
+* Removed the unnecessary translation loading call for WordPress.org.
+
+= 1.2.10 =
+* Responsive layout improvements for accommodation cards.
+
+== Upgrade Notice ==
+
+= 1.2.14 =
+* Addresses WordPress.org review feedback: shortcode examples no longer reference remote images; all localized JS objects use the plugin prefix.
+
+= 1.2.13 =
+* Fixes remote asset call warnings and updates JavaScript global variable naming to comply with WordPress.org review requirements.
+
+= 1.2.12 =
+* Fixes administrative styles and scripts on plugin submenu pages.
+
+= 1.2.11 =
+* Recommended update with directory metadata, security, and external service documentation improvements.

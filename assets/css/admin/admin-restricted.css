@@ -1,0 +1,90 @@
+.wp-booking-restricted-container {
+    max-width: 700px;
+    margin: 40px auto;
+    background-color: #09090b;
+    color: #f8f9fa;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    border-radius: 12px;
+    padding: 40px 30px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    text-align: center;
+}
+
+.wp-booking-restricted-title {
+    font-size: 26px;
+    font-weight: 800;
+    margin: 0 0 10px 0;
+    background: linear-gradient(135deg, #00b4b9 0%, #00f2fe 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+}
+
+.wp-booking-restricted-subtitle {
+    color: #a1a1aa;
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 0 0 30px 0;
+}
+
+.wp-booking-restricted-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    text-align: left;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 25px 0;
+    margin-bottom: 30px;
+}
+
+@media (max-width: 600px) {
+    .wp-booking-restricted-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .wp-booking-restricted-col:first-child {
+        border-right: none !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding-bottom: 20px;
+        padding-right: 0 !important;
+    }
+}
+
+.wp-booking-restricted-col h3 {
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+}
+
+.wp-booking-restricted-col p {
+    color: #a1a1aa;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.wp-booking-restricted-btn {
+    background: linear-gradient(135deg, #00b4b9 0%, #00d2fe 100%);
+    border: none;
+    border-radius: 8px;
+    color: #09090b !important;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 12px 36px;
+    cursor: pointer;
+    display: inline-block;
+    text-decoration: none;
+    transition: all 0.2s ease-in-out;
+    box-shadow: 0 4px 15px rgba(0, 180, 185, 0.3);
+}
+
+.wp-booking-restricted-btn:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 6px 20px rgba(0, 180, 185, 0.5);
+    transform: translateY(-1px);
+}

@@ -1,0 +1,3273 @@
+# Copyright (C) 2026 BookingFacil
+# This file is distributed under the same license as the BookingFacil Reservations for Accommodations package.
+msgid ""
+msgstr ""
+"Project-Id-Version: BookingFacil Reservations for Accommodations\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/bookingfacil-reservas\n"
+"POT-Creation-Date: 2026-07-23 14:08-0300\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Poedit-KeywordsList: __;_e;_ex:1,2c;_n:1,2;_n_noop:1,2;_nx:1,2,4c;_nx_noop:1,2,3c;_x:1,2c;esc_attr__;esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+
+#: shortcodes.php:190
+msgid "Reservas online no disponibles"
+msgstr ""
+
+#: shortcodes.php:191
+msgid ""
+"En este momento el sistema de reservas online de Booking Facil no esta "
+"activo para este establecimiento. Para consultar disponibilidad, tarifas y "
+"realizar una reserva, te recomendamos contactarte directamente."
+msgstr ""
+
+#: shortcodes.php:196
+msgid "Consultar por WhatsApp"
+msgstr ""
+
+#: shortcodes.php:199
+msgid "Enviar email"
+msgstr ""
+
+#: shortcodes.php:347
+msgid "No hay unidades de alojamiento disponibles actualmente."
+msgstr ""
+
+#: shortcodes.php:407 shortcodes.php:654
+msgid "Atención:"
+msgstr ""
+
+#: shortcodes.php:407 shortcodes.php:654
+msgid ""
+"Estamos en modo catálogo. Consultá disponibilidad y tarifas directamente por "
+"WhatsApp."
+msgstr ""
+
+#: shortcodes.php:440
+#, php-format
+msgid "Capacidad: %d adultos, %d niños"
+msgstr ""
+
+#: shortcodes.php:448
+msgid "Incluido"
+msgstr ""
+
+#: shortcodes.php:460
+msgid "noche"
+msgstr ""
+
+#: shortcodes.php:462
+msgid "Consultar tarifa"
+msgstr ""
+
+#: shortcodes.php:473
+msgid "Consultar WhatsApp"
+msgstr ""
+
+#: shortcodes.php:477
+msgid "Reservar Online"
+msgstr ""
+
+#: shortcodes.php:486
+msgid "No hay unidades disponibles para mostrar"
+msgstr ""
+
+#: shortcodes.php:487
+msgid ""
+"Verificá que las unidades tengan un precio base mayor a cero y stock de "
+"inventario disponible. Si usás tarifas por temporada, el sistema ahora "
+"también las utiliza como fallback."
+msgstr ""
+
+#: shortcodes.php:490
+msgid "Diagnóstico para administrador:"
+msgstr ""
+
+#: shortcodes.php:491
+#, php-format
+msgid "Propiedad: %s (ID: %d)"
+msgstr ""
+
+#: shortcodes.php:492
+#, php-format
+msgid "Unidades recibidas: %d"
+msgstr ""
+
+#: shortcodes.php:494
+msgid "La API no devolvió unidades. Revisá la configuración del alojamiento."
+msgstr ""
+
+#: shortcodes.php:499
+msgid "Unidad"
+msgstr ""
+
+#: shortcodes.php:500
+msgid "base_price"
+msgstr ""
+
+#: shortcodes.php:501
+msgid "inventory"
+msgstr ""
+
+#: shortcodes.php:502
+msgid "Tarifas"
+msgstr ""
+
+#: shortcodes.php:503
+msgid "Precio efectivo"
+msgstr ""
+
+#: shortcodes.php:504
+msgid "Stock efectivo"
+msgstr ""
+
+#: shortcodes.php:513
+msgid "Sin nombre"
+msgstr ""
+
+#: shortcodes.php:523
+msgid "Unidad mostrada = precio efectivo > 0 y stock efectivo > 0."
+msgstr ""
+
+#: shortcodes.php:661 includes/elementor/widgets/search-widget.php:135
+msgid "Buscar Disponibilidad"
+msgstr ""
+
+#: shortcodes.php:666
+msgid "Fechas de Estadía"
+msgstr ""
+
+#: shortcodes.php:668
+msgid "Seleccione Entrada - Salida"
+msgstr ""
+
+#: shortcodes.php:677 includes/elementor/widgets/search-widget.php:142
+msgid "Adultos"
+msgstr ""
+
+#: shortcodes.php:690 shortcodes.php:806
+#: includes/elementor/widgets/search-widget.php:146
+msgid "Niños"
+msgstr ""
+
+#: shortcodes.php:702 includes/elementor/widgets/search-widget.php:150
+msgid "Buscar"
+msgstr ""
+
+#: shortcodes.php:709
+msgid "Filtros Avanzados"
+msgstr ""
+
+#: shortcodes.php:717
+msgid "Precio por noche (ARS)"
+msgstr ""
+
+#: shortcodes.php:719
+msgid "Min"
+msgstr ""
+
+#: shortcodes.php:721
+msgid "Max"
+msgstr ""
+
+#: shortcodes.php:727
+msgid "Amenidades"
+msgstr ""
+
+#: shortcodes.php:776
+msgid "Completar Reserva"
+msgstr ""
+
+#: shortcodes.php:787
+msgid "Fecha de Entrada *"
+msgstr ""
+
+#: shortcodes.php:791
+msgid "Fecha de Salida *"
+msgstr ""
+
+#: shortcodes.php:798
+msgid "Adultos *"
+msgstr ""
+
+#: shortcodes.php:814
+msgid "Unidades *"
+msgstr ""
+
+#: shortcodes.php:820
+msgid "Consultar Disponibilidad"
+msgstr ""
+
+#: shortcodes.php:832
+msgid "Servicios adicionales"
+msgstr ""
+
+#: shortcodes.php:839
+msgid "Método de Pago *"
+msgstr ""
+
+#: shortcodes.php:842
+msgid "Calculando tarifas y opciones disponibles..."
+msgstr ""
+
+#: shortcodes.php:852 includes/admin-pages/guests.php:94
+#: includes/admin-pages/reservations.php:276
+msgid "Nombre y Apellido *"
+msgstr ""
+
+#: shortcodes.php:858 includes/admin-pages/dashboard.php:450
+#: includes/admin-pages/guests.php:99 includes/admin-pages/reservations.php:281
+msgid "Correo Electrónico *"
+msgstr ""
+
+#: shortcodes.php:862
+msgid "WhatsApp / Teléfono *"
+msgstr ""
+
+#: shortcodes.php:871
+msgid "Confirmar Reserva"
+msgstr ""
+
+#: shortcodes.php:875
+msgid "Volver a fechas"
+msgstr ""
+
+#: includes/admin-menu.php:11
+msgid "Booking Fácil - Unidades Habitacionales"
+msgstr ""
+
+#: includes/admin-menu.php:23 includes/admin-menu.php:24
+#: includes/admin-pages/units.php:21
+msgid "Unidades Habitacionales"
+msgstr ""
+
+#: includes/admin-menu.php:33 includes/admin-menu.php:34
+#: includes/admin-pages/rates.php:19
+msgid "Tarifas y Disponibilidad"
+msgstr ""
+
+#: includes/admin-menu.php:43 includes/admin-pages/services.php:19
+msgid "Gestión de Servicios"
+msgstr ""
+
+#: includes/admin-menu.php:44 includes/admin-pages/units.php:40
+msgid "Servicios"
+msgstr ""
+
+#: includes/admin-menu.php:53 includes/admin-menu.php:54
+#: includes/admin-pages/reservations.php:19
+msgid "Reservas y Bloqueos"
+msgstr ""
+
+#: includes/admin-menu.php:63
+msgid "Huéspedes / CRM"
+msgstr ""
+
+#: includes/admin-menu.php:64
+msgid "Huéspedes"
+msgstr ""
+
+#: includes/admin-menu.php:73
+msgid "Limpieza / Housekeeping"
+msgstr ""
+
+#: includes/admin-menu.php:74
+msgid "Limpieza"
+msgstr ""
+
+#: includes/admin-menu.php:83
+msgid "Configuración de Métodos de Pago"
+msgstr ""
+
+#: includes/admin-menu.php:84
+msgid "Métodos de pago"
+msgstr ""
+
+#: includes/admin-menu.php:93
+msgid "Mis Pagos y Facturas"
+msgstr ""
+
+#: includes/admin-menu.php:94 includes/admin-pages/subscription-payments.php:21
+msgid "Pagos y Facturas"
+msgstr ""
+
+#: includes/admin-menu.php:103 includes/admin-pages/coupons.php:24
+msgid "Cupones de Descuento"
+msgstr ""
+
+#: includes/admin-menu.php:104
+msgid "Cupones"
+msgstr ""
+
+#: includes/admin-menu.php:113 includes/admin-pages/integration.php:21
+msgid "Integración en el Sitio"
+msgstr ""
+
+#: includes/admin-menu.php:114
+msgid "Integración"
+msgstr ""
+
+#: includes/admin-menu.php:123 includes/admin-pages/support.php:19
+msgid "Soporte y Ayuda"
+msgstr ""
+
+#: includes/admin-menu.php:124
+msgid "Soporte"
+msgstr ""
+
+#: includes/admin-menu.php:133 includes/admin-pages/config.php:314
+msgid "Configuración General"
+msgstr ""
+
+#: includes/admin-menu.php:134 includes/elementor/widgets/search-widget.php:44
+#: includes/elementor/widgets/catalog-widget.php:44
+msgid "Configuración"
+msgstr ""
+
+#: includes/admin-menu.php:143
+msgid "Licencia SaaS"
+msgstr ""
+
+#: includes/admin-menu.php:144
+msgid "Licencia"
+msgstr ""
+
+#: includes/admin-menu.php:469
+msgid ""
+"Debes iniciar sesión en WordPress como administrador para activar tu "
+"licencia."
+msgstr ""
+
+#: includes/admin-menu.php:470
+msgid "Acceso Restringido"
+msgstr ""
+
+#: includes/admin-menu.php:480
+msgid "Parámetros de activación incompletos."
+msgstr ""
+
+#: includes/admin-menu.php:481
+msgid "Error"
+msgstr ""
+
+#: includes/elementor/widgets/search-widget.php:21
+msgid "Booking Fácil - Buscador"
+msgstr ""
+
+#: includes/elementor/widgets/search-widget.php:53
+msgid ""
+"Este widget muestra el formulario de búsqueda de disponibilidad de Booking "
+"Fácil. No requiere configuración adicional."
+msgstr ""
+
+#: includes/elementor/widgets/search-widget.php:63
+#: includes/elementor/widgets/catalog-widget.php:63
+msgid "Estilo"
+msgstr ""
+
+#: includes/elementor/widgets/search-widget.php:72
+msgid "Fondo del buscador"
+msgstr ""
+
+#: includes/elementor/widgets/search-widget.php:92
+msgid "Color de fondo del formulario"
+msgstr ""
+
+#: includes/elementor/widgets/search-widget.php:104
+msgid "Efecto flotante"
+msgstr ""
+
+#: includes/elementor/widgets/search-widget.php:106
+#: includes/elementor/widgets/catalog-widget.php:106
+msgid "Sí"
+msgstr ""
+
+#: includes/elementor/widgets/search-widget.php:107
+#: includes/elementor/widgets/catalog-widget.php:107
+msgid "No"
+msgstr ""
+
+#: includes/elementor/widgets/search-widget.php:131
+msgid "Vista previa: Booking Fácil - Buscador"
+msgstr ""
+
+#: includes/elementor/widgets/search-widget.php:138
+msgid "Fechas de estadía"
+msgstr ""
+
+#: includes/elementor/widgets/search-widget.php:154
+msgid ""
+"En el sitio público este widget mostrará el buscador funcional de Booking "
+"Fácil."
+msgstr ""
+
+#: includes/elementor/widgets/catalog-widget.php:21
+msgid "Booking Fácil - Catálogo"
+msgstr ""
+
+#: includes/elementor/widgets/catalog-widget.php:53
+msgid ""
+"Este widget muestra el catálogo de unidades de Booking Fácil. No requiere "
+"configuración adicional."
+msgstr ""
+
+#: includes/elementor/widgets/catalog-widget.php:72
+msgid "Fondo del catálogo"
+msgstr ""
+
+#: includes/elementor/widgets/catalog-widget.php:92
+msgid "Color de fondo de las tarjetas"
+msgstr ""
+
+#: includes/elementor/widgets/catalog-widget.php:104
+msgid "Efecto flotante en tarjetas"
+msgstr ""
+
+#: includes/elementor/widgets/catalog-widget.php:131
+msgid "Vista previa: Booking Fácil - Catálogo"
+msgstr ""
+
+#: includes/elementor/widgets/catalog-widget.php:134
+msgid "Nombre del Alojamiento"
+msgstr ""
+
+#: includes/elementor/widgets/catalog-widget.php:137
+#: includes/elementor/widgets/catalog-widget.php:149
+msgid "Imagen de la unidad"
+msgstr ""
+
+#: includes/elementor/widgets/catalog-widget.php:139
+msgid "Unidad de ejemplo 1"
+msgstr ""
+
+#: includes/elementor/widgets/catalog-widget.php:140
+#: includes/elementor/widgets/catalog-widget.php:152
+msgid "Descripción breve de la unidad."
+msgstr ""
+
+#: includes/elementor/widgets/catalog-widget.php:141
+msgid "Capacidad: 2 adultos, 0 niños"
+msgstr ""
+
+#: includes/elementor/widgets/catalog-widget.php:143
+#: includes/elementor/widgets/catalog-widget.php:155
+msgid "ARS / noche"
+msgstr ""
+
+#: includes/elementor/widgets/catalog-widget.php:144
+#: includes/elementor/widgets/catalog-widget.php:156
+msgid "Reservar"
+msgstr ""
+
+#: includes/elementor/widgets/catalog-widget.php:151
+msgid "Unidad de ejemplo 2"
+msgstr ""
+
+#: includes/elementor/widgets/catalog-widget.php:153
+msgid "Capacidad: 4 adultos, 2 niños"
+msgstr ""
+
+#: includes/elementor/widgets/catalog-widget.php:161
+msgid ""
+"En el sitio público este widget mostrará el catálogo real de unidades "
+"configuradas."
+msgstr ""
+
+#: includes/admin-pages/support.php:20
+msgid ""
+"¿Tenés dudas, detectaste un error o querés sugerir una mejora? Envianos tu "
+"consulta y te responderemos a la brevedad."
+msgstr ""
+
+#: includes/admin-pages/support.php:25
+msgid "Enviar una Consulta"
+msgstr ""
+
+#: includes/admin-pages/support.php:32
+msgid "Tipo de Consulta *"
+msgstr ""
+
+#: includes/admin-pages/support.php:34
+msgid "Consulta General / Pregunta"
+msgstr ""
+
+#: includes/admin-pages/support.php:35
+msgid "Reporte de Error / Bug"
+msgstr ""
+
+#: includes/admin-pages/support.php:36
+msgid "Sugerencia de Nueva Funcionalidad"
+msgstr ""
+
+#: includes/admin-pages/support.php:41
+msgid "Asunto *"
+msgstr ""
+
+#: includes/admin-pages/support.php:42
+msgid "Ej: Error al sincronizar calendario"
+msgstr ""
+
+#: includes/admin-pages/support.php:46
+msgid "Mensaje / Detalle *"
+msgstr ""
+
+#: includes/admin-pages/support.php:47
+msgid ""
+"Describí tu consulta detalladamente. Si es un error, indicanos los pasos "
+"para reproducirlo."
+msgstr ""
+
+#: includes/admin-pages/support.php:51
+msgid "Enviar Mensaje de Soporte"
+msgstr ""
+
+#: includes/admin-pages/support.php:59
+msgid "Historial de Soporte"
+msgstr ""
+
+#: includes/admin-pages/support.php:63
+#: includes/admin-pages/reservations.php:130
+msgid "Pendientes"
+msgstr ""
+
+#: includes/admin-pages/support.php:64
+msgid "Resueltos"
+msgstr ""
+
+#: includes/admin-pages/support.php:65
+msgid "Todos"
+msgstr ""
+
+#: includes/admin-pages/support.php:71
+msgid "Cargando historial de tickets..."
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:18
+msgid "Preferencias de privacidad"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:20
+msgid ""
+"Podes cambiar en cualquier momento si compartis estadisticas anonimas de uso "
+"(version del plugin, version de WordPress y URL del sitio) para ayudarnos a "
+"mejorar el soporte. No compartimos datos personales ni de tus huespedes."
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:27
+msgid "Acepto compartir estadisticas de uso anonimas"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:30 includes/admin-pages/dashboard.php:127
+msgid "Guardar preferencia"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:63
+msgid ""
+"Error de seguridad: Token de verificación inválido. Por favor, activa tu "
+"licencia desde el portal de Booking Fácil."
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:64
+msgid "Error de Seguridad"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:115
+msgid "Ayudanos a mejorar Booking Fácil"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:117
+msgid ""
+"Compartir estadísticas de uso anonimas (versión del plugin, versión de "
+"WordPress y URL del sitio) nos ayuda a mejorar el soporte. No compartimos "
+"datos personales ni de tus huespedes."
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:124
+msgid "Acepto compartir estadísticas de uso anonimas"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:138
+msgid "Licencia SaaS - Booking Fácil"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:139
+msgid ""
+"Vincula este WordPress con el servidor central para habilitar la "
+"sincronización de reservas e inventarios."
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:146
+msgid "Configuración de Conexión"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:151
+msgid "Conexión:"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:154
+msgid "Vinculación Automatizada Activa"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:159
+msgid "API Key:"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:168
+msgid ""
+"Tu clave de API se gestiona y actualiza de manera 100% automática desde el "
+"portal centralizado de Booking Fácil. Esto evita errores manuales de "
+"configuración."
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:183
+msgid "Uso de Alojamiento por tu Plan:"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:188
+msgid "Tipos de Unidad Habitacional:"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:190
+#: includes/admin-pages/dashboard.php:206 includes/admin-pages/coupons.php:115
+msgid "Ilimitado"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:204
+msgid "Cabañas/Habitaciones Físicas Totales:"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:218
+msgid ""
+"Has alcanzado el límite de alojamiento de tu plan. Para seguir registrando "
+"cabañas o habitaciones, por favor mejora tu plan."
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:227
+msgid "Estado de Licencia"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:233
+msgid "Estado:"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:238
+msgid "ONLINE"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:241
+msgid "CATÁLOGO (Sólo WhatsApp)"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:244
+msgid "INVÁLIDO / EXPIRADO"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:247
+msgid "ERROR CONEXIÓN"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:250
+msgid "NO CONFIGURADO"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:258
+msgid "Titular:"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:267
+msgid "Plan actual:"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:269
+#, php-format
+msgid "Plan %s"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:288
+msgid "Vencimiento:"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:301
+msgid "Actualizar Estado / Sincronizar"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:308
+#: includes/admin-pages/dashboard.php:313
+msgid "Cancelar Suscripción"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:310
+msgid ""
+"Puedes cancelar tu suscripción en cualquier momento. No se realizarán más "
+"cobros recurrentes. Tu servicio seguirá activo hasta la fecha de vencimiento "
+"ya pagada. Para reactivar, deberás seleccionar un plan nuevamente."
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:320
+msgid "Suscripción de Prueba Activa"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:322
+msgid ""
+"Tu suscripción está activa por un período de prueba o código promocional. No "
+"hay cobros recurrentes de Mercado Pago configurados, por lo que no es "
+"necesario cancelar. Cuando finalice el período gratuito podrás contratar un "
+"plan de pago."
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:334
+msgid "Cambiar o Mejorar tu Plan de Suscripción"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:339
+#: includes/admin-pages/dashboard.php:423
+msgid "Mensual"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:343
+#: includes/admin-pages/dashboard.php:427
+msgid "Anual"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:348
+msgid ""
+"Selecciona uno de los planes disponibles para realizar un upgrade o "
+"downgrade directamente. Recuerda que no es posible utilizar cupones "
+"promocionales para cambios de plan."
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:355
+msgid "Cargando planes disponibles..."
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:364
+#: includes/admin-pages/dashboard.php:568
+msgid "Activar suscripción"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:373
+msgid "Reactiva tu suscripcion de Booking Facil"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:374
+msgid ""
+"Tu suscripcion a Booking Facil ha finalizado. No te preocupes: tus "
+"configuraciones, propiedades y reservas siguen guardadas. Reactiva tu "
+"suscripcion para volver a recibir reservas online y seguir usando el sistema."
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:377
+#, php-format
+msgid "Plan anterior: %s"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:382
+#, php-format
+msgid "Vencio el: %s"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:385
+msgid "Inicio con codigo promocional"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:387
+msgid "Pago recurrente con Mercado Pago"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:389
+msgid "Licencia activa anteriormente"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:393
+msgid "Ver planes y reactivar"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:401
+msgid "Reactiva tu Licencia de Booking Facil"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:401
+msgid "Activa tu Licencia de Booking Facil"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:402
+msgid ""
+"Selecciona un plan y completa tus datos para reactivar tu cuenta. Todo sigue "
+"guardado y podras retomar donde lo dejaste."
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:402
+msgid ""
+"Gestiona tus cabanas, hostel / hotel, apartamentos, casas, etc., tarifas, "
+"pagos y reservas desde tu propio sitio web."
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:408
+msgid "Pago mensual o anual"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:410
+msgid ""
+"Booking Fácil te permite pausar el pago en los momentos que tu "
+"establecimiento no está funcionando."
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:419
+msgid "1. Selecciona tu plan de suscripción"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:434
+msgid "Cargando planes actualizados..."
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:441
+msgid "2. Datos del Propietario"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:445
+msgid "Nombre Completo *"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:446
+msgid "Ej. Juan Pérez"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:452
+msgid "Ej. juan@gmail.com"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:457
+msgid ""
+"El correo de la licencia al que se vinculará tu cuenta y se enviarán las "
+"facturas."
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:462
+msgid "Correo de tu Cuenta Mercado Pago (para efectuar el cobro)"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:464
+msgid "Ej. tu-cuenta-mercadopago@gmail.com"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:466 includes/admin-pages/config.php:365
+msgid "Importante:"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:466
+msgid ""
+"Mercado Pago exige que este mail coincida con la cuenta de Mercado Pago con "
+"la que vas a pagar. Si usás el mismo mail que la licencia, dejalo en blanco."
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:471
+msgid "Teléfono de contacto"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:473
+msgid "Ej. +54 9 11 1234-5678"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:475
+msgid ""
+"Opcional. Nos ayuda a contactarte por WhatsApp si hay algún problema con tu "
+"facturación o suscripción."
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:480
+msgid "Nombre de tu Complejo / Propiedad *"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:482
+msgid "Ej. Cabañas del Sol"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:486
+msgid "URL del Sitio WordPress *"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:487
+msgid "Ej. http://misitiowordpress.com"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:495
+msgid "Necesito factura con CUIT / a nombre de una empresa"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:498
+msgid "Si no tildás, se emitirá factura a Consumidor Final con tu DNI."
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:503
+msgid "Apellido y Nombre / Razón Social para facturar *"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:505
+msgid "Ej. Juan Pérez o Pérez S.A."
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:509
+msgid "Condición frente al IVA *"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:511
+msgid "Consumidor Final"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:512
+msgid "Responsable Inscripto"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:513
+msgid "Monotributo"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:514
+msgid "Exento"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:515
+msgid "No Responsable"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:516
+msgid "Sujeto no Alcanzado"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:522
+msgid "Tipo de documento *"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:524
+msgid "DNI"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:525
+msgid "CUIT"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:526
+msgid "CUIL"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:530
+msgid "Número de documento *"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:532
+msgid "Ej. 30123456"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:538 includes/admin-pages/config.php:436
+msgid "Provincia *"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:540
+msgid "Ej. Córdoba"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:543
+msgid "Localidad *"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:545
+msgid "Ej. Villa Carlos Paz"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:550
+msgid "Dirección fiscal (opcional)"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:552
+msgid "Ej. Calle Falsa 123"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:556
+msgid "¿Tienes un cupón promocional?"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:558
+msgid "Ej. BIENVENIDO30"
+msgstr ""
+
+#: includes/admin-pages/dashboard.php:560
+msgid "Aplicar"
+msgstr ""
+
+#: includes/admin-pages/subscription-payments.php:22
+msgid ""
+"Acá podés ver el historial de pagos de tu suscripción y descargar o reenviar "
+"tus facturas."
+msgstr ""
+
+#: includes/admin-pages/subscription-payments.php:25
+msgid "Sincronizar Pagos / Emitir Factura"
+msgstr ""
+
+#: includes/admin-pages/subscription-payments.php:31
+msgid "Cargando pagos..."
+msgstr ""
+
+#: includes/admin-pages/subscription-payments.php:37
+#: includes/admin-pages/reservations.php:402
+#: includes/admin-pages/reservations.php:446
+msgid "Fecha"
+msgstr ""
+
+#: includes/admin-pages/subscription-payments.php:38
+msgid "Plan"
+msgstr ""
+
+#: includes/admin-pages/subscription-payments.php:39
+#: includes/admin-pages/reservations.php:405
+msgid "Monto"
+msgstr ""
+
+#: includes/admin-pages/subscription-payments.php:40
+#: includes/admin-pages/reservations.php:403
+msgid "Método"
+msgstr ""
+
+#: includes/admin-pages/subscription-payments.php:41
+msgid "Factura"
+msgstr ""
+
+#: includes/admin-pages/subscription-payments.php:42
+#: includes/admin-pages/rates.php:59 includes/admin-pages/coupons.php:44
+#: includes/admin-pages/guests.php:54 includes/admin-pages/reservations.php:105
+#: includes/admin-pages/units.php:41
+msgid "Acciones"
+msgstr ""
+
+#: includes/admin-pages/subscription-payments.php:50
+msgid "Aún no ves tus pagos registrados"
+msgstr ""
+
+#: includes/admin-pages/subscription-payments.php:51
+msgid ""
+"Si ya realizaste un pago en Mercado Pago, hacé clic en el botón para "
+"sincronizar tus pagos y solicitar la factura ARCA."
+msgstr ""
+
+#: includes/admin-pages/subscription-payments.php:53
+msgid "Sincronizar Pagos con Mercado Pago / ARCA"
+msgstr ""
+
+#: includes/admin-pages/subscription-payments.php:54
+msgid "Contactar a soporte"
+msgstr ""
+
+#: includes/admin-pages/services.php:20
+msgid ""
+"Define los servicios adicionales que ofrece tu establecimiento. Luego podrás "
+"asignarlos a cada unidad habitacional y definir si tienen costo adicional."
+msgstr ""
+
+#: includes/admin-pages/services.php:23
+msgid "Servicios del Establecimiento"
+msgstr ""
+
+#: includes/admin-pages/services.php:25
+msgid ""
+"Crea la lista de comodidades disponibles. Al configurar las unidades "
+"habitacionales, podrás activarlas fácilmente e indicar sus tarifas "
+"individuales."
+msgstr ""
+
+#: includes/admin-pages/services.php:35
+msgid "Agregar Servicio a la Lista"
+msgstr ""
+
+#: includes/admin-pages/services.php:37
+msgid "Guardar Lista de Servicios"
+msgstr ""
+
+#: includes/admin-pages/rates.php:20
+msgid ""
+"Configura precios por noche y disponibilidad de inventario para rangos de "
+"fechas específicos (ej: temporada alta, feriados)."
+msgstr ""
+
+#: includes/admin-pages/rates.php:23
+msgid "Recomendación útil:"
+msgstr ""
+
+#: includes/admin-pages/rates.php:23
+msgid ""
+"Luego de guardar cambios en tus tarifas o disponibilidad, te aconsejamos "
+"verificar en el buscador o calendario de reservas de tu sitio web que todo "
+"se visualice tal como lo planificaste. ¡Es una excelente práctica para "
+"asegurar que la experiencia de tus huéspedes sea óptima y sin contratiempos!"
+msgstr ""
+
+#: includes/admin-pages/rates.php:32
+msgid "Unidad Habitacional:"
+msgstr ""
+
+#: includes/admin-pages/rates.php:35
+msgid "Seleccione una unidad..."
+msgstr ""
+
+#: includes/admin-pages/rates.php:42
+msgid "Definir Tarifa por Fecha"
+msgstr ""
+
+#: includes/admin-pages/rates.php:45
+msgid "Clonar Tarifas"
+msgstr ""
+
+#: includes/admin-pages/rates.php:53
+msgid "Fecha Desde"
+msgstr ""
+
+#: includes/admin-pages/rates.php:54
+msgid "Fecha Hasta"
+msgstr ""
+
+#: includes/admin-pages/rates.php:55
+msgid "Precio por Noche (ARS)"
+msgstr ""
+
+#: includes/admin-pages/rates.php:56
+msgid "Cantidad Disponible"
+msgstr ""
+
+#: includes/admin-pages/rates.php:57
+msgid "Supl. Adulto (Noche)"
+msgstr ""
+
+#: includes/admin-pages/rates.php:58
+msgid "Supl. Niño (Noche)"
+msgstr ""
+
+#: includes/admin-pages/rates.php:64
+msgid "Seleccione una unidad habitacional para ver sus tarifas temporales."
+msgstr ""
+
+#: includes/admin-pages/rates.php:74
+msgid "Definir Rango de Tarifa y Disponibilidad"
+msgstr ""
+
+#: includes/admin-pages/rates.php:75
+msgid ""
+"Establece un precio y cantidad de inventario específicos para un período de "
+"tiempo."
+msgstr ""
+
+#: includes/admin-pages/rates.php:83 includes/admin-pages/reservations.php:179
+msgid "Fecha Desde *"
+msgstr ""
+
+#: includes/admin-pages/rates.php:87 includes/admin-pages/reservations.php:183
+msgid "Fecha Hasta *"
+msgstr ""
+
+#: includes/admin-pages/rates.php:93
+msgid "Precio por Noche (ARS) *"
+msgstr ""
+
+#: includes/admin-pages/rates.php:94
+msgid "Ej: 25000"
+msgstr ""
+
+#: includes/admin-pages/rates.php:98
+msgid "Cantidad de Unidades Disponibles *"
+msgstr ""
+
+#: includes/admin-pages/rates.php:100
+msgid ""
+"Número total de cabañas/habitaciones de este tipo físicas que puedes "
+"alquilar en este rango."
+msgstr ""
+
+#: includes/admin-pages/rates.php:106
+msgid "Suplementos Ocupación Extra"
+msgstr ""
+
+#: includes/admin-pages/rates.php:109
+msgid "Adulto Extra (Noche) *"
+msgstr ""
+
+#: includes/admin-pages/rates.php:113
+msgid "Niño Extra (Noche) *"
+msgstr ""
+
+#: includes/admin-pages/rates.php:119
+msgid "Registrar Tarifa y Disponibilidad"
+msgstr ""
+
+#: includes/admin-pages/rates.php:128
+msgid "Clonar Tarifas y Disponibilidad"
+msgstr ""
+
+#: includes/admin-pages/rates.php:129
+msgid ""
+"Copia todos los rangos de tarifas de la unidad actual a otra unidad de "
+"destino seleccionada."
+msgstr ""
+
+#: includes/admin-pages/rates.php:131
+msgid "¡Atención!"
+msgstr ""
+
+#: includes/admin-pages/rates.php:131
+msgid ""
+"Se eliminarán por completo las tarifas especiales existentes en la unidad de "
+"destino elegida antes de realizar la copia."
+msgstr ""
+
+#: includes/admin-pages/rates.php:139
+msgid "Unidad Habitacional Destino *"
+msgstr ""
+
+#: includes/admin-pages/rates.php:141
+msgid "Seleccione la unidad de destino..."
+msgstr ""
+
+#: includes/admin-pages/rates.php:145
+msgid "Iniciar Clonación de Tarifas"
+msgstr ""
+
+#: includes/admin-pages/config.php:31
+msgid "Error de seguridad al procesar los datos."
+msgstr ""
+
+#: includes/admin-pages/config.php:236
+msgid ""
+"Configuración guardada y sincronizada correctamente con el Portal Central."
+msgstr ""
+
+#: includes/admin-pages/config.php:238
+msgid "Configuración guardada localmente."
+msgstr ""
+
+#: includes/admin-pages/config.php:238
+msgid "Revisá el log de errores de WordPress para más detalles (error_log)."
+msgstr ""
+
+#: includes/admin-pages/config.php:315
+msgid ""
+"Establece los canales de comunicación oficiales para las reservas y "
+"notificaciones."
+msgstr ""
+
+#: includes/admin-pages/config.php:322
+msgid "Modo Catálogo"
+msgstr ""
+
+#: includes/admin-pages/config.php:324
+msgid ""
+"En modo catálogo tu sitio muestra las unidades pero no permite reservas "
+"online. Los visitantes consultan disponibilidad y tarifas por WhatsApp. Útil "
+"si no querés cargar precios ni disponibilidad por un tiempo."
+msgstr ""
+
+#: includes/admin-pages/config.php:328
+msgid "Activar modo catálogo"
+msgstr ""
+
+#: includes/admin-pages/config.php:333
+msgid "Información de Contacto para Huéspedes"
+msgstr ""
+
+#: includes/admin-pages/config.php:335
+msgid ""
+"Estos datos se utilizarán para redirigir a los clientes en la confirmación "
+"de la reserva y enviar notificaciones."
+msgstr ""
+
+#: includes/admin-pages/config.php:343
+msgid "E-mail de Contacto y Notificaciones"
+msgstr ""
+
+#: includes/admin-pages/config.php:350
+msgid ""
+"Dirección de correo electrónico oficial donde recibirás las notificaciones "
+"de nuevas reservas y consultas de huéspedes. Puede ser diferente del email "
+"de la licencia."
+msgstr ""
+
+#: includes/admin-pages/config.php:356
+msgid "Número de WhatsApp (con código de país)"
+msgstr ""
+
+#: includes/admin-pages/config.php:361
+msgid "Ej: 5491123456789"
+msgstr ""
+
+#: includes/admin-pages/config.php:363
+msgid ""
+"Número telefónico completo enlazado al botón de WhatsApp en la pantalla de "
+"agradecimiento."
+msgstr ""
+
+#: includes/admin-pages/config.php:365
+msgid ""
+"No incluir el signo \"+\", espacios, ni guiones (ej. para Argentina: "
+"5491123456789)."
+msgstr ""
+
+#: includes/admin-pages/config.php:374
+msgid "Datos de tu alojamiento"
+msgstr ""
+
+#: includes/admin-pages/config.php:376
+msgid ""
+"Establece los datos descriptivos, geográficos y de contacto de tu "
+"alojamiento. Esta información se utilizará en el membrete del comprobante / "
+"resumen de estadía que recibe el huésped."
+msgstr ""
+
+#: includes/admin-pages/config.php:384
+msgid "Nombre del Establecimiento *"
+msgstr ""
+
+#: includes/admin-pages/config.php:391
+msgid "Ej: Cabañas Río Azul, Hotel Los Pinos..."
+msgstr ""
+
+#: includes/admin-pages/config.php:394
+msgid ""
+"Nombre público de tu alojamiento tal como aparecerá en el buscador del "
+"portal centralizado."
+msgstr ""
+
+#: includes/admin-pages/config.php:400
+msgid "Descripción del Establecimiento"
+msgstr ""
+
+#: includes/admin-pages/config.php:407
+msgid ""
+"Describí brevemente tu alojamiento: entorno, características, qué lo hace "
+"especial..."
+msgstr ""
+
+#: includes/admin-pages/config.php:410
+msgid ""
+"Texto que verán los visitantes en la ficha de tu establecimiento dentro del "
+"portal de reservas."
+msgstr ""
+
+#: includes/admin-pages/config.php:416
+msgid "Tipo de Establecimiento *"
+msgstr ""
+
+#: includes/admin-pages/config.php:422
+msgid "— Error al cargar tipos —"
+msgstr ""
+
+#: includes/admin-pages/config.php:441
+msgid "— Seleccione una provincia —"
+msgstr ""
+
+#: includes/admin-pages/config.php:453
+msgid "Ciudad / Localidad *"
+msgstr ""
+
+#: includes/admin-pages/config.php:458
+msgid "— Seleccione una localidad —"
+msgstr ""
+
+#: includes/admin-pages/config.php:477
+msgid "Dirección Física *"
+msgstr ""
+
+#: includes/admin-pages/config.php:482
+msgid "Ej: Av. San Martín 450"
+msgstr ""
+
+#: includes/admin-pages/config.php:487
+msgid "Geolocalización (Coordenadas)"
+msgstr ""
+
+#: includes/admin-pages/config.php:492
+msgid "Latitud"
+msgstr ""
+
+#: includes/admin-pages/config.php:495
+msgid "Ej: -31.9774"
+msgstr ""
+
+#: includes/admin-pages/config.php:498
+msgid "Longitud"
+msgstr ""
+
+#: includes/admin-pages/config.php:501
+msgid "Ej: -64.5621"
+msgstr ""
+
+#: includes/admin-pages/config.php:505
+msgid ""
+"Introduce las coordenadas para ubicar tu establecimiento en el mapa "
+"interactivo del portal central."
+msgstr ""
+
+#: includes/admin-pages/config.php:511
+msgid "Foto de Portada / Fachada (URL) *"
+msgstr ""
+
+#: includes/admin-pages/config.php:519
+msgid "Seleccionar de la Biblioteca"
+msgstr ""
+
+#: includes/admin-pages/config.php:525
+msgid ""
+"URL de la foto principal de tu complejo. Puedes escribirla directamente o "
+"elegir una de tu biblioteca multimedia de WordPress."
+msgstr ""
+
+#: includes/admin-pages/config.php:534
+msgid "Pasos de Confirmación (\"¿Qué sucede ahora?\")"
+msgstr ""
+
+#: includes/admin-pages/config.php:536
+msgid ""
+"Configura la lista de pasos que se le presentará al huésped en la pantalla "
+"de agradecimiento una vez finalizada su reserva."
+msgstr ""
+
+#: includes/admin-pages/config.php:543
+msgid "Eliminar Paso"
+msgstr ""
+
+#: includes/admin-pages/config.php:544
+msgid "Paso"
+msgstr ""
+
+#: includes/admin-pages/config.php:548
+msgid "Título del Paso *"
+msgstr ""
+
+#: includes/admin-pages/config.php:553
+msgid "Enlace Opcional (URL)"
+msgstr ""
+
+#: includes/admin-pages/config.php:559
+msgid "Descripción / Instrucciones *"
+msgstr ""
+
+#: includes/admin-pages/config.php:567
+msgid "Agregar Paso a la Confirmación"
+msgstr ""
+
+#: includes/admin-pages/config.php:571
+msgid "Automatización de Limpieza (Housekeeping)"
+msgstr ""
+
+#: includes/admin-pages/config.php:573
+msgid ""
+"Configura acciones automáticas para el estado de higiene y limpieza de las "
+"habitaciones/unidades físicas."
+msgstr ""
+
+#: includes/admin-pages/config.php:579
+msgid ""
+"Cambiar automáticamente a \"Sucia\" al realizar Check-in (Entrada de huésped)"
+msgstr ""
+
+#: includes/admin-pages/config.php:583
+msgid ""
+"Cambiar automáticamente a \"Sucia\" al realizar Check-out (Salida de huésped)"
+msgstr ""
+
+#: includes/admin-pages/config.php:587
+msgid ""
+"Cambiar automáticamente a \"Sucia\" por Auditoría Nocturna (Cada noche a las "
+"2:00 AM para habitaciones ocupadas)"
+msgstr ""
+
+#: includes/admin-pages/config.php:593
+msgid "Guardar Configuración"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:25
+msgid ""
+"Crea, edita y administra códigos promocionales para que tus huéspedes "
+"apliquen descuentos en sus reservas."
+msgstr ""
+
+#: includes/admin-pages/coupons.php:29
+msgid "Mis Cupones de Descuento"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:30 includes/admin-pages/coupons.php:60
+msgid "Crear Nuevo Cupón"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:36
+msgid "Código"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:37
+msgid "Tipo"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:38
+msgid "Descuento"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:39
+msgid "Mín. Reserva"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:40
+msgid "Válido Reservas"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:41
+msgid "Vence en"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:42
+msgid "Usos"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:43
+msgid "Estado"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:49
+msgid "Cargando cupones de descuento..."
+msgstr ""
+
+#: includes/admin-pages/coupons.php:70
+msgid "Código del Cupón *"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:71
+msgid "Ej: VERANO2026"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:72
+msgid ""
+"El código que el huésped ingresará en el checkout. Solo letras y números."
+msgstr ""
+
+#: includes/admin-pages/coupons.php:77
+msgid "Tipo de Descuento *"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:79
+msgid "Porcentaje (%)"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:80
+msgid "Monto Fijo ($)"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:84
+msgid "Valor del Descuento *"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:85
+msgid "Ej: 10 o 5000"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:90
+msgid "Monto Mínimo de Compra"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:91
+msgid "Ej: 20000 (Opcional)"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:92
+msgid "Monto mínimo total de la reserva requerido para aplicar el cupón."
+msgstr ""
+
+#: includes/admin-pages/coupons.php:97
+msgid "Válido Desde (Checkin)"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:98 includes/admin-pages/coupons.php:102
+msgid "Cualquier fecha"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:101
+msgid "Válido Hasta (Checkout)"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:105
+msgid "Define el rango de estadía en el cual se permite aplicar el cupón."
+msgstr ""
+
+#: includes/admin-pages/coupons.php:109
+msgid "Fecha de Expiración"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:110
+msgid "Sin límite de tiempo"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:111
+msgid "Fecha límite en la que el cupón se puede canjear."
+msgstr ""
+
+#: includes/admin-pages/coupons.php:114
+msgid "Límite de Usos Totales"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:116
+msgid "Cantidad máxima de reservas que pueden usar este cupón."
+msgstr ""
+
+#: includes/admin-pages/coupons.php:122
+msgid "Cupón Activo"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:128
+#: includes/admin-pages/reservations.php:313
+msgid "Cancelar"
+msgstr ""
+
+#: includes/admin-pages/coupons.php:129
+msgid "Guardar Cupón"
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:19
+msgid "Limpieza y Housekeeping"
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:20
+msgid ""
+"Controla el estado operativo e higiénico de tus unidades físicas. Registra "
+"partes de limpieza diaria, bloquea unidades por mantenimiento y añade notas "
+"de incidencias."
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:27
+msgid "🔍 Buscar cabaña o habitación..."
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:31
+msgid "🏢 Todas las Propiedades"
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:36
+msgid "🧹 Todos los Estados"
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:37
+msgid "🟢 Limpias"
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:38
+msgid "🔴 Sucias"
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:39
+msgid "🟡 En Limpieza"
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:40
+msgid "🛠️ En Mantenimiento"
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:47
+msgid "Actualizar"
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:51
+msgid "Descargar PDF"
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:59
+msgid "Cargando inventario de unidades y estados..."
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:71
+msgid "Actualizar Unidad Física"
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:82
+#: includes/admin-pages/reservations.php:217
+msgid "Alojamiento:"
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:83
+msgid "Unidad Física:"
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:88
+msgid "Estado de la Unidad *"
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:90
+msgid "🟢 Limpia / Lista para ingreso"
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:91
+msgid "🔴 Sucia / Requiere limpieza"
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:92
+msgid "🟡 En Limpieza / Personal trabajando"
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:93
+msgid "🛠️ En Mantenimiento / Bloqueada"
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:99
+msgid "Personal Asignado / Mucama"
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:100
+msgid "Ej: María Gómez"
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:105
+msgid "Novedades de la Habitación / Notas de Mantenimiento"
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:106
+msgid ""
+"Ej: Falta control remoto de la TV. Todo impecable. Aire acondicionado hace "
+"ruido."
+msgstr ""
+
+#: includes/admin-pages/housekeeping.php:109
+msgid "Guardar Estado Operativo"
+msgstr ""
+
+#: includes/admin-pages/guests.php:19
+msgid "Gestión de Huéspedes"
+msgstr ""
+
+#: includes/admin-pages/guests.php:20
+msgid ""
+"Administra la base de datos de tus clientes, consulta el historial de "
+"reservas de cada huésped y gestiona notas de preferencias o comportamiento."
+msgstr ""
+
+#: includes/admin-pages/guests.php:31
+msgid "🔍 Buscar por nombre, email, teléfono o DNI..."
+msgstr ""
+
+#: includes/admin-pages/guests.php:32
+msgid "Check-in desde"
+msgstr ""
+
+#: includes/admin-pages/guests.php:33
+msgid "Check-in hasta"
+msgstr ""
+
+#: includes/admin-pages/guests.php:34 includes/admin-pages/reservations.php:91
+msgid "Limpiar"
+msgstr ""
+
+#: includes/admin-pages/guests.php:38
+msgid "Exportar a Excel"
+msgstr ""
+
+#: includes/admin-pages/guests.php:41
+msgid "Nuevo Huésped"
+msgstr ""
+
+#: includes/admin-pages/guests.php:49
+msgid "Nombre"
+msgstr ""
+
+#: includes/admin-pages/guests.php:50
+msgid "Email"
+msgstr ""
+
+#: includes/admin-pages/guests.php:51
+msgid "Teléfono"
+msgstr ""
+
+#: includes/admin-pages/guests.php:52
+msgid "Documento"
+msgstr ""
+
+#: includes/admin-pages/guests.php:53
+msgid "Estadías"
+msgstr ""
+
+#: includes/admin-pages/guests.php:59
+msgid "Cargando lista de huéspedes..."
+msgstr ""
+
+#: includes/admin-pages/guests.php:75
+msgid "Ficha Técnica del Cliente"
+msgstr ""
+
+#: includes/admin-pages/guests.php:76
+msgid ""
+"Selecciona un huésped de la lista de la izquierda para ver su historial, "
+"estadísticas de noches, consumos acumulados y notas de preferencia."
+msgstr ""
+
+#: includes/admin-pages/guests.php:85
+msgid "Registrar Nuevo Huésped"
+msgstr ""
+
+#: includes/admin-pages/guests.php:95
+msgid "Ej: Juan Pérez"
+msgstr ""
+
+#: includes/admin-pages/guests.php:100
+msgid "Ej: juan.perez@email.com"
+msgstr ""
+
+#: includes/admin-pages/guests.php:104
+#: includes/admin-pages/reservations.php:286
+msgid "WhatsApp / Teléfono"
+msgstr ""
+
+#: includes/admin-pages/guests.php:105
+msgid "Ej: +549112345678"
+msgstr ""
+
+#: includes/admin-pages/guests.php:110
+msgid "Tipo Documento"
+msgstr ""
+
+#: includes/admin-pages/guests.php:112
+#: includes/admin-pages/reservations.php:294
+msgid "DNI (Argentina)"
+msgstr ""
+
+#: includes/admin-pages/guests.php:113
+#: includes/admin-pages/reservations.php:295
+msgid "Pasaporte"
+msgstr ""
+
+#: includes/admin-pages/guests.php:114
+msgid "Cédula de Identidad"
+msgstr ""
+
+#: includes/admin-pages/guests.php:115
+#: includes/admin-pages/reservations.php:297
+msgid "Otro"
+msgstr ""
+
+#: includes/admin-pages/guests.php:119
+msgid "Número Documento"
+msgstr ""
+
+#: includes/admin-pages/guests.php:120
+msgid "Ej: 35123456"
+msgstr ""
+
+#: includes/admin-pages/guests.php:125
+msgid "Notas Internas (Preferencias, alertas, comportamiento)"
+msgstr ""
+
+#: includes/admin-pages/guests.php:126
+msgid ""
+"Ej: Prefiere cabañas en planta baja. Alérgico a las nueces. Excelente "
+"cliente."
+msgstr ""
+
+#: includes/admin-pages/guests.php:129
+msgid "Guardar Perfil de Huésped"
+msgstr ""
+
+#: includes/admin-pages/payments.php:19
+msgid "Métodos de Pago"
+msgstr ""
+
+#: includes/admin-pages/payments.php:20
+msgid ""
+"Configura las opciones de cobro disponibles para tus huéspedes al reservar "
+"en línea, definiendo políticas de seña, descuentos y recargos comerciales."
+msgstr ""
+
+#: includes/admin-pages/payments.php:26
+msgid "URL del sitio web no configurada"
+msgstr ""
+
+#: includes/admin-pages/payments.php:27
+msgid ""
+"Para poder cobrar con Mercado Pago o Transferencia, necesitás configurar la "
+"URL de tu WordPress en la propiedad."
+msgstr ""
+
+#: includes/admin-pages/payments.php:28
+msgid "Ir a Configuración de la propiedad"
+msgstr ""
+
+#: includes/admin-pages/payments.php:33
+msgid "Mercado Pago conectado exitosamente."
+msgstr ""
+
+#: includes/admin-pages/payments.php:33
+msgid "Ya podés recibir pagos online con tarjetas y dinero en cuenta."
+msgstr ""
+
+#: includes/admin-pages/payments.php:44
+msgid "Pago en Destino"
+msgstr ""
+
+#: includes/admin-pages/payments.php:45
+msgid ""
+"Permite al huésped realizar la reserva sin abonar en línea, pagando el total "
+"en mano al ingresar al alojamiento (Habilitado por defecto)."
+msgstr ""
+
+#: includes/admin-pages/payments.php:59
+#: includes/admin-pages/reservations.php:373
+msgid "Transferencia Bancaria"
+msgstr ""
+
+#: includes/admin-pages/payments.php:60
+msgid ""
+"Muestra los datos de tu cuenta bancaria y permite al huésped subir el "
+"comprobante de transferencia."
+msgstr ""
+
+#: includes/admin-pages/payments.php:71
+msgid "Datos de la Cuenta e Instrucciones *"
+msgstr ""
+
+#: includes/admin-pages/payments.php:73
+msgid ""
+"Ej:\n"
+"Banco: Banco Nación\n"
+"CBU: 0110123456789012345678\n"
+"Alias: cabanas.sierras.ok\n"
+"\n"
+"Por favor, realiza la transferencia y envíanos el comprobante por WhatsApp "
+"para confirmar tu reserva."
+msgstr ""
+
+#: includes/admin-pages/payments.php:80 includes/admin-pages/payments.php:223
+msgid "Pago Completo (100%)"
+msgstr ""
+
+#: includes/admin-pages/payments.php:83 includes/admin-pages/payments.php:112
+#: includes/admin-pages/payments.php:226 includes/admin-pages/payments.php:255
+msgid "% Descuento"
+msgstr ""
+
+#: includes/admin-pages/payments.php:88 includes/admin-pages/payments.php:117
+#: includes/admin-pages/payments.php:231 includes/admin-pages/payments.php:260
+msgid "% Recargo"
+msgstr ""
+
+#: includes/admin-pages/payments.php:98 includes/admin-pages/payments.php:241
+msgid "Pago Parcial (Seña)"
+msgstr ""
+
+#: includes/admin-pages/payments.php:106 includes/admin-pages/payments.php:249
+msgid "% de la reserva a cobrar (Seña) *"
+msgstr ""
+
+#: includes/admin-pages/payments.php:133
+msgid "Mercado Pago"
+msgstr ""
+
+#: includes/admin-pages/payments.php:134
+msgid ""
+"Procesa pagos online de forma automática a través de tarjetas de crédito, "
+"débito o dinero en cuenta."
+msgstr ""
+
+#: includes/admin-pages/payments.php:145
+msgid ""
+"Elegí una de las dos formas de vincular tu cuenta de Mercado Pago. Ambas son "
+"seguras y solo se usan para generar los links de pago de las reservas."
+msgstr ""
+
+#: includes/admin-pages/payments.php:153
+msgid "Configuración manual"
+msgstr ""
+
+#: includes/admin-pages/payments.php:154
+msgid "RECOMENDADO"
+msgstr ""
+
+#: includes/admin-pages/payments.php:157
+msgid ""
+"Copiá y pegá tus credenciales de Mercado Pago. Es la forma más rápida y no "
+"requiere autorizar permisos de terceros desde tu cuenta."
+msgstr ""
+
+#: includes/admin-pages/payments.php:160
+msgid "Mercado Pago Developers"
+msgstr ""
+
+#: includes/admin-pages/payments.php:160
+msgid "seleccioná tu aplicación"
+msgstr ""
+
+#: includes/admin-pages/payments.php:160
+msgid "Credenciales de Producción"
+msgstr ""
+
+#: includes/admin-pages/payments.php:163
+msgid "Credenciales guardadas"
+msgstr ""
+
+#: includes/admin-pages/payments.php:168
+msgid "Public Key"
+msgstr ""
+
+#: includes/admin-pages/payments.php:170 includes/admin-pages/payments.php:175
+msgid "Comienza con APP_USR- para producción."
+msgstr ""
+
+#: includes/admin-pages/payments.php:173
+msgid "Access Token"
+msgstr ""
+
+#: includes/admin-pages/payments.php:182
+msgid "Probar conexión"
+msgstr ""
+
+#: includes/admin-pages/payments.php:185
+msgid ""
+"Guardar solo almacena las credenciales. Presioná Probar conexión para "
+"verificar que Mercado Pago las acepte antes de recibir reservas."
+msgstr ""
+
+#: includes/admin-pages/payments.php:193 includes/admin-pages/payments.php:205
+msgid "Conectar con Mercado Pago"
+msgstr ""
+
+#: includes/admin-pages/payments.php:194
+msgid "ALTERNATIVA"
+msgstr ""
+
+#: includes/admin-pages/payments.php:197
+msgid ""
+"Conectá tu cuenta con un solo clic. Mercado Pago te pedirá autorizar a "
+"Booking Fácil para cobrar en tu nombre."
+msgstr ""
+
+#: includes/admin-pages/payments.php:200
+msgid "Permisos solicitados:"
+msgstr ""
+
+#: includes/admin-pages/payments.php:200
+msgid ""
+"generar y administrar pagos, consultar movimientos, gestionar devoluciones y "
+"acceso a tu perfil público."
+msgstr ""
+
+#: includes/admin-pages/payments.php:209
+msgid "Mercado Pago conectado"
+msgstr ""
+
+#: includes/admin-pages/payments.php:213
+msgid "Desconectar cuenta OAuth"
+msgstr ""
+
+#: includes/admin-pages/payments.php:272
+msgid "Guardar Métodos de Pago"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:34
+msgid "Términos y Condiciones de Uso"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:35
+msgid "Booking Fácil · Última actualización: Julio 2026"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:44
+msgid "1. Objeto del Servicio"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:45
+msgid ""
+"Booking Fácil es una plataforma SaaS operada por Pablo Aronna, orientada a "
+"propietarios y administradores de alojamientos turísticos en la República "
+"Argentina. Al activar la licencia, el Propietario acepta en su totalidad los "
+"presentes Términos."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:46
+msgid ""
+"El Servicio comprende: plugin de WordPress para gestión de reservas, panel "
+"de administración centralizado, portal público de búsqueda de alojamientos y "
+"sistema de suscripción recurrente con MercadoPago."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:48
+msgid "2. Alta, Suscripción y Planes"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:49
+msgid ""
+"La suscripción puede ser mensual o anual, con renovación automática mediante "
+"MercadoPago. El precio está expresado en pesos argentinos (ARS). El "
+"Prestador puede modificar precios con un preaviso mínimo de 15 días corridos "
+"notificado por correo."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:50
+msgid ""
+"Los códigos promocionales otorgan días de prueba gratuita. Una vez vencido "
+"el período, el Servicio requiere suscripción paga para continuar operando."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:52
+msgid "3. Cancelación y Suspensión"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:53
+msgid ""
+"El Propietario puede cancelar en cualquier momento desde el panel de "
+"Licencia. La cancelación tiene efecto al vencimiento del período ya abonado. "
+"Tras la cancelación, el Servicio pasa a modo \"Catálogo\": el sitio continúa "
+"mostrando unidades, pero no acepta nuevas reservas online."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:54
+msgid ""
+"El Prestador puede suspender el acceso en caso de: incumplimiento de los "
+"presentes Términos, uso fraudulento, o falta de pago reiterada."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:56
+msgid "4. Uso Aceptable y Obligaciones del Propietario"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:57
+msgid ""
+"El Propietario se compromete a: proveer información veraz sobre su "
+"establecimiento, no utilizar el Servicio para actividades ilegales, mantener "
+"la confidencialidad de su API Key, no compartirla con terceros, y gestionar "
+"responsablemente los datos personales de sus huéspedes (Ley 25.326)."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:58
+msgid ""
+"Queda prohibido: acceder a datos de otros Propietarios, realizar ingeniería "
+"inversa del software, o utilizar herramientas automáticas para sobrecargar "
+"el Servicio."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:60
+msgid "5. Límites del Servicio y del Plan"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:61
+msgid ""
+"Cada plan establece un máximo de unidades habitacionales y de inventario "
+"total. Si el Propietario desea superar los límites, debe contratar un plan "
+"superior. El Servicio no garantiza disponibilidad ininterrumpida; se "
+"realizarán esfuerzos razonables para mantener un uptime del 99% mensual."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:63
+msgid "6. Cobros a Huéspedes — MercadoPago"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:64
+msgid ""
+"Los cobros a huéspedes son procesados directamente entre el Propietario y "
+"MercadoPago mediante integración OAuth. El Prestador no interviene en dichas "
+"transacciones y no retiene ningún porcentaje. El Propietario es el único "
+"responsable de gestionar devoluciones, disputas y obligaciones fiscales."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:66
+msgid "7. Propiedad Intelectual"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:67
+msgid ""
+"El plugin, el panel, el portal y el código fuente son propiedad intelectual "
+"del Prestador. La suscripción otorga una licencia de uso limitada, no "
+"exclusiva e intransferible. El Propietario conserva todos los derechos sobre "
+"su propio contenido (imágenes, textos, precios)."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:69
+msgid "8. Limitación de Responsabilidad"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:70
+msgid ""
+"El Servicio se presta \"tal como está\" (as-is). El Prestador no será "
+"responsable por pérdidas de reservas derivadas de errores del Propietario, "
+"disputas con huéspedes, daños indirectos o pérdida de datos por causas "
+"ajenas. La responsabilidad máxima no superará el importe del último mes de "
+"suscripción abonado."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:72
+msgid "9. Datos Personales"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:73
+msgid ""
+"El tratamiento de datos está detallado en la Política de Privacidad "
+"disponible en este mismo panel. Dicha Política forma parte integrante de los "
+"presentes Términos."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:75
+msgid "10. Modificaciones a los Términos"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:76
+msgid ""
+"El Prestador puede modificar los Términos con al menos 10 días de "
+"anticipación, notificado por correo. El uso continuado del Servicio implica "
+"la aceptación de los nuevos Términos."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:78
+msgid "11. Ley Aplicable y Jurisdicción"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:79
+msgid ""
+"Los presentes Términos se rigen por las leyes de la República Argentina. "
+"Para la resolución de controversias, las partes se someten a la jurisdicción "
+"de los Tribunales Ordinarios de la Ciudad de Santa Rosa de Calamuchita - "
+"Córdoba. Contacto:"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:85
+#: includes/admin-pages/license-legal.php:150
+msgid "Entendido, cerrar"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:98
+#: includes/admin-pages/license-legal.php:185
+msgid "Política de Privacidad"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:99
+msgid "Booking Fácil · Ley N.º 25.326 · Última actualización: Julio 2026"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:111
+msgid "Compromiso:"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:111
+msgid ""
+"No vendemos ni compartimos sus datos con fines publicitarios. Sus datos se "
+"usan exclusivamente para brindar el Servicio."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:114
+msgid "1. Responsable del Tratamiento"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:115
+msgid ""
+"Nombre: Pablo Germán Aronna · Domicilio: Santa Rosa de Calamuchita - "
+"Córdoba, Argentina"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:116
+msgid "Correo:"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:117
+msgid ""
+"El tratamiento se realiza bajo la Ley N.º 25.326 de Protección de Datos "
+"Personales de la República Argentina."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:119
+msgid "2. Datos Personales Recopilados"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:120
+msgid "Propietarios (Owners):"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:120
+msgid ""
+"nombre, correo, nombre del establecimiento, URL de WordPress, API Key "
+"(encriptada), tokens OAuth de MercadoPago (encriptados y enmascarados), IP y "
+"logs de actividad."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:121
+msgid "Huéspedes:"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:121
+msgid ""
+"nombre, correo, teléfono, fechas de estadía, cantidad de huéspedes, unidad "
+"seleccionada, monto abonado y método de pago. El Propietario es el "
+"responsable del tratamiento de los datos de sus propios huéspedes."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:123
+msgid "3. Finalidad del Tratamiento"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:124
+msgid ""
+"Los datos se usan exclusivamente para: prestación del Servicio (gestionar "
+"suscripción, sincronizar datos, procesar reservas), comunicaciones del "
+"Servicio (notificaciones de estado, vencimientos), soporte técnico, y "
+"seguridad (detección de uso anómalo)."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:126
+msgid "4. Almacenamiento y Seguridad"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:127
+msgid ""
+"El Prestador implementa medidas técnicas y organizativas adecuadas para "
+"proteger los datos personales contra el acceso no autorizado, la alteración, "
+"la divulgación o la destrucción. Esto incluye cifrado de datos sensibles en "
+"reposo y en tránsito, control de acceso basado en roles, protección contra "
+"ataques automatizados y auditoría de actividad. Se realizan respaldos "
+"periódicos de la base de datos."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:129
+msgid "5. Compartición con Terceros"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:130
+msgid "Solo se comparte información con:"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:130
+msgid "procesamiento de pagos, bajo su"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:130
+msgid "propia política de privacidad"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:130
+msgid ""
+"y el proveedor de hosting (infraestructura, bajo acuerdo de "
+"confidencialidad). No se venden datos a terceros."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:132
+msgid "6. Retención de Datos"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:133
+msgid ""
+"Propietarios activos: mientras la suscripción esté activa. Propietarios "
+"inactivos: hasta 12 meses tras la cancelación. Reservas de huéspedes: mínimo"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:133
+msgid "10 años"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:133
+msgid ""
+"art. 328 Código Civil y Comercial de la Nación). Logs de actividad: máximo "
+"90 días."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:135
+msgid "7. Derechos del Titular — Derechos ARCO (Ley 25.326)"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:136
+msgid "Usted tiene derecho a:"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:136
+msgid "Acceso"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:136
+msgid "respuesta en 10 días corridos, art. 14),"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:136
+msgid "Rectificación y Actualización"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:136
+msgid "Supresión"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:136
+msgid "y"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:136
+msgid "Confidencialidad"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:136
+msgid ""
+"Adicionalmente, como práctica voluntaria del Servicio (no como obligación de "
+"la Ley 25.326), puede solicitar exportación de sus datos."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:137
+msgid "Para ejercer estos derechos, envíe un correo a"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:137
+msgid "con el asunto \"Derechos de Datos Personales — Booking Fácil\"."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:138
+msgid "El organismo de control es la"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:138
+msgid ""
+"Dirección Nacional de Protección de Datos Personales, dependiente de la AAIP"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:138
+msgid "Sitio oficial:"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:140
+msgid "8. Cookies y Almacenamiento Local"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:141
+msgid ""
+"El panel de administración utiliza almacenamiento local del navegador para "
+"mantener la sesión del usuario de forma temporal y segura. El plugin de "
+"WordPress utiliza mecanismos internos de caché de WordPress para optimizar "
+"el rendimiento. No se utilizan cookies de seguimiento ni de publicidad de "
+"terceros."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:143
+msgid "9. Modificaciones a la Política"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:144
+msgid ""
+"Se notificarán cambios con al menos 10 días de anticipación por correo. El "
+"uso continuado del Servicio implica la aceptación de la nueva Política."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:160
+msgid "Información Legal y Términos del Servicio"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:163
+msgid ""
+"Al activar y usar el plugin Booking Fácil, usted acepta los Términos y "
+"Condiciones del servicio y nuestra Política de Privacidad."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:171
+msgid "Términos y Condiciones"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:174
+msgid ""
+"Condiciones de uso, planes de suscripción, cancelación, límites del plan, "
+"propiedad intelectual y responsabilidades."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:177
+msgid "Leer Términos completos"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:188
+msgid ""
+"Qué datos recopilamos, cómo los protegemos y sus derechos según la Ley "
+"25.326 (Argentina)."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:191
+msgid "Leer Política completa"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:200
+msgid "Nota de aceptación:"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:200
+msgid ""
+"Al activar su licencia, ya sea mediante suscripción con MercadoPago, código "
+"promocional o período de prueba, usted declara haber leído y aceptado los "
+"Términos y Condiciones y la Política de Privacidad vigentes."
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:201
+msgid "Para consultas:"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:207
+msgid "Booking Fácil · Plugin v"
+msgstr ""
+
+#: includes/admin-pages/license-legal.php:208
+msgid ""
+"Operado bajo las leyes de la República Argentina · Ley N.º 25.326 de "
+"Protección de Datos Personales"
+msgstr ""
+
+#: includes/admin-pages/integration.php:22
+msgid ""
+"Usá los shortcodes para insertar el buscador o el catálogo en cualquier "
+"página, entrada o widget de texto. También podés usarlos dentro de Elementor."
+msgstr ""
+
+#: includes/admin-pages/integration.php:25
+msgid "Shortcodes disponibles"
+msgstr ""
+
+#: includes/admin-pages/integration.php:27
+msgid ""
+"Copiá el shortcode que necesites y pegalo en una página o entrada. El "
+"sistema se encarga de cargar los estilos y scripts necesarios "
+"automáticamente."
+msgstr ""
+
+#: includes/admin-pages/integration.php:33
+msgid "Buscador de disponibilidad"
+msgstr ""
+
+#: includes/admin-pages/integration.php:35
+msgid ""
+"Muestra el formulario de búsqueda con fechas, adultos y niños. Los "
+"resultados aparecen debajo sin recargar la página."
+msgstr ""
+
+#: includes/admin-pages/integration.php:39
+#: includes/admin-pages/integration.php:50
+#: includes/admin-pages/integration.php:63
+#: includes/admin-pages/integration.php:68 includes/admin-pages/units.php:222
+msgid "Copiar"
+msgstr ""
+
+#: includes/admin-pages/integration.php:44
+msgid "Catálogo de unidades"
+msgstr ""
+
+#: includes/admin-pages/integration.php:46
+msgid ""
+"Muestra el listado de unidades disponibles con fotos, descripción y "
+"capacidad, sin el formulario de búsqueda."
+msgstr ""
+
+#: includes/admin-pages/integration.php:56
+msgid "Personalización por shortcode"
+msgstr ""
+
+#: includes/admin-pages/integration.php:58
+msgid ""
+"Ambos shortcodes admiten parámetros para ajustar el fondo, el color del "
+"formulario/tarjetas y el efecto flotante. Ejemplos:"
+msgstr ""
+
+#: includes/admin-pages/integration.php:72
+msgid "URL de la imagen de fondo (cover, center, no-repeat)."
+msgstr ""
+
+#: includes/admin-pages/integration.php:73
+msgid "color de fondo del formulario o tarjetas. Soporta transparencia"
+msgstr ""
+
+#: includes/admin-pages/integration.php:74
+msgid "activa sombra y elevación en el formulario o tarjetas."
+msgstr ""
+
+#: includes/admin-pages/integration.php:78
+msgid "¡Shortcode copiado al portapapeles!"
+msgstr ""
+
+#: includes/admin-pages/integration.php:83
+msgid "Integración con Elementor"
+msgstr ""
+
+#: includes/admin-pages/integration.php:85
+msgid ""
+"Si usás Elementor en tu sitio, tenés dos formas de insertar el buscador o el "
+"catálogo:"
+msgstr ""
+
+#: includes/admin-pages/integration.php:88
+msgid "Widget Shortcode de Elementor:"
+msgstr ""
+
+#: includes/admin-pages/integration.php:88
+msgid "buscá el widget Shortcode en el panel de Elementor y pegá"
+msgstr ""
+
+#: includes/admin-pages/integration.php:88
+msgid "o"
+msgstr ""
+
+#: includes/admin-pages/integration.php:89
+msgid "Widget nativo de Booking Fácil:"
+msgstr ""
+
+#: includes/admin-pages/integration.php:89
+msgid ""
+"si el plugin detecta Elementor, agrega un widget propio en la categoría "
+"Booking Fácil para insertar el buscador o el catálogo directamente."
+msgstr ""
+
+#: includes/admin-pages/integration.php:92
+msgid "Ambos métodos funcionan en páginas, entradas y plantillas de Elementor."
+msgstr ""
+
+#: includes/admin-pages/reservations.php:20
+msgid ""
+"Centra la gestión en reservas futuras, en curso y con deuda. Accede al "
+"histórico saldado cuando lo necesites."
+msgstr ""
+
+#: includes/admin-pages/reservations.php:24
+msgid "Panel de Reservas"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:26
+msgid "Registrar Bloqueo Manual"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:30
+msgid "Lista"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:32
+msgid "Calendario"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:40
+msgid "Todas las Reservas"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:45
+msgid "Sin Asignar"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:50
+msgid "Pendientes de Pago"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:55
+msgid "Bloqueos Manuales"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:65
+msgid "Buscar por huésped, email, teléfono o ID..."
+msgstr ""
+
+#: includes/admin-pages/reservations.php:69
+msgid "Importantes"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:70
+msgid "Próximas"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:71
+msgid "En curso"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:72
+msgid "Con deuda"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:73
+msgid "Histórico"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:74
+msgid "Todas"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:79
+msgid "Todos los Estados"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:80
+msgid "Pendiente de Pago"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:81
+#: includes/admin-pages/reservations.php:128
+msgid "Confirmadas"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:82
+#: includes/admin-pages/reservations.php:132
+msgid "Bloqueos"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:83
+msgid "Canceladas"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:88
+msgid "Todas las Unidades"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:99
+msgid "ID Reserva"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:100
+#: includes/admin-pages/reservations.php:329
+msgid "Alojamiento"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:101
+#: includes/admin-pages/reservations.php:258
+msgid "Datos del Huésped"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:102
+msgid "Fechas (Ingreso / Egreso)"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:103
+msgid "Precio Total"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:104
+msgid "Estado y Pago"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:110
+msgid "Cargando historial de reservas..."
+msgstr ""
+
+#: includes/admin-pages/reservations.php:121
+msgid "Anterior"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:122
+msgid "Mes Año"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:123
+msgid "Siguiente"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:124
+msgid "Hoy"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:139
+msgid "Reservas confirmadas/pendientes sin unidad física asignada:"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:157
+msgid "Bloquear Disponibilidad"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:158
+msgid ""
+"Bloquea fechas en el calendario para inhabilitar temporalmente las reservas "
+"online."
+msgstr ""
+
+#: includes/admin-pages/reservations.php:165
+msgid "Alojamiento a Bloquear *"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:172
+msgid "Cantidad a Bloquear *"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:188
+msgid "Crear Bloqueo"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:197
+msgid "Gestión de Reserva & Cuenta Corriente"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:198
+msgid ""
+"Administra los detalles de estadía, asignación física y transacciones "
+"financieras del folio de reserva."
+msgstr ""
+
+#: includes/admin-pages/reservations.php:211
+msgid "Detalles de Estadía"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:216
+msgid "Huésped:"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:223
+msgid "Check-in *"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:227
+msgid "Check-out *"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:233
+msgid "Cantidad de Unidades *"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:242
+msgid "Asignar Unidad Física *"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:244
+msgid "Cargando unidades disponibles..."
+msgstr ""
+
+#: includes/admin-pages/reservations.php:246
+msgid "Se muestran únicamente las unidades libres en estas fechas específicas."
+msgstr ""
+
+#: includes/admin-pages/reservations.php:250
+msgid "Guardar Asignación"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:251
+msgid "Cancelar Reserva"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:262
+msgid "Nombre:"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:263
+msgid "Email:"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:264
+msgid "WhatsApp:"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:265
+msgid "Documento:"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:266
+msgid "Notas:"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:268
+msgid "Editar Perfil"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:292
+msgid "Tipo Doc."
+msgstr ""
+
+#: includes/admin-pages/reservations.php:296
+msgid "RUT"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:301
+msgid "Nro Documento"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:307
+msgid "Notas Internas"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:312
+msgid "Guardar"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:324
+msgid "Registrar Cobro"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:333
+msgid "Extras"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:337
+msgid "Total"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:341
+msgid "Pagado"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:345
+msgid "Saldo"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:353
+msgid "Enviar por WhatsApp"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:356
+msgid "Imprimir / PDF"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:362
+msgid "Cargar Pago Manual"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:366
+msgid "Monto *"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:370
+msgid "Método *"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:372
+msgid "Efectivo"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:374
+msgid "Tarjeta Crédito/Débito"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:375
+msgid "MercadoPago"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:381
+msgid "Ref/Comprobante"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:382
+msgid "Ej: Transf #84729"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:385
+msgid "Notas"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:386
+msgid "WhatsApp / Obs / Quien pagó"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:389
+msgid "Registrar Pago"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:396
+msgid "Historial de Transacciones (Folio)"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:404
+msgid "Ref/Notas"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:406
+#: includes/admin-pages/reservations.php:451
+msgid "Acción"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:411
+msgid "No hay pagos registrados para esta reserva."
+msgstr ""
+
+#: includes/admin-pages/reservations.php:420
+msgid "Consumos / Cargos Extras"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:424
+msgid "Registrar Consumo Extra"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:427
+msgid "Concepto *"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:428
+msgid "Ej: Consumo Frigobar"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:431
+msgid "Precio *"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:435
+msgid "Cant. *"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:438
+msgid "Cargar"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:447
+msgid "Concepto"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:448
+msgid "Precio"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:449
+msgid "Cant."
+msgstr ""
+
+#: includes/admin-pages/reservations.php:450
+msgid "Subtotal"
+msgstr ""
+
+#: includes/admin-pages/reservations.php:456
+msgid "No hay consumos extras registrados para esta reserva."
+msgstr ""
+
+#: includes/admin-pages/units.php:22
+msgid ""
+"Registra y administra las diferentes cabañas, departamentos o habitaciones "
+"físicas disponibles para alquiler."
+msgstr ""
+
+#: includes/admin-pages/units.php:29
+msgid "Mis Cabañas, Departamentos y Habitaciones"
+msgstr ""
+
+#: includes/admin-pages/units.php:30 includes/admin-pages/units.php:56
+msgid "Agregar Unidad Habitacional"
+msgstr ""
+
+#: includes/admin-pages/units.php:36
+msgid "Foto Principal"
+msgstr ""
+
+#: includes/admin-pages/units.php:37
+msgid "Nombre y Descripción"
+msgstr ""
+
+#: includes/admin-pages/units.php:38
+msgid "Capacidad"
+msgstr ""
+
+#: includes/admin-pages/units.php:39
+msgid "Reglas de Reserva"
+msgstr ""
+
+#: includes/admin-pages/units.php:46
+msgid "Cargando unidades habitacionales..."
+msgstr ""
+
+#: includes/admin-pages/units.php:71
+msgid "Nombre de la Unidad *"
+msgstr ""
+
+#: includes/admin-pages/units.php:72
+msgid "Ej: Cabaña Las Sierras Standard"
+msgstr ""
+
+#: includes/admin-pages/units.php:76
+msgid "Descripción *"
+msgstr ""
+
+#: includes/admin-pages/units.php:78
+msgid "Describa el equipamiento, camas, etc."
+msgstr ""
+
+#: includes/admin-pages/units.php:86
+msgid "Pausar esta unidad"
+msgstr ""
+
+#: includes/admin-pages/units.php:89
+msgid ""
+"No se mostrará en el catálogo ni en el buscador. La unidad mantiene toda su "
+"configuración."
+msgstr ""
+
+#: includes/admin-pages/units.php:96
+msgid "Fotos de la Unidad (Hasta 5 imágenes, localizadas en tu WordPress) *"
+msgstr ""
+
+#: includes/admin-pages/units.php:98
+msgid "Seleccionar / Subir imágenes"
+msgstr ""
+
+#: includes/admin-pages/units.php:108
+msgid "Enlace de Video (Opcional)"
+msgstr ""
+
+#: includes/admin-pages/units.php:109
+msgid "Ej: https://www.youtube.com/watch?v=..."
+msgstr ""
+
+#: includes/admin-pages/units.php:114
+msgid "Capacidad Adultos *"
+msgstr ""
+
+#: includes/admin-pages/units.php:118
+msgid "Capacidad Niños"
+msgstr ""
+
+#: includes/admin-pages/units.php:127
+msgid "Habilitar precios ajustados a la ocupación"
+msgstr ""
+
+#: includes/admin-pages/units.php:130
+msgid ""
+"Permite cobrar un adicional por noche cuando la cantidad de huéspedes excede "
+"la capacidad base incluida."
+msgstr ""
+
+#: includes/admin-pages/units.php:135
+msgid "Huéspedes incluidos en precio base *"
+msgstr ""
+
+#: includes/admin-pages/units.php:146
+msgid "Cantidad de Unidades (Inventario) *"
+msgstr ""
+
+#: includes/admin-pages/units.php:153
+msgid "Nombres Identificatorios de cada Unidad Física"
+msgstr ""
+
+#: includes/admin-pages/units.php:154
+msgid ""
+"Asigna un nombre o número único a cada unidad física (ej: \"Cabaña 101\", "
+"\"Cabaña 102\")."
+msgstr ""
+
+#: includes/admin-pages/units.php:163
+msgid "Servicios y Extras"
+msgstr ""
+
+#: includes/admin-pages/units.php:164
+msgid "Agregar Servicio"
+msgstr ""
+
+#: includes/admin-pages/units.php:167
+msgid ""
+"Ingresa el nombre del servicio y el costo adicional en pesos (escribe 0 si "
+"está incluido sin cargo)."
+msgstr ""
+
+#: includes/admin-pages/units.php:172
+msgid "Servicio / Extra"
+msgstr ""
+
+#: includes/admin-pages/units.php:173
+msgid "Lógica de Cobro"
+msgstr ""
+
+#: includes/admin-pages/units.php:174
+msgid "Costo (ARS)"
+msgstr ""
+
+#: includes/admin-pages/units.php:186
+msgid "Reglas de Reserva y Sincronización iCal"
+msgstr ""
+
+#: includes/admin-pages/units.php:191
+msgid "Estadía Mín. (Noches)"
+msgstr ""
+
+#: includes/admin-pages/units.php:195
+msgid "Estadía Máx. (Opcional)"
+msgstr ""
+
+#: includes/admin-pages/units.php:196
+msgid "Sin límite"
+msgstr ""
+
+#: includes/admin-pages/units.php:199
+msgid "Días Limpieza (Buffer)"
+msgstr ""
+
+#: includes/admin-pages/units.php:205
+msgid "Días de Ingreso (Check-in) Permitidos"
+msgstr ""
+
+#: includes/admin-pages/units.php:207
+msgid "Lun"
+msgstr ""
+
+#: includes/admin-pages/units.php:208
+msgid "Mar"
+msgstr ""
+
+#: includes/admin-pages/units.php:209
+msgid "Mié"
+msgstr ""
+
+#: includes/admin-pages/units.php:210
+msgid "Jue"
+msgstr ""
+
+#: includes/admin-pages/units.php:211
+msgid "Vie"
+msgstr ""
+
+#: includes/admin-pages/units.php:212
+msgid "Sáb"
+msgstr ""
+
+#: includes/admin-pages/units.php:213
+msgid "Dom"
+msgstr ""
+
+#: includes/admin-pages/units.php:215
+msgid "Marca los días en que permites que los huéspedes ingresen."
+msgstr ""
+
+#: includes/admin-pages/units.php:219
+msgid "Enlace iCal de Exportación (Para Airbnb / Booking)"
+msgstr ""
+
+#: includes/admin-pages/units.php:221
+msgid "Se generará al guardar la unidad"
+msgstr ""
+
+#: includes/admin-pages/units.php:224
+msgid "Copia este enlace para pegarlo en Airbnb / Booking.com."
+msgstr ""
+
+#: includes/admin-pages/units.php:230
+msgid "Guardar Unidad Habitacional"
+msgstr ""
+
+#: includes/elementor-integration.php:22
+msgid "Booking Fácil"
+msgstr ""
+
+#: includes/api-client.php:99
+msgid "No se ha configurado ninguna clave de API."
+msgstr ""
+
+#: includes/api-client.php:140
+#, php-format
+msgid "Error al conectar con el servidor SaaS: %s"
+msgstr ""
+
+#: includes/api-client.php:163
+msgid "La clave de API es inválida o el plan está suspendido."
+msgstr ""
+
+#: includes/api-client.php:166
+msgid "El servidor central no responde. Intenta nuevamente más tarde."
+msgstr ""
+
+#: includes/api-client.php:206
+msgid "Servidor central no disponible"
+msgstr ""
+
+#: includes/api-client.php:206
+msgid "Activación Requerida"
+msgstr ""
+
+#: includes/api-client.php:210
+msgid "No pudimos conectar con el servidor central."
+msgstr ""
+
+#: includes/api-client.php:214
+msgid ""
+"Para comenzar a utilizar Booking Fácil y recibir reservas directamente en tu "
+"sitio, necesitas activar tu licencia."
+msgstr ""
+
+#: includes/api-client.php:220
+msgid "¿Primera vez activando el plugin?"
+msgstr ""
+
+#: includes/api-client.php:226
+msgid "¿Activaste el Modo Catálogo?"
+msgstr ""
+
+#: includes/api-client.php:228
+msgid ""
+"Si activaste el modo catálogo en tu configuración y querés volver a recibir "
+"reservas online, podés desactivarlo en cualquier momento desde Configuración "
+"General."
+msgstr ""
+
+#: includes/api-client.php:234
+msgid "Ir a Licencia"
+msgstr ""

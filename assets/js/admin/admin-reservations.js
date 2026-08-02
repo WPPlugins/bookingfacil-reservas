@@ -1,0 +1,2096 @@
+/**
+ * Gestión de Reservas, Bloqueos, Scheduler, Folios y Pagos Parciales.
+ *
+ * @package bookingfacil-reservas
+ */
+
+document.addEventListener('DOMContentLoaded', function () {
+  // Vincular utilidades comunes
+  const bookingFacilAdminFetch = window.bookingFacilAdminFetch;
+  const bookingFacilFormatDate = window.bookingFacilFormatDate;
+  const bookingFacilSetDateValue = window.bookingFacilSetDateValue;
+  const escapeHtml = window.bookingFacilEscapeHtml;
+
+  // Elementos DOM
+  const toggleListBtn = document.getElementById('wp-booking-toggle-list');
+  const toggleCalendarBtn = document.getElementById('wp-booking-toggle-calendar');
+  const listView = document.getElementById('wp-booking-reservations-list-view');
+  const calendarView = document.getElementById('wp-booking-reservations-calendar-view');
+  const searchInput = document.getElementById('wp-booking-search-input');
+  const filterStatusSelect = document.getElementById('wp-booking-filter-status-select');
+  const filterUnitSelect = document.getElementById('wp-booking-filter-unit-select');
+  const viewSelect = document.getElementById('wp-booking-view-select');
+  const clearFiltersBtn = document.getElementById('wp-booking-clear-filters-btn');
+  const calPrevBtn = document.getElementById('wp-booking-cal-prev-btn');
+  const calNextBtn = document.getElementById('wp-booking-cal-next-btn');
+  const calTodayBtn = document.getElementById('wp-booking-cal-today-btn');
+  const assignModal = document.getElementById('wp-booking-assign-unit-modal');
+  const closeAssignModalBtn = document.getElementById('wp-booking-assign-modal-close');
+  const formAssign = document.getElementById('wp-booking-assign-form');
+  const feedbackAssign = document.getElementById('wp-booking-assign-feedback');
+  const modalBlock = document.getElementById('wp-booking-block-modal');
+  const openAddBlockBtn = document.getElementById('wp-booking-add-block-btn');
+  const closeBlockBtn = modalBlock ? modalBlock.querySelector('.wp-booking-admin-modal-close') : null;
+  const formBlock = document.getElementById('wp-booking-block-form');
+  const feedbackBlock = document.getElementById('wp-booking-block-feedback');
+  const formAddPayment = document.getElementById('wp-booking-add-payment-form');
+  const formAddCharge = document.getElementById('wp-booking-add-charge-form');
+  let allBookings = [];
+  let allUnits = [];
+  let currentYear = new Date().getFullYear();
+  let currentMonth = new Date().getMonth();
+  let currentKpiFilter = 'all';
+  let currentViewFilter = 'important';
+
+  // Variable global local del módulo para el folio actual
+  let currentFolioData = {
+    booking: null,
+    payments: [],
+    extraCharges: [],
+    financials: null
+  };
+  let lastHousekeepingMap = {};
+  const btnExportWhatsApp = document.getElementById('wp-booking-export-whatsapp');
+  const btnExportPrint = document.getElementById('wp-booking-export-print');
+  if (btnExportWhatsApp) {
+    btnExportWhatsApp.addEventListener('click', function () {
+      if (!currentFolioData.booking || !currentFolioData.financials) {
+        alert('No hay datos de reserva cargados.');
+        return;
+      }
+      sendWhatsAppFolio(currentFolioData.booking, currentFolioData.payments, currentFolioData.extraCharges, currentFolioData.financials);
+    });
+  }
+  if (btnExportPrint) {
+    btnExportPrint.addEventListener('click', function () {
+      if (!currentFolioData.booking || !currentFolioData.financials) {
+        alert('No hay datos de reserva cargados.');
+        return;
+      }
+      printFolioReceipt(currentFolioData.booking, currentFolioData.payments, currentFolioData.extraCharges, currentFolioData.financials);
+    });
+  }
+
+  // Cargar si estamos en la vista de reservas
+  if (document.getElementById('wp-booking-bookings-list')) {
+    loadBookings();
+  }
+
+  // ==========================================
+  // SECCIÓN: RESERVAS, FILTROS Y SCHEDULER
+  // ==========================================
+  if (toggleListBtn && toggleCalendarBtn && listView && calendarView) {
+    toggleListBtn.addEventListener('click', function () {
+      toggleListBtn.classList.add('active-view');
+      toggleCalendarBtn.classList.remove('active-view');
+      toggleListBtn.style.backgroundColor = '#00b4b9';
+      toggleListBtn.style.color = '#09090b';
+      toggleCalendarBtn.style.backgroundColor = 'transparent';
+      toggleCalendarBtn.style.color = '#a1a1aa';
+      listView.style.display = 'block';
+      calendarView.style.display = 'none';
+    });
+    toggleCalendarBtn.addEventListener('click', function () {
+      toggleCalendarBtn.classList.add('active-view');
+      toggleListBtn.classList.remove('active-view');
+      toggleCalendarBtn.style.backgroundColor = '#00b4b9';
+      toggleCalendarBtn.style.color = '#09090b';
+      toggleListBtn.style.backgroundColor = 'transparent';
+      toggleListBtn.style.color = '#a1a1aa';
+      listView.style.display = 'none';
+      calendarView.style.display = 'block';
+      renderScheduler();
+    });
+  }
+  const kpiAll = document.getElementById('wp-booking-kpi-all');
+  const kpiUnassigned = document.getElementById('wp-booking-kpi-unassigned');
+  const kpiPending = document.getElementById('wp-booking-kpi-pending');
+  const kpiBlocked = document.getElementById('wp-booking-kpi-blocked');
+  const kpiCards = [kpiAll, kpiUnassigned, kpiPending, kpiBlocked];
+  function setActiveKpiCard(activeCard, filterName) {
+    kpiCards.forEach(card => {
+      if (card) card.classList.remove('active-kpi-card');
+    });
+    if (activeCard) activeCard.classList.add('active-kpi-card');
+    currentKpiFilter = filterName;
+    filterBookings();
+  }
+  function setViewFilter(viewName) {
+    currentViewFilter = viewName;
+    currentKpiFilter = 'all';
+    if (viewSelect) viewSelect.value = viewName;
+    if (filterStatusSelect) filterStatusSelect.value = '';
+    setActiveKpiCard(kpiAll, 'all');
+  }
+  if (kpiAll) kpiAll.addEventListener('click', function () {
+    if (viewSelect) viewSelect.value = 'all';
+    setViewFilter('all');
+  });
+  if (kpiUnassigned) kpiUnassigned.addEventListener('click', function () {
+    if (viewSelect) viewSelect.value = 'all';
+    currentViewFilter = 'all';
+    if (filterStatusSelect) filterStatusSelect.value = '';
+    setActiveKpiCard(kpiUnassigned, 'unassigned');
+  });
+  if (kpiPending) kpiPending.addEventListener('click', function () {
+    if (viewSelect) viewSelect.value = 'all';
+    currentViewFilter = 'all';
+    if (filterStatusSelect) filterStatusSelect.value = 'pending_payment';
+    setActiveKpiCard(kpiPending, 'pending');
+  });
+  if (kpiBlocked) kpiBlocked.addEventListener('click', function () {
+    if (viewSelect) viewSelect.value = 'all';
+    currentViewFilter = 'all';
+    if (filterStatusSelect) filterStatusSelect.value = 'blocked';
+    setActiveKpiCard(kpiBlocked, 'blocked');
+  });
+  if (viewSelect) viewSelect.addEventListener('change', function () {
+    setViewFilter(viewSelect.value);
+  });
+  if (searchInput) searchInput.addEventListener('input', filterBookings);
+  if (filterStatusSelect) filterStatusSelect.addEventListener('change', filterBookings);
+  if (filterUnitSelect) filterUnitSelect.addEventListener('change', filterBookings);
+  if (clearFiltersBtn) {
+    clearFiltersBtn.addEventListener('click', function () {
+      if (searchInput) searchInput.value = '';
+      if (filterStatusSelect) filterStatusSelect.value = '';
+      if (filterUnitSelect) filterUnitSelect.value = '';
+      if (viewSelect) viewSelect.value = 'important';
+      setViewFilter('important');
+    });
+  }
+  if (calPrevBtn) {
+    calPrevBtn.addEventListener('click', function () {
+      currentMonth--;
+      if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+      }
+      renderScheduler();
+    });
+  }
+  if (calNextBtn) {
+    calNextBtn.addEventListener('click', function () {
+      currentMonth++;
+      if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+      }
+      renderScheduler();
+    });
+  }
+  if (calTodayBtn) {
+    calTodayBtn.addEventListener('click', function () {
+      currentYear = new Date().getFullYear();
+      currentMonth = new Date().getMonth();
+      renderScheduler();
+    });
+  }
+  if (closeAssignModalBtn) {
+    closeAssignModalBtn.addEventListener('click', () => {
+      if (assignModal) assignModal.style.display = 'none';
+    });
+  }
+  if (assignModal) {
+    assignModal.addEventListener('click', e => {
+      if (e.target === assignModal) assignModal.style.display = 'none';
+    });
+  }
+
+  // Vincular event listeners del panel interactivo de edición del huésped
+  const btnEditGuest = document.getElementById('wp-booking-guest-edit-btn');
+  const formEditGuest = document.getElementById('wp-booking-guest-edit-form');
+  const btnCancelEditGuest = document.getElementById('wp-booking-guest-edit-cancel');
+  const guestViewMode = document.getElementById('wp-booking-guest-view-mode');
+  if (btnEditGuest) {
+    btnEditGuest.addEventListener('click', () => {
+      if (guestViewMode) guestViewMode.style.display = 'none';
+      if (formEditGuest) formEditGuest.style.display = 'flex';
+    });
+  }
+  if (btnCancelEditGuest) {
+    btnCancelEditGuest.addEventListener('click', () => {
+      if (formEditGuest) formEditGuest.style.display = 'none';
+      if (guestViewMode) guestViewMode.style.display = 'flex';
+    });
+  }
+  if (formEditGuest) {
+    formEditGuest.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const guestId = document.getElementById('wp-booking-guest-edit-id').value;
+      const name = document.getElementById('wp-booking-guest-edit-name').value;
+      const email = document.getElementById('wp-booking-guest-edit-email').value;
+      const phone = document.getElementById('wp-booking-guest-edit-phone').value;
+      const documentType = document.getElementById('wp-booking-guest-edit-doctype').value;
+      const documentNumber = document.getElementById('wp-booking-guest-edit-docnumber').value;
+      const notes = document.getElementById('wp-booking-guest-edit-notes').value;
+      if (!guestId) return;
+      const submitBtn = formEditGuest.querySelector('button[type="submit"]');
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) submitBtn.innerHTML = 'Guardando... <span class="wp-booking-admin-spinner"></span>';
+      bookingFacilAdminFetch(`guests/${guestId}`, 'PUT', {
+        name,
+        email,
+        phone,
+        document_type: documentType,
+        document_number: documentNumber,
+        notes
+      }).then(res => {
+        if (submitBtn) submitBtn.innerHTML = originalBtnHtml;
+        if (res.success) {
+          // Actualizar etiquetas
+          document.getElementById('wp-booking-guest-lbl-name').textContent = name;
+          document.getElementById('wp-booking-guest-lbl-email').textContent = email;
+          document.getElementById('wp-booking-guest-lbl-phone').textContent = phone || 'Sin WhatsApp';
+          document.getElementById('wp-booking-guest-lbl-doc').textContent = documentNumber ? `${documentType || 'DNI'}: ${documentNumber}` : 'Sin documento';
+          document.getElementById('wp-booking-guest-lbl-notes').textContent = notes || 'Sin notas';
+
+          // Actualizar nombre en la cabecera de detalles
+          const assignGuestNameEl = document.getElementById('wp-booking-assign-guest-name');
+          if (assignGuestNameEl) assignGuestNameEl.textContent = name;
+
+          // Ocultar formulario
+          formEditGuest.style.display = 'none';
+          if (guestViewMode) guestViewMode.style.display = 'flex';
+
+          // Recargar reservas del calendario en segundo plano
+          loadBookings();
+        } else {
+          alert('Error al guardar datos del huésped: ' + (res.message || 'Error desconocido'));
+        }
+      }).catch(err => {
+        if (submitBtn) submitBtn.innerHTML = originalBtnHtml;
+        alert('Error al guardar cambios del huésped.');
+      });
+    });
+  }
+  if (formAssign) {
+    formAssign.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const bookingId = document.getElementById('wp-booking-assign-booking-id').value;
+      const checkin = document.getElementById('wp-booking-assign-checkin').value;
+      const checkout = document.getElementById('wp-booking-assign-checkout').value;
+      const qty = document.getElementById('wp-booking-assign-qty').value;
+      const assignedUnitName = document.getElementById('wp-booking-assign-physical-unit').value;
+      if (!bookingId) return;
+      const booking = allBookings.find(b => b.id == bookingId);
+      if (!booking) return;
+      if (booking.status === 'cancelled') {
+        if (feedbackAssign) {
+          feedbackAssign.className = 'wp-booking-admin-feedback error';
+          feedbackAssign.style.display = 'block';
+          feedbackAssign.textContent = 'La reserva está cancelada. No se pueden guardar modificaciones, pero puedes consultar el folio.';
+        }
+        return;
+      }
+
+      // Validar estado de limpieza si se está asignando una unidad física
+      if (assignedUnitName) {
+        const hkKey = `${booking.accommodation_unit_id}_${assignedUnitName.trim().toLowerCase()}`;
+        const hk = lastHousekeepingMap[hkKey];
+        if (hk && hk.status !== 'clean') {
+          let statusLabel = '';
+          switch (hk.status) {
+            case 'dirty':
+              statusLabel = 'Sucia';
+              break;
+            case 'cleaning':
+              statusLabel = 'En Limpieza';
+              break;
+            case 'maintenance':
+              statusLabel = 'En Mantenimiento';
+              break;
+          }
+          if (!confirm(`⚠️ Advertencia: La unidad "${assignedUnitName}" se encuentra en estado "${statusLabel}".\n¿Estás seguro de asignarla al huésped?`)) {
+            return; // Cancelar el submit si el usuario no confirma
+          }
+        }
+      }
+      const datesChanged = checkin !== booking.checkin || checkout !== booking.checkout || Number(qty) !== Number(booking.quantity);
+      if (feedbackAssign) {
+        feedbackAssign.className = 'wp-booking-admin-feedback';
+        feedbackAssign.style.display = 'block';
+        feedbackAssign.innerHTML = 'Guardando cambios... <span class="wp-booking-admin-spinner"></span>';
+      }
+      const saveStatusAndUnit = () => {
+        if (!assignedUnitName) {
+          if (feedbackAssign) {
+            feedbackAssign.className = 'wp-booking-admin-feedback success';
+            feedbackAssign.textContent = '¡Estadía guardada con éxito!';
+          }
+          setTimeout(() => {
+            assignModal.style.display = 'none';
+            loadBookings();
+          }, 1000);
+          return Promise.resolve();
+        }
+        return bookingFacilAdminFetch(`bookings/${bookingId}/status`, 'PATCH', {
+          status: 'confirmed',
+          assigned_unit_name: assignedUnitName
+        }).then(data => {
+          if (data.success) {
+            if (feedbackAssign) {
+              feedbackAssign.className = 'wp-booking-admin-feedback success';
+              feedbackAssign.textContent = '¡Estadía y asignación guardadas con éxito!';
+            }
+            setTimeout(() => {
+              assignModal.style.display = 'none';
+              loadBookings();
+            }, 1000);
+          } else {
+            if (feedbackAssign) {
+              feedbackAssign.className = 'wp-booking-admin-feedback error';
+              feedbackAssign.textContent = data.message || 'Error al guardar asignación física.';
+            }
+          }
+        });
+      };
+      if (datesChanged) {
+        bookingFacilAdminFetch(`bookings/${bookingId}/dates`, 'PATCH', {
+          checkin,
+          checkout,
+          quantity: parseInt(qty)
+        }).then(data => {
+          if (data.success) {
+            return saveStatusAndUnit();
+          } else {
+            if (feedbackAssign) {
+              feedbackAssign.className = 'wp-booking-admin-feedback error';
+              feedbackAssign.textContent = data.message || 'Error al guardar cambios de estadía.';
+            }
+          }
+        }).catch(err => {
+          if (feedbackAssign) {
+            feedbackAssign.className = 'wp-booking-admin-feedback error';
+            feedbackAssign.textContent = 'Error de conexión: ' + err.message;
+          }
+        });
+      } else {
+        if (!assignedUnitName) {
+          alert('Selecciona una unidad física para asignar.');
+          if (feedbackAssign) feedbackAssign.style.display = 'none';
+          return;
+        }
+        saveStatusAndUnit().catch(err => {
+          if (feedbackAssign) {
+            feedbackAssign.className = 'wp-booking-admin-feedback error';
+            feedbackAssign.textContent = 'Error de conexión: ' + err.message;
+          }
+        });
+      }
+    });
+  }
+  const cancelBookingBtn = document.getElementById('wp-booking-cancel-booking-btn');
+  if (cancelBookingBtn) {
+    cancelBookingBtn.addEventListener('click', function () {
+      const bookingId = document.getElementById('wp-booking-assign-booking-id').value;
+      if (!bookingId) return;
+      if (confirm('¿Estás seguro de que deseas cancelar esta reserva? Esta acción no se puede deshacer.')) {
+        if (feedbackAssign) {
+          feedbackAssign.className = 'wp-booking-admin-feedback';
+          feedbackAssign.style.display = 'block';
+          feedbackAssign.innerHTML = 'Cancelando reserva... <span class="wp-booking-admin-spinner"></span>';
+        }
+        bookingFacilAdminFetch(`bookings/${bookingId}/status`, 'PATCH', {
+          status: 'cancelled'
+        }).then(data => {
+          if (data.success) {
+            if (feedbackAssign) {
+              feedbackAssign.className = 'wp-booking-admin-feedback success';
+              feedbackAssign.textContent = '¡Reserva cancelada correctamente!';
+            }
+            setTimeout(() => {
+              if (assignModal) assignModal.style.display = 'none';
+              loadBookings();
+            }, 1000);
+          } else {
+            if (feedbackAssign) {
+              feedbackAssign.className = 'wp-booking-admin-feedback error';
+              feedbackAssign.textContent = data.message || 'Error al cancelar la reserva.';
+            }
+          }
+        }).catch(err => {
+          if (feedbackAssign) {
+            feedbackAssign.className = 'wp-booking-admin-feedback error';
+            feedbackAssign.textContent = 'Error de conexión: ' + err.message;
+          }
+        });
+      }
+    });
+  }
+  if (formAddPayment) {
+    formAddPayment.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const bookingId = document.getElementById('wp-booking-assign-booking-id').value;
+      const amount = document.getElementById('wp-booking-payment-amount').value;
+      const method = document.getElementById('wp-booking-payment-method').value;
+      const ref = document.getElementById('wp-booking-payment-ref').value;
+      const notes = document.getElementById('wp-booking-payment-notes').value;
+      if (!bookingId || !amount) return;
+      if (feedbackAssign) {
+        feedbackAssign.className = 'wp-booking-admin-feedback';
+        feedbackAssign.style.display = 'block';
+        feedbackAssign.innerHTML = 'Registrando pago... <span class="wp-booking-admin-spinner"></span>';
+      }
+      bookingFacilAdminFetch(`bookings/${bookingId}/payments`, 'POST', {
+        amount: parseFloat(amount),
+        payment_method: method,
+        payment_date: new Date().toISOString().split('T')[0],
+        reference_number: ref || '',
+        notes: notes || ''
+      }).then(data => {
+        if (data.success) {
+          if (feedbackAssign) {
+            feedbackAssign.className = 'wp-booking-admin-feedback success';
+            feedbackAssign.textContent = '¡Pago registrado con éxito!';
+          }
+          formAddPayment.reset();
+          refreshFolioInfo(bookingId);
+          loadBookings();
+        } else {
+          if (feedbackAssign) {
+            feedbackAssign.className = 'wp-booking-admin-feedback error';
+            feedbackAssign.textContent = data.message || 'Error al registrar el pago.';
+          }
+        }
+      }).catch(err => {
+        if (feedbackAssign) {
+          feedbackAssign.className = 'wp-booking-admin-feedback error';
+          feedbackAssign.textContent = 'Error de conexión: ' + err.message;
+        }
+      });
+    });
+  }
+  if (formAddCharge) {
+    formAddCharge.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const bookingId = document.getElementById('wp-booking-assign-booking-id').value;
+      const concept = document.getElementById('wp-booking-charge-concept').value;
+      const price = document.getElementById('wp-booking-charge-price').value;
+      const qty = document.getElementById('wp-booking-charge-qty').value;
+      if (!bookingId || !concept || !price) return;
+      if (feedbackAssign) {
+        feedbackAssign.className = 'wp-booking-admin-feedback';
+        feedbackAssign.style.display = 'block';
+        feedbackAssign.innerHTML = 'Registrando consumo... <span class="wp-booking-admin-spinner"></span>';
+      }
+      bookingFacilAdminFetch(`bookings/${bookingId}/extra-charges`, 'POST', {
+        concept: concept.trim(),
+        price: parseFloat(price),
+        quantity: parseInt(qty || 1)
+      }).then(data => {
+        if (data.success) {
+          if (feedbackAssign) {
+            feedbackAssign.className = 'wp-booking-admin-feedback success';
+            feedbackAssign.textContent = '¡Consumo registrado con éxito!';
+          }
+          formAddCharge.reset();
+          document.getElementById('wp-booking-charge-qty').value = '1';
+          refreshFolioInfo(bookingId);
+          loadBookings();
+        } else {
+          if (feedbackAssign) {
+            feedbackAssign.className = 'wp-booking-admin-feedback error';
+            feedbackAssign.textContent = data.message || 'Error al registrar el consumo.';
+          }
+        }
+      }).catch(err => {
+        if (feedbackAssign) {
+          feedbackAssign.className = 'wp-booking-admin-feedback error';
+          feedbackAssign.textContent = 'Error de conexión: ' + err.message;
+        }
+      });
+    });
+  }
+  function refreshFolioInfo(bookingId) {
+    bookingFacilAdminFetch(`bookings/${bookingId}/folio`, 'GET').then(data => {
+      if (data.success) {
+        renderFolioPaymentsTable(data.payments);
+        renderFolioExtraChargesTable(data.extra_charges);
+        updateFolioUI(data.financials);
+
+        // Actualizar la variable local del folio
+        currentFolioData.payments = data.payments || [];
+        currentFolioData.extraCharges = data.extra_charges || [];
+        currentFolioData.financials = data.financials;
+        const booking = allBookings.find(b => b.id == bookingId);
+        if (booking) {
+          booking.total_paid = data.financials.total_paid;
+          booking.total_extra_charges = data.financials.total_extra_charges;
+          booking.total_price_general = data.financials.total_price_general;
+          booking.balance = data.financials.balance;
+          booking.status = data.financials.status;
+          currentFolioData.booking = booking;
+        }
+      }
+    }).catch(err => {});
+  }
+  function updateFolioUI(financials) {
+    const subtotal = financials.total_price || 0;
+    const extras = financials.total_extra_charges || 0;
+    const total = financials.total_price_general || 0;
+    const paid = financials.total_paid || 0;
+    const balance = financials.balance || 0;
+    const subtotalEl = document.getElementById('wp-booking-folio-subtotal');
+    const extrasEl = document.getElementById('wp-booking-folio-extras');
+    const totalEl = document.getElementById('wp-booking-folio-total');
+    const paidEl = document.getElementById('wp-booking-folio-paid');
+    const balanceEl = document.getElementById('wp-booking-folio-balance');
+    const localeOptions = {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    };
+    if (subtotalEl) subtotalEl.textContent = '$' + Number(subtotal).toLocaleString('es-AR', localeOptions);
+    if (extrasEl) extrasEl.textContent = '$' + Number(extras).toLocaleString('es-AR', localeOptions);
+    if (totalEl) totalEl.textContent = '$' + Number(total).toLocaleString('es-AR', localeOptions);
+    if (paidEl) paidEl.textContent = '$' + Number(paid).toLocaleString('es-AR', localeOptions);
+    if (balanceEl) balanceEl.textContent = '$' + Number(balance).toLocaleString('es-AR', localeOptions);
+    const balanceCard = document.getElementById('wp-booking-folio-balance-card');
+    const balanceTitle = document.getElementById('wp-booking-folio-balance-title');
+    if (balanceCard && balanceTitle) {
+      if (balance <= 0) {
+        balanceCard.style.background = '#edfaef';
+        balanceCard.style.borderColor = '#46b450';
+        balanceCard.style.color = '#257a2d';
+        balanceTitle.textContent = 'Reserva Saldada';
+      } else {
+        balanceCard.style.background = '#fcf0f1';
+        balanceCard.style.borderColor = '#dc3232';
+        balanceCard.style.color = '#a00';
+        balanceTitle.textContent = 'Saldo Pendiente';
+      }
+    }
+    const inputAmount = document.getElementById('wp-booking-payment-amount');
+    if (inputAmount) {
+      inputAmount.value = balance > 0 ? balance.toFixed(2) : '';
+      inputAmount.max = balance > 0 ? balance.toFixed(2) : '';
+    }
+  }
+  function renderFolioPaymentsTable(payments) {
+    const tableBody = document.querySelector('#wp-booking-folio-payments-table tbody');
+    if (!tableBody) return;
+    const bookingId = document.getElementById('wp-booking-assign-booking-id').value;
+    if (!payments || payments.length === 0) {
+      tableBody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="wbf-style-c98256b7">No hay pagos registrados.</td>
+                </tr>
+            `;
+      return;
+    }
+    tableBody.innerHTML = '';
+    payments.forEach(p => {
+      const tr = document.createElement('tr');
+      const methodLabels = {
+        efectivo: '💵 Efectivo',
+        transferencia: '🏦 Transferencia',
+        tarjeta: '💳 Tarjeta',
+        mercadopago: '🔵 MercadoPago'
+      };
+      const methodLabel = methodLabels[p.payment_method] || p.payment_method;
+      const refNotes = [p.reference_number, p.notes].filter(Boolean).join(' - ') || '-';
+      const dateFormatted = bookingFacilFormatDate(p.payment_date);
+      tr.innerHTML = `
+                <td class="wbf-style-b106dc46">${dateFormatted}</td>
+                <td class="wbf-style-b106dc46">${methodLabel}</td>
+                <td class="wbf-style-bb4da12a">${refNotes}</td>
+                <td class="wbf-style-2f7c4fb5">$${Number(p.amount).toLocaleString('es-AR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      })}</td>
+                <td class="wp-booking-payment-action-cell wbf-style-b7bea1f9"></td>
+            `;
+      const deleteBtn = document.createElement('button');
+      deleteBtn.type = 'button';
+      deleteBtn.innerHTML = '🗑️';
+      deleteBtn.title = 'Eliminar registro de pago';
+      deleteBtn.style.background = 'transparent';
+      deleteBtn.style.border = 'none';
+      deleteBtn.style.cursor = 'pointer';
+      deleteBtn.style.color = '#dc3232';
+      deleteBtn.style.padding = '0 5px';
+      deleteBtn.style.fontSize = '12px';
+      deleteBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        handleDeletePayment(bookingId, p.id, p.amount);
+      });
+      tr.querySelector('.wp-booking-payment-action-cell').appendChild(deleteBtn);
+      tableBody.appendChild(tr);
+    });
+  }
+  function handleDeletePayment(bookingId, paymentId, amount) {
+    if (!bookingId || !paymentId) return;
+    if (confirm(`¿Estás seguro de que deseas eliminar este cobro de $${Number(amount).toLocaleString('es-AR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    })}? El balance y la cuenta corriente se actualizarán inmediatamente.`)) {
+      if (feedbackAssign) {
+        feedbackAssign.className = 'wp-booking-admin-feedback';
+        feedbackAssign.style.display = 'block';
+        feedbackAssign.innerHTML = 'Eliminando cobro... <span class="wp-booking-admin-spinner"></span>';
+      }
+      bookingFacilAdminFetch(`bookings/${bookingId}/payments/${paymentId}`, 'DELETE').then(data => {
+        if (data.success) {
+          if (feedbackAssign) {
+            feedbackAssign.className = 'wp-booking-admin-feedback success';
+            feedbackAssign.textContent = '¡Cobro eliminado correctamente!';
+          }
+          refreshFolioInfo(bookingId);
+          loadBookings();
+        } else {
+          if (feedbackAssign) {
+            feedbackAssign.className = 'wp-booking-admin-feedback error';
+            feedbackAssign.textContent = data.message || 'Error al eliminar el cobro.';
+          }
+        }
+      }).catch(err => {
+        if (feedbackAssign) {
+          feedbackAssign.className = 'wp-booking-admin-feedback error';
+          feedbackAssign.textContent = 'Error de conexión: ' + err.message;
+        }
+      });
+    }
+  }
+  function renderFolioExtraChargesTable(charges) {
+    const tableBody = document.querySelector('#wp-booking-folio-charges-table tbody');
+    if (!tableBody) return;
+    tableBody.innerHTML = '';
+    if (!charges || charges.length === 0) {
+      tableBody.innerHTML = '<tr><td colspan="6" class="wbf-style-2bca2cea">No hay consumos extras registrados para esta reserva.</td></tr>';
+      return;
+    }
+    const bookingId = document.getElementById('wp-booking-assign-booking-id').value;
+    charges.forEach(c => {
+      const tr = document.createElement('tr');
+      const dateFormatted = bookingFacilFormatDate(c.date_added);
+      const priceFormatted = '$' + Number(c.price).toLocaleString('es-AR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      const amountFormatted = '$' + Number(c.amount).toLocaleString('es-AR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      tr.innerHTML = `
+                <td class="wbf-style-3eaa423f">${dateFormatted}</td>
+                <td class="wbf-style-c6942dfc">${escapeHtml(c.concept)}</td>
+                <td class="wbf-style-8d0115e6">${priceFormatted}</td>
+                <td class="wbf-style-99c9503c">${c.quantity}</td>
+                <td class="wbf-style-75aadf4a">${amountFormatted}</td>
+                <td class="wp-booking-charge-action-cell wbf-style-411294bb"></td>
+            `;
+
+      // Botón de eliminar
+      const deleteBtn = document.createElement('button');
+      deleteBtn.type = 'button';
+      deleteBtn.className = 'button button-link';
+      deleteBtn.style.color = '#dc3232';
+      deleteBtn.style.textDecoration = 'none';
+      deleteBtn.style.padding = '0';
+      deleteBtn.style.minHeight = '0';
+      deleteBtn.style.lineHeight = '1';
+      deleteBtn.innerHTML = '❌';
+      deleteBtn.title = 'Eliminar consumo';
+      deleteBtn.addEventListener('click', function () {
+        handleDeleteExtraCharge(bookingId, c.id);
+      });
+      tr.querySelector('.wp-booking-charge-action-cell').appendChild(deleteBtn);
+      tableBody.appendChild(tr);
+    });
+  }
+  function handleDeleteExtraCharge(bookingId, chargeId) {
+    if (!bookingId || !chargeId) return;
+    if (confirm('¿Está seguro de que desea eliminar este consumo extra del folio? El balance se recalculará.')) {
+      if (feedbackAssign) {
+        feedbackAssign.className = 'wp-booking-admin-feedback';
+        feedbackAssign.style.display = 'block';
+        feedbackAssign.innerHTML = 'Eliminando consumo... <span class="wp-booking-admin-spinner"></span>';
+      }
+      bookingFacilAdminFetch(`bookings/${bookingId}/extra-charges/${chargeId}`, 'DELETE').then(data => {
+        if (data.success) {
+          if (feedbackAssign) {
+            feedbackAssign.className = 'wp-booking-admin-feedback success';
+            feedbackAssign.textContent = '¡Consumo eliminado con éxito!';
+          }
+          refreshFolioInfo(bookingId);
+          loadBookings();
+        } else {
+          if (feedbackAssign) {
+            feedbackAssign.className = 'wp-booking-admin-feedback error';
+            feedbackAssign.textContent = data.message || 'Error al eliminar el consumo.';
+          }
+        }
+      }).catch(err => {
+        if (feedbackAssign) {
+          feedbackAssign.className = 'wp-booking-admin-feedback error';
+          feedbackAssign.textContent = 'Error de conexión: ' + err.message;
+        }
+      });
+    }
+  }
+  function updateBlockQuantityLimits() {
+    const selectPropBlock = document.getElementById('wp-booking-block-property-id');
+    const qtyInput = document.getElementById('wp-booking-block-quantity');
+    const qtyHelp = document.getElementById('wp-booking-block-quantity-help');
+    if (!selectPropBlock || !qtyInput || !qtyHelp || !allUnits || allUnits.length === 0) return;
+    const selectedUnitId = selectPropBlock.value;
+    const unit = allUnits.find(u => u.id == selectedUnitId);
+    if (unit) {
+      qtyInput.max = unit.inventory || 1;
+      qtyHelp.textContent = `Inventario total disponible: ${unit.inventory || 1} unidad(es).`;
+      if (Number(qtyInput.value) > Number(qtyInput.max) || !qtyInput.value) {
+        qtyInput.value = qtyInput.max;
+      }
+    }
+  }
+  const selectPropBlockElement = document.getElementById('wp-booking-block-property-id');
+  if (selectPropBlockElement) {
+    selectPropBlockElement.addEventListener('change', updateBlockQuantityLimits);
+  }
+  function loadBookings() {
+    const container = document.getElementById('wp-booking-bookings-list');
+    const selectPropBlock = document.getElementById('wp-booking-block-property-id');
+    if (!container) return;
+    container.innerHTML = '<tr><td colspan="7">Cargando historial de reservas... <span class="wp-booking-admin-spinner"></span></td></tr>';
+    bookingFacilAdminFetch('properties', 'GET').then(data => {
+      if (data.success && data.properties.length > 0) {
+        const property = data.properties[0];
+        allUnits = property.units || [];
+        if (selectPropBlock) {
+          selectPropBlock.innerHTML = '';
+          allUnits.forEach(u => {
+            const opt = document.createElement('option');
+            opt.value = u.id;
+            opt.textContent = u.name;
+            selectPropBlock.appendChild(opt);
+          });
+        }
+        if (filterUnitSelect) {
+          const currentVal = filterUnitSelect.value;
+          filterUnitSelect.innerHTML = '<option value="">Todas las Unidades</option>';
+          allUnits.forEach(u => {
+            const opt = document.createElement('option');
+            opt.value = u.id;
+            opt.textContent = u.name;
+            filterUnitSelect.appendChild(opt);
+          });
+          filterUnitSelect.value = currentVal;
+        }
+        updateBlockQuantityLimits();
+      }
+      return bookingFacilAdminFetch('bookings', 'GET');
+    }).then(data => {
+      if (data.success) {
+        allBookings = data.bookings || [];
+        const maintenanceBlocks = allBookings.filter(b => b.status === 'blocked' && b.guest_email === 'mantenimiento@housekeeping.local');
+        if (maintenanceBlocks.length === 0) {}
+        updateKpis();
+        filterBookings();
+      } else {
+        container.innerHTML = `<tr><td colspan="7" class="wbf-style-6af87cde">Error: ${data.message}</td></tr>`;
+      }
+    }).catch(err => {
+      container.innerHTML = `<tr><td colspan="7" class="wbf-style-6af87cde">Error de conexión con el VPS: ${err.message}</td></tr>`;
+    });
+  }
+  function updateKpis() {
+    const allCount = allBookings.length;
+    const unassignedCount = allBookings.filter(b => (b.status === 'confirmed' || b.status === 'pending_payment') && !b.assigned_unit_name).length;
+    const pendingCount = allBookings.filter(b => b.status === 'pending_payment').length;
+    const blockedCount = allBookings.filter(b => b.status === 'blocked').length;
+    const allCountEl = document.getElementById('wp-booking-kpi-all-count');
+    const unassignedCountEl = document.getElementById('wp-booking-kpi-unassigned-count');
+    const pendingCountEl = document.getElementById('wp-booking-kpi-pending-count');
+    const blockedCountEl = document.getElementById('wp-booking-kpi-blocked-count');
+    if (allCountEl) allCountEl.textContent = allCount;
+    if (unassignedCountEl) unassignedCountEl.textContent = unassignedCount;
+    if (pendingCountEl) pendingCountEl.textContent = pendingCount;
+    if (blockedCountEl) blockedCountEl.textContent = blockedCount;
+  }
+  function filterBookings() {
+    const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+    const statusFilter = filterStatusSelect ? filterStatusSelect.value : '';
+    const unitFilter = filterUnitSelect ? filterUnitSelect.value : '';
+    const filtered = allBookings.filter(b => {
+      const matchesQuery = !query || b.guest_name && b.guest_name.toLowerCase().includes(query) || b.guest_email && b.guest_email.toLowerCase().includes(query) || b.guest_phone && b.guest_phone.toLowerCase().includes(query) || b.id && b.id.toString().includes(query);
+      const matchesStatus = !statusFilter || b.status === statusFilter;
+      const matchesUnit = !unitFilter || Number(b.accommodation_unit_id) === Number(unitFilter);
+      let matchesKpi = true;
+      if (currentKpiFilter === 'unassigned') {
+        matchesKpi = (b.status === 'confirmed' || b.status === 'pending_payment') && !b.assigned_unit_name;
+      } else if (currentKpiFilter === 'pending') {
+        matchesKpi = b.status === 'pending_payment';
+      } else if (currentKpiFilter === 'blocked') {
+        matchesKpi = b.status === 'blocked';
+      }
+      let matchesView = true;
+      if (currentViewFilter === 'important') {
+        matchesView = b.needs_attention;
+      } else if (currentViewFilter === 'future') {
+        matchesView = b.time_category === 'future';
+      } else if (currentViewFilter === 'current') {
+        matchesView = b.time_category === 'current';
+      } else if (currentViewFilter === 'debt') {
+        matchesView = b.time_category === 'past' && b.balance > 0;
+      } else if (currentViewFilter === 'history') {
+        matchesView = b.is_historical;
+      }
+      return matchesQuery && matchesStatus && matchesUnit && matchesKpi && matchesView;
+    });
+
+    // Ordenar según la vista: activas de más cercana a más lejana, histórico de más reciente a más antiguo
+    const cleanDate = str => str ? str.substring(0, 10) : '';
+    if (currentViewFilter === 'history') {
+      filtered.sort((a, b) => cleanDate(b.checkout).localeCompare(cleanDate(a.checkout)));
+    } else if (currentViewFilter === 'all') {
+      filtered.sort((a, b) => cleanDate(b.checkin).localeCompare(cleanDate(a.checkin)));
+    } else {
+      filtered.sort((a, b) => cleanDate(a.checkin).localeCompare(cleanDate(b.checkin)));
+    }
+    renderBookingsTable(filtered);
+    if (calendarView && calendarView.style.display === 'block') {
+      renderScheduler();
+    }
+  }
+  function renderBookingsTable(bookings) {
+    const container = document.getElementById('wp-booking-bookings-list');
+    if (!container) return;
+    if (bookings.length === 0) {
+      container.innerHTML = '<tr><td colspan="7">No se encontraron reservas con los filtros aplicados.</td></tr>';
+      return;
+    }
+    container.innerHTML = '';
+    bookings.forEach(b => {
+      let badgeClass = 'pending_payment';
+      let statusLabel = 'Pendiente Seña';
+      if (b.status === 'confirmed') {
+        badgeClass = 'confirmed';
+        statusLabel = 'Confirmado';
+      } else if (b.status === 'cancelled') {
+        badgeClass = 'cancelled';
+        statusLabel = 'Cancelado';
+      } else if (b.status === 'blocked') {
+        badgeClass = 'blocked';
+        statusLabel = 'Bloqueo Manual';
+      }
+      const isBlock = b.status === 'blocked';
+      const guestInfo = isBlock ? '<span class="wbf-style-fa80f22a">Bloqueo de Calendario</span>' : `<strong>${b.guest_name}</strong><br><small>${b.guest_email} | ${b.guest_phone}</small>`;
+      const displayPrice = Number(b.total_price_general) || Number(b.total_price) || 0;
+      const priceText = isBlock ? '-' : `$${new Intl.NumberFormat('es-AR').format(displayPrice)} ARS`;
+      const methodLabels = {
+        mercadopago: '💳 MP',
+        transferencia: '🏦 Transferencia',
+        destino: '🏨 Destino'
+      };
+      const methodText = isBlock ? '-' : methodLabels[b.payment_method] || b.payment_method;
+      const assignedText = b.assigned_unit_name ? `<br><small class="wbf-style-b5164773">🔑 Asignado: ${b.assigned_unit_name}</small>` : b.status === 'confirmed' || b.status === 'pending_payment' ? `<br><small class="wbf-style-b42cf74f">⚠️ Sin Asignar</small>` : '';
+      let timeBadge = '';
+      let balanceBadge = '';
+      if (!isBlock) {
+        if (b.time_category === 'current') {
+          timeBadge = '<br><small class="wbf-style-d593cba5">🔥 En curso</small>';
+        } else if (b.time_category === 'future') {
+          timeBadge = '<br><small class="wbf-style-e2219216">📅 Próxima</small>';
+        } else if (b.time_category === 'past' && b.balance > 0) {
+          timeBadge = '<br><small class="wbf-style-d593cba5">⚠️ Vencida con deuda</small>';
+        } else if (b.is_historical) {
+          timeBadge = '<br><small class="wbf-style-8ad51ba8">📜 Histórico</small>';
+        } else if (b.time_category === 'past') {
+          timeBadge = '<br><small class="wbf-style-8ad51ba8">📜 Pasada</small>';
+        }
+        if (b.balance > 0) {
+          balanceBadge = `<br><small class="wbf-style-d593cba5">💰 Saldo: $${new Intl.NumberFormat('es-AR').format(b.balance)}</small>`;
+        } else if (b.is_paid) {
+          balanceBadge = '<br><small class="wbf-style-36a64a88">✅ Saldada</small>';
+        }
+      }
+      let actionButtons = '';
+      if (b.status === 'pending_payment' || b.status === 'confirmed' || b.status === 'cancelled') {
+        actionButtons = `
+                    <button type="button" class="button button-small wp-booking-action-btn wbf-style-48b1bb81" data-id="${b.id}" data-action="manage">⚙️ Gestionar</button>
+                `;
+      } else if (b.status === 'blocked') {
+        actionButtons = `
+                    <button type="button" class="button button-small wp-booking-action-btn" data-id="${b.id}" data-action="cancelled">Liberar Fechas</button>
+                `;
+      } else {
+        actionButtons = '<span class="wbf-style-2cd4800b">Sin acciones</span>';
+      }
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+                <td>#${b.id}</td>
+                <td><strong>${b.unit_name}</strong>${assignedText}</td>
+                <td>${guestInfo}</td>
+                <td><strong>Desde:</strong> ${bookingFacilFormatDate(b.checkin)}<br><strong>Hasta:</strong> ${bookingFacilFormatDate(b.checkout)}</td>
+                <td>${priceText}</td>
+                <td><span class="wp-booking-status-badge ${badgeClass}">${statusLabel}</span><br><small class="wbf-style-8ad51ba8">${methodText}</small>${timeBadge}${balanceBadge}</td>
+                <td>
+                    <div class="wbf-style-e8afafb1">
+                        ${actionButtons}
+                    </div>
+                </td>
+            `;
+      container.appendChild(tr);
+    });
+    registerBookingActions();
+  }
+  function registerBookingActions() {
+    document.querySelectorAll('.wp-booking-action-btn').forEach(btn => {
+      btn.addEventListener('click', function () {
+        const id = this.getAttribute('data-id');
+        const action = this.getAttribute('data-action');
+        if (action === 'manage') {
+          openAssignUnitModal(id);
+        } else {
+          if (confirm(`¿Estás seguro de realizar esta acción (estado: ${action})?`)) {
+            bookingFacilAdminFetch(`bookings/${id}/status`, 'PATCH', {
+              status: action
+            }).then(data => {
+              if (data.success) {
+                loadBookings();
+              } else {
+                alert('Error al actualizar estado: ' + data.message);
+              }
+            }).catch(err => {
+              alert('Error de conexión: ' + err.message);
+            });
+          }
+        }
+      });
+    });
+  }
+  function openAssignUnitModal(bookingId) {
+    const booking = allBookings.find(b => b.id == bookingId);
+    if (!booking) return;
+
+    // Inicializar variable local del folio con datos base
+    currentFolioData.booking = booking;
+    currentFolioData.payments = [];
+    currentFolioData.extraCharges = [];
+    currentFolioData.financials = {
+      total_price: booking.total_price || 0,
+      total_extra_charges: booking.total_extra_charges || 0,
+      total_price_general: booking.total_price_general || booking.total_price || 0,
+      total_paid: booking.total_paid || 0,
+      balance: booking.balance || 0
+    };
+    document.getElementById('wp-booking-assign-booking-id').value = booking.id;
+    document.getElementById('wp-booking-assign-guest-name').textContent = booking.guest_name || 'Bloqueo Administrativo';
+    document.getElementById('wp-booking-assign-unit-type').textContent = booking.unit_name;
+
+    // Preseleccionar el método de cobro según el método de la reserva
+    const paymentMethodSelect = document.getElementById('wp-booking-payment-method');
+    if (paymentMethodSelect && booking.payment_method) {
+      const validMethods = Array.from(paymentMethodSelect.options).map(o => o.value);
+      paymentMethodSelect.value = validMethods.includes(booking.payment_method) ? booking.payment_method : 'efectivo';
+    }
+
+    // Asignar inputs de estadía normalizados a 10 caracteres (YYYY-MM-DD)
+    const cleanCheckin = booking.checkin ? booking.checkin.substring(0, 10) : '';
+    const cleanCheckout = booking.checkout ? booking.checkout.substring(0, 10) : '';
+    bookingFacilSetDateValue('wp-booking-assign-checkin', cleanCheckin);
+    bookingFacilSetDateValue('wp-booking-assign-checkout', cleanCheckout);
+    document.getElementById('wp-booking-assign-qty').value = booking.quantity || 1;
+
+    // Limpiar y ocultar vista previa de cotización de cambio
+    const changePreview = document.getElementById('wp-booking-change-preview');
+    if (changePreview) {
+      changePreview.style.display = 'none';
+      changePreview.innerHTML = '';
+    }
+
+    // Ocultar formulario de edición de huésped por defecto y mostrar el modo vista
+    const guestEditForm = document.getElementById('wp-booking-guest-edit-form');
+    const guestViewDiv = document.getElementById('wp-booking-guest-view-mode');
+    if (guestEditForm) guestEditForm.style.display = 'none';
+    if (guestViewDiv) guestViewDiv.style.display = 'flex';
+
+    // Restablecer visibilidad del botón de editar por si acaso
+    const editBtn = document.getElementById('wp-booking-guest-edit-btn');
+    if (editBtn) editBtn.style.display = 'inline-block';
+
+    // Llenar datos básicos del huésped (en base a la reserva en caché)
+    const guestLblName = document.getElementById('wp-booking-guest-lbl-name');
+    const guestLblEmail = document.getElementById('wp-booking-guest-lbl-email');
+    const guestLblPhone = document.getElementById('wp-booking-guest-lbl-phone');
+    const guestLblDoc = document.getElementById('wp-booking-guest-lbl-doc');
+    const guestLblNotes = document.getElementById('wp-booking-guest-lbl-notes');
+    if (guestLblName) guestLblName.textContent = booking.guest_name || '-';
+    if (guestLblEmail) guestLblEmail.textContent = booking.guest_email || 'Sin email';
+    if (guestLblPhone) guestLblPhone.textContent = booking.guest_phone || 'Sin WhatsApp';
+    if (guestLblDoc) guestLblDoc.textContent = 'Cargando documento...';
+    if (guestLblNotes) guestLblNotes.textContent = 'Cargando notas...';
+
+    // Consultar el perfil de huésped extendido en caliente para completar DNI, notas internas, etc.
+    const guestIdInput = document.getElementById('wp-booking-guest-edit-id');
+    if (guestIdInput) guestIdInput.value = '';
+    if (booking.guest_id) {
+      bookingFacilAdminFetch(`guests/${booking.guest_id}`, 'GET').then(res => {
+        if (res.success && res.guest) {
+          const g = res.guest;
+          // Rellenar formulario de edición
+          if (guestIdInput) guestIdInput.value = g.id || '';
+          const editName = document.getElementById('wp-booking-guest-edit-name');
+          const editEmail = document.getElementById('wp-booking-guest-edit-email');
+          const editPhone = document.getElementById('wp-booking-guest-edit-phone');
+          const editDocType = document.getElementById('wp-booking-guest-edit-doctype');
+          const editDocNumber = document.getElementById('wp-booking-guest-edit-docnumber');
+          const editNotes = document.getElementById('wp-booking-guest-edit-notes');
+          if (editName) editName.value = g.name || '';
+          if (editEmail) editEmail.value = g.email || '';
+          if (editPhone) editPhone.value = g.phone || '';
+          if (editDocType) editDocType.value = g.document_type || g.documentType || '';
+          if (editDocNumber) editDocNumber.value = g.document_number || g.documentNumber || '';
+          if (editNotes) editNotes.value = g.notes || '';
+
+          // Actualizar etiquetas visuales de lectura
+          if (guestLblName) guestLblName.textContent = g.name || '-';
+          if (guestLblEmail) guestLblEmail.textContent = g.email || 'Sin email';
+          if (guestLblPhone) guestLblPhone.textContent = g.phone || 'Sin WhatsApp';
+          let docText = 'Sin documento';
+          const docNum = g.document_number || g.documentNumber;
+          if (docNum) {
+            docText = `${g.document_type || g.documentType || 'DNI'}: ${docNum}`;
+          }
+          if (guestLblDoc) guestLblDoc.textContent = docText;
+          if (guestLblNotes) guestLblNotes.textContent = g.notes || 'Sin notas';
+        } else {
+          if (guestLblDoc) guestLblDoc.textContent = 'Sin documento';
+          if (guestLblNotes) guestLblNotes.textContent = 'Sin notas';
+        }
+      }).catch(err => {
+        if (guestLblDoc) guestLblDoc.textContent = 'Error al cargar';
+        if (guestLblNotes) guestLblNotes.textContent = 'Error al cargar';
+      });
+    } else {
+      if (guestLblDoc) guestLblDoc.textContent = 'Bloqueo Administrativo (N/A)';
+      if (guestLblNotes) guestLblNotes.textContent = '-';
+      if (editBtn) editBtn.style.display = 'none';
+    }
+    updateFolioUI(currentFolioData.financials);
+    renderFolioPaymentsTable([]);
+    renderFolioExtraChargesTable([]);
+    bookingFacilAdminFetch(`bookings/${bookingId}/folio`, 'GET').then(data => {
+      if (data.success) {
+        renderFolioPaymentsTable(data.payments);
+        renderFolioExtraChargesTable(data.extra_charges);
+        updateFolioUI(data.financials);
+
+        // Guardar datos detallados en variable local del folio
+        currentFolioData.payments = data.payments || [];
+        currentFolioData.extraCharges = data.extra_charges || [];
+        currentFolioData.financials = data.financials;
+        booking.total_paid = data.financials.total_paid;
+        booking.total_extra_charges = data.financials.total_extra_charges;
+        booking.total_price_general = data.financials.total_price_general;
+        booking.balance = data.financials.balance;
+        booking.status = data.financials.status;
+        currentFolioData.booking = booking;
+      }
+    }).catch(err => {});
+
+    // Cargar unidades físicas disponibles para la estadía actual
+    loadPhysicalUnitsSelect(booking, booking.checkin, booking.checkout);
+    const inputCheckin = document.getElementById('wp-booking-assign-checkin');
+    const inputCheckout = document.getElementById('wp-booking-assign-checkout');
+    const inputQty = document.getElementById('wp-booking-assign-qty');
+    if (inputCheckin && inputCheckout && inputQty) {
+      const handleInputsChange = () => simulateBookingChange(bookingId);
+      inputCheckin.onchange = handleInputsChange;
+      inputCheckout.onchange = handleInputsChange;
+      inputQty.onchange = handleInputsChange;
+    }
+    if (assignModal) assignModal.style.display = 'flex';
+  }
+  function loadPhysicalUnitsSelect(booking, checkin, checkout) {
+    const unitSelect = document.getElementById('wp-booking-assign-physical-unit');
+    if (!unitSelect) return;
+    unitSelect.innerHTML = '<option value="">Cargando unidades disponibles...</option>';
+
+    // Consultar el estado de limpieza y mantenimiento de las unidades
+    bookingFacilAdminFetch('housekeeping', 'GET').then(hkData => {
+      const hkMap = {};
+      if (hkData.success && hkData.housekeeping) {
+        hkData.housekeeping.forEach(hk => {
+          hkMap[`${hk.accommodationUnitId}_${hk.unitName.trim().toLowerCase()}`] = hk;
+        });
+      }
+      lastHousekeepingMap = hkMap;
+      populatePhysicalUnitsSelect(booking, checkin, checkout, hkMap);
+    }).catch(err => {
+      lastHousekeepingMap = {};
+      // Fallback: poblar sin estados en caso de error de red
+      populatePhysicalUnitsSelect(booking, checkin, checkout, {});
+    });
+  }
+  function populatePhysicalUnitsSelect(booking, checkin, checkout, hkMap) {
+    const unitSelect = document.getElementById('wp-booking-assign-physical-unit');
+    if (!unitSelect) return;
+    const unitObj = allUnits.find(u => u.id == booking.accommodation_unit_id);
+    if (!unitObj) {
+      unitSelect.innerHTML = '<option value="">Error: No se encontró la tipología de alojamiento</option>';
+      return;
+    }
+    let physicalUnits = [];
+    try {
+      physicalUnits = typeof unitObj.unit_names === 'string' ? JSON.parse(unitObj.unit_names) : unitObj.unit_names || [];
+    } catch (e) {
+      physicalUnits = [];
+    }
+    if (physicalUnits.length === 0) {
+      const qty = unitObj.inventory || 1;
+      for (let i = 1; i <= qty; i++) {
+        physicalUnits.push(`Unidad ${i}`);
+      }
+    }
+    const superpositions = allBookings.filter(b => {
+      if (b.id == booking.id) return false;
+      if (b.accommodation_unit_id != booking.accommodation_unit_id) return false;
+      if (b.status !== 'confirmed' && b.status !== 'blocked') return false;
+      if (!b.assigned_unit_name) return false;
+      return b.checkin < checkout && b.checkout > checkin;
+    });
+    const occupiedNames = superpositions.map(b => b.assigned_unit_name);
+    unitSelect.innerHTML = '';
+    let availableCount = 0;
+    physicalUnits.forEach(name => {
+      const isOccupied = occupiedNames.includes(name);
+      const opt = document.createElement('option');
+      opt.value = name;
+      if (isOccupied) {
+        opt.textContent = `${name} (⚠️ OCUPADA)`;
+        opt.disabled = true;
+        opt.style.color = '#b32d2e';
+      } else {
+        const hkKey = `${booking.accommodation_unit_id}_${name.trim().toLowerCase()}`;
+        const hk = hkMap[hkKey];
+        let hkStatusText = 'Disponible';
+        if (hk) {
+          switch (hk.status) {
+            case 'clean':
+              hkStatusText = 'Limpia 🟢';
+              break;
+            case 'dirty':
+              hkStatusText = 'Sucia 🔴';
+              break;
+            case 'cleaning':
+              hkStatusText = 'En Limpieza 🟡';
+              break;
+            case 'maintenance':
+              const isCurrentlyAssigned = booking.assigned_unit_name && booking.assigned_unit_name.trim().toLowerCase() === name.trim().toLowerCase();
+              if (!isCurrentlyAssigned) {
+                opt.disabled = true;
+                hkStatusText = 'Mantenimiento 🛠️';
+              } else {
+                hkStatusText = 'Mantenimiento 🛠️ (Asignada actual)';
+              }
+              break;
+          }
+        }
+        opt.textContent = `${name} (${hkStatusText})`;
+        if (!opt.disabled) {
+          availableCount++;
+        }
+      }
+      unitSelect.appendChild(opt);
+    });
+    if (availableCount === 0) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = '❌ Sin disponibilidad (Cruce en todas las unidades)';
+      unitSelect.insertBefore(opt, unitSelect.firstChild);
+      unitSelect.value = '';
+    } else {
+      const currentAssigned = booking.assigned_unit_name;
+      const hasCurrentAvailable = currentAssigned && !occupiedNames.includes(currentAssigned);
+      if (hasCurrentAvailable && checkin === booking.checkin && checkout === booking.checkout) {
+        unitSelect.value = currentAssigned;
+      } else {
+        const firstAvailable = Array.from(unitSelect.options).find(opt => !opt.disabled && opt.value !== '');
+        if (firstAvailable) {
+          unitSelect.value = firstAvailable.value;
+        }
+      }
+    }
+  }
+  function simulateBookingChange(bookingId) {
+    const checkin = document.getElementById('wp-booking-assign-checkin').value;
+    const checkout = document.getElementById('wp-booking-assign-checkout').value;
+    const qty = document.getElementById('wp-booking-assign-qty').value;
+    const previewEl = document.getElementById('wp-booking-change-preview');
+    const submitBtn = formAssign ? formAssign.querySelector('button[type="submit"]') : null;
+    if (!checkin || !checkout || !qty) return;
+    if (new Date(checkout) <= new Date(checkin)) {
+      if (previewEl) {
+        previewEl.style.display = 'block';
+        previewEl.style.background = 'rgba(220, 50, 50, 0.08)';
+        previewEl.style.borderColor = '#dc3232';
+        previewEl.style.color = '#fecaca';
+        previewEl.innerHTML = '❌ La fecha de check-out debe ser posterior a la de check-in.';
+      }
+      if (submitBtn) submitBtn.disabled = true;
+      return;
+    }
+    const booking = allBookings.find(b => b.id == bookingId);
+    if (!booking) return;
+    if (checkin === booking.checkin && checkout === booking.checkout && Number(qty) === Number(booking.quantity)) {
+      if (previewEl) previewEl.style.display = 'none';
+      if (submitBtn) submitBtn.disabled = false;
+      loadPhysicalUnitsSelect(booking, checkin, checkout);
+      return;
+    }
+    if (previewEl) {
+      previewEl.style.display = 'block';
+      previewEl.style.background = 'rgba(245, 158, 11, 0.08)';
+      previewEl.style.borderColor = '#f59e0b';
+      previewEl.style.color = '#fef08a';
+      previewEl.innerHTML = 'Simulando cotización... <span class="wp-booking-admin-spinner"></span>';
+    }
+    bookingFacilAdminFetch(`bookings/${bookingId}/quote-change`, 'POST', {
+      checkin,
+      checkout,
+      quantity: parseInt(qty)
+    }).then(data => {
+      if (data.success) {
+        loadPhysicalUnitsSelect(booking, checkin, checkout);
+        const localeOptions = {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        };
+        const originalPriceStr = '$' + Number(data.original_price).toLocaleString('es-AR', localeOptions);
+        const newPriceStr = '$' + Number(data.total_price).toLocaleString('es-AR', localeOptions);
+        const diffVal = Number(data.difference);
+        const diffStr = (diffVal >= 0 ? '+' : '') + '$' + diffVal.toLocaleString('es-AR', localeOptions);
+        if (data.available) {
+          previewEl.style.background = 'rgba(70, 180, 80, 0.08)';
+          previewEl.style.borderColor = '#46b450';
+          previewEl.style.color = '#bbf7d0';
+          previewEl.innerHTML = `
+                        <strong>✅ ¡Estadía Disponible!</strong> (${data.nights} noche(s))<br>
+                        • Alojamiento actual: <strong>${originalPriceStr}</strong><br>
+                        • Nueva cotización: <strong>${newPriceStr}</strong><br>
+                        • Ajuste de folio: <strong>${diffStr}</strong>
+                    `;
+          if (submitBtn) submitBtn.disabled = false;
+        } else {
+          previewEl.style.background = 'rgba(220, 50, 50, 0.08)';
+          previewEl.style.borderColor = '#dc3232';
+          previewEl.style.color = '#fecaca';
+          previewEl.innerHTML = `
+                        <strong>⚠️ Sin disponibilidad</strong> para la cantidad solicitada en esas fechas.<br>
+                        • Cantidad disponible: <strong>${data.available_count}</strong> unidad(es).
+                    `;
+          if (submitBtn) submitBtn.disabled = true;
+        }
+      } else {
+        previewEl.style.background = 'rgba(220, 50, 50, 0.08)';
+        previewEl.style.borderColor = '#dc3232';
+        previewEl.style.color = '#fecaca';
+        previewEl.textContent = 'Error: ' + (data.message || 'No se pudo cotizar.');
+        if (submitBtn) submitBtn.disabled = true;
+      }
+    }).catch(err => {
+      previewEl.style.background = 'rgba(220, 50, 50, 0.08)';
+      previewEl.style.borderColor = '#dc3232';
+      previewEl.style.color = '#fecaca';
+      previewEl.textContent = 'Error de conexión: ' + err.message;
+      if (submitBtn) submitBtn.disabled = true;
+    });
+  }
+
+  // ==========================================
+  // SCHEDULER: RENDERIZADOR DEL CALENDARIO DE OCUPACIÓN
+  // ==========================================
+  function renderScheduler() {
+    const container = document.querySelector('.wp-booking-scheduler-container');
+    const monthTitle = document.getElementById('wp-booking-cal-month-title');
+    const pendingBar = document.getElementById('wp-booking-pending-assignment-bar');
+    const pendingList = document.getElementById('wp-booking-pending-assignment-list');
+    if (!container) return;
+    const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    if (monthTitle) {
+      monthTitle.textContent = `${monthNames[currentMonth]} ${currentYear}`;
+    }
+    const firstDayDate = new Date(currentYear, currentMonth, 1);
+    const lastDayDate = new Date(currentYear, currentMonth + 1, 0);
+    const totalDays = lastDayDate.getDate();
+    const unassignedBookings = allBookings.filter(b => {
+      return (b.status === 'confirmed' || b.status === 'pending_payment') && !b.assigned_unit_name && b.status !== 'cancelled';
+    });
+    if (pendingBar && pendingList) {
+      if (unassignedBookings.length > 0) {
+        pendingBar.style.display = 'block';
+        pendingList.innerHTML = '';
+        unassignedBookings.forEach(b => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pending-badge';
+          const icon = b.status === 'confirmed' ? '⚠️' : '⏳';
+          btn.innerHTML = `<span>${icon} <strong>#${b.id}</strong>: ${b.guest_name} (${bookingFacilFormatDate(b.checkin)} al ${bookingFacilFormatDate(b.checkout)})</span>`;
+          btn.addEventListener('click', () => openAssignUnitModal(b.id));
+          pendingList.appendChild(btn);
+        });
+      } else {
+        pendingBar.style.display = 'none';
+      }
+    }
+    let html = '<div class="wp-booking-scheduler-grid">';
+    html += '<div class="wp-booking-scheduler-sidebar">';
+    html += '<div class="wp-booking-scheduler-sidebar-header">Unidad Física</div>';
+    html += '</div>';
+    html += '<div class="wp-booking-scheduler-timeline">';
+    html += '<div class="wp-booking-scheduler-header">';
+    for (let day = 1; day <= totalDays; day++) {
+      const dateObj = new Date(currentYear, currentMonth, day);
+      const dayOfWeek = dateObj.getDay();
+      const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+      const daysNamesShort = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+      const dayName = daysNamesShort[dayOfWeek];
+      const todayObj = new Date();
+      const isToday = todayObj.getDate() === day && todayObj.getMonth() === currentMonth && todayObj.getFullYear() === currentYear;
+      const weekendClass = isWeekend ? 'weekend' : '';
+      const todayClass = isToday ? 'today' : '';
+      html += `
+                <div class="wp-booking-scheduler-day-header-cell ${weekendClass} ${todayClass}">
+                    <span class="wbf-style-584c4645">${dayName}</span>
+                    <strong>${day}</strong>
+                </div>
+            `;
+    }
+    html += '</div>';
+    const sidebar = [];
+    const rowsHtml = [];
+    const unitFilterVal = filterUnitSelect ? filterUnitSelect.value : '';
+    const unitsToRender = unitFilterVal ? allUnits.filter(u => Number(u.id) === Number(unitFilterVal)) : allUnits;
+    if (unitsToRender.length === 0) {
+      container.innerHTML = '<div class="wbf-style-08976c1b">No hay unidades configuradas.</div>';
+      return;
+    }
+    unitsToRender.forEach(unit => {
+      sidebar.push(`
+                <div class="wp-booking-scheduler-sidebar-row unit-type-header">
+                    ${unit.name}
+                </div>
+            `);
+      let headerCells = '<div class="wp-booking-scheduler-cells-row unit-type-header-cells">';
+      for (let d = 1; d <= totalDays; d++) {
+        const dateObj = new Date(currentYear, currentMonth, d);
+        const dayOfWeek = dateObj.getDay();
+        const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+        const weekendClass = isWeekend ? 'weekend' : '';
+        headerCells += `<div class="wp-booking-scheduler-day-column ${weekendClass}"></div>`;
+      }
+      headerCells += '</div>';
+      rowsHtml.push(headerCells);
+      let physicalUnits = [];
+      try {
+        physicalUnits = typeof unit.unit_names === 'string' ? JSON.parse(unit.unit_names) : unit.unit_names || [];
+      } catch (e) {
+        physicalUnits = [];
+      }
+      if (physicalUnits.length === 0) {
+        const qty = unit.inventory || 1;
+        for (let i = 1; i <= qty; i++) {
+          physicalUnits.push(`Unidad ${i}`);
+        }
+      }
+      const typeBookings = allBookings.filter(b => {
+        return Number(b.accommodation_unit_id) === Number(unit.id) && b.status !== 'cancelled';
+      });
+      const assignmentsByPhysicalUnit = {};
+      physicalUnits.forEach(physName => {
+        assignmentsByPhysicalUnit[physName] = [];
+      });
+      const assignedBookings = typeBookings.filter(b => b.assigned_unit_name && physicalUnits.includes(b.assigned_unit_name));
+      assignedBookings.forEach(b => {
+        assignmentsByPhysicalUnit[b.assigned_unit_name].push(b);
+      });
+      const unassignedBlocks = typeBookings.filter(b => {
+        return b.status === 'blocked' && (!b.assigned_unit_name || !physicalUnits.includes(b.assigned_unit_name));
+      });
+      const blockUnitsToPlace = [];
+      unassignedBlocks.forEach(b => {
+        const qty = Math.max(1, Number(b.quantity) || 1);
+        for (let q = 0; q < qty; q++) {
+          blockUnitsToPlace.push({
+            ...b,
+            _subIndex: q
+          });
+        }
+      });
+      function isDateOverlap(checkinA, checkoutA, checkinB, checkoutB) {
+        return checkinA < checkoutB && checkoutA > checkinB;
+      }
+      function isRowFree(physName, checkin, checkout) {
+        const existing = assignmentsByPhysicalUnit[physName] || [];
+        return !existing.some(b => isDateOverlap(b.checkin, b.checkout, checkin, checkout));
+      }
+      blockUnitsToPlace.forEach(block => {
+        let placed = false;
+        for (let i = 0; i < physicalUnits.length; i++) {
+          const physName = physicalUnits[i];
+          if (isRowFree(physName, block.checkin, block.checkout)) {
+            assignmentsByPhysicalUnit[physName].push(block);
+            placed = true;
+            break;
+          }
+        }
+        if (!placed && physicalUnits.length > 0) {
+          assignmentsByPhysicalUnit[physicalUnits[0]].push(block);
+        }
+      });
+      physicalUnits.forEach(physName => {
+        sidebar.push(`
+                    <div class="wp-booking-scheduler-sidebar-row physical-unit-row">
+                        🚪 ${physName}
+                    </div>
+                `);
+        let cellsHtml = `<div class="wp-booking-scheduler-cells-row" data-unit-id="${unit.id}" data-unit-name="${physName}">`;
+        for (let day = 1; day <= totalDays; day++) {
+          const dateObj = new Date(currentYear, currentMonth, day);
+          const dayOfWeek = dateObj.getDay();
+          const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+          const todayObj = new Date();
+          const isToday = todayObj.getDate() === day && todayObj.getMonth() === currentMonth && todayObj.getFullYear() === currentYear;
+          const weekendClass = isWeekend ? 'weekend' : '';
+          const todayClass = isToday ? 'today' : '';
+          cellsHtml += `<div class="wp-booking-scheduler-day-column ${weekendClass} ${todayClass}"></div>`;
+        }
+        const rowBookings = (assignmentsByPhysicalUnit[physName] || []).filter(b => {
+          const checkinDate = new Date(b.checkin + 'T00:00:00');
+          const checkoutDate = new Date(b.checkout + 'T00:00:00');
+          const monthStart = new Date(currentYear, currentMonth, 1);
+          const monthEnd = new Date(currentYear, currentMonth + 1, 0);
+          return checkinDate <= monthEnd && checkoutDate >= monthStart;
+        });
+        rowBookings.forEach(b => {
+          const checkinDate = new Date(b.checkin + 'T00:00:00');
+          const checkoutDate = new Date(b.checkout + 'T00:00:00');
+          const monthStart = new Date(currentYear, currentMonth, 1);
+          const monthEnd = new Date(currentYear, currentMonth + 1, 0);
+          const startShowDate = checkinDate < monthStart ? monthStart : checkinDate;
+          const nextMonthStart = new Date(currentYear, currentMonth + 1, 1);
+          const endShowDate = checkoutDate > monthEnd ? nextMonthStart : checkoutDate;
+          const startDay = startShowDate.getDate();
+          const endDay = endShowDate.getDate();
+          const nights = (checkoutDate - checkinDate) / (1000 * 60 * 60 * 24);
+          const showNights = Math.max(1, (endShowDate - startShowDate) / (1000 * 60 * 60 * 24));
+          const cellWidth = 40;
+          const leftOffset = (startDay - 1) * cellWidth;
+          let width = showNights * cellWidth;
+          if (width < 20) width = 20;
+          let badgeClass = 'pending_payment';
+          if (b.status === 'confirmed') badgeClass = 'confirmed';
+          if (b.status === 'blocked') {
+            if (b.guest_email === 'mantenimiento@housekeeping.local') {
+              badgeClass = 'maintenance-block';
+            } else {
+              badgeClass = 'blocked';
+            }
+          }
+          const isMaintenance = b.guest_email === 'mantenimiento@housekeeping.local';
+          const label = isMaintenance ? '🛠️ Mantenimiento' : b.status === 'blocked' ? '🔒 Bloqueado' : b.guest_name;
+          const datesStr = `${bookingFacilFormatDate(b.checkin)} al ${bookingFacilFormatDate(b.checkout)}`;
+          cellsHtml += `
+                        <div class="wp-booking-scheduler-reservation-block ${badgeClass}" 
+                             style="left: ${leftOffset}px; width: ${width - 2}px;" 
+                             data-id="${b.id}"
+                             title="${label} (${bookingFacilFormatDate(b.checkin)} a ${bookingFacilFormatDate(b.checkout)})">
+                            <span class="block-guest">${label}</span>
+                            <span class="block-dates">${datesStr}</span>
+                        </div>
+                    `;
+        });
+        cellsHtml += '</div>';
+        rowsHtml.push(cellsHtml);
+      });
+    });
+    html += rowsHtml.join('');
+    html += '</div>';
+    html += '</div>';
+    container.innerHTML = html;
+    const sidebarContainer = container.querySelector('.wp-booking-scheduler-sidebar');
+    if (sidebarContainer) {
+      sidebarContainer.innerHTML = '<div class="wp-booking-scheduler-sidebar-header">Unidad Física</div>' + sidebar.join('');
+    }
+    const cellWidth = 40;
+    const totalGridWidth = totalDays * cellWidth;
+    const timeline = container.querySelector('.wp-booking-scheduler-timeline');
+    if (timeline) {
+      const innerWrap = document.createElement('div');
+      innerWrap.style.width = totalGridWidth + 'px';
+      innerWrap.style.minWidth = '100%';
+      while (timeline.firstChild) {
+        innerWrap.appendChild(timeline.firstChild);
+      }
+      timeline.appendChild(innerWrap);
+    }
+    container.querySelectorAll('.wp-booking-scheduler-cells-row, .wp-booking-scheduler-header').forEach(row => {
+      row.style.width = totalGridWidth + 'px';
+      row.style.minWidth = totalGridWidth + 'px';
+    });
+    container.querySelectorAll('.wp-booking-scheduler-reservation-block').forEach(block => {
+      block.addEventListener('click', function (e) {
+        e.stopPropagation();
+        const id = this.getAttribute('data-id');
+        const booking = allBookings.find(b => b.id == id);
+        if (!booking) return;
+        if (booking.status === 'blocked') {
+          // Bloqueo de mantenimiento: no se puede liberar desde aquí
+          if (booking.guest_email === 'mantenimiento@housekeeping.local') {
+            alert('🛠️ Esta unidad está en MANTENIMIENTO.\n\nPara liberar este bloqueo, ve a la sección de Limpieza (Housekeeping) y cambia el estado de la unidad.');
+            return;
+          }
+          // Bloqueo manual
+          if (confirm('¿Deseas liberar este bloqueo administrativo manual?')) {
+            bookingFacilAdminFetch(`bookings/${id}/status`, 'PATCH', {
+              status: 'cancelled'
+            }).then(data => {
+              if (data.success) {
+                loadBookings();
+              } else {
+                alert('Error al liberar: ' + data.message);
+              }
+            }).catch(err => alert('Error: ' + err.message));
+          }
+        } else {
+          openAssignUnitModal(id);
+        }
+      });
+    });
+  }
+  if (openAddBlockBtn) {
+    openAddBlockBtn.addEventListener('click', () => {
+      if (formBlock) formBlock.reset();
+      if (modalBlock) modalBlock.style.display = 'flex';
+      updateBlockQuantityLimits();
+    });
+  }
+  if (closeBlockBtn) {
+    closeBlockBtn.addEventListener('click', () => {
+      if (modalBlock) modalBlock.style.display = 'none';
+    });
+  }
+  if (modalBlock) {
+    modalBlock.addEventListener('click', e => {
+      if (e.target === modalBlock) modalBlock.style.display = 'none';
+    });
+  }
+  if (formBlock) {
+    formBlock.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const unitId = document.getElementById('wp-booking-block-property-id').value;
+      const checkin = document.getElementById('wp-booking-block-checkin').value;
+      const checkout = document.getElementById('wp-booking-block-checkout').value;
+      const quantity = document.getElementById('wp-booking-block-quantity').value;
+      const unit = allUnits.find(u => u.id == unitId);
+      const propertyId = unit ? unit.propertyId : '1';
+      if (unit && Number(quantity) > unit.inventory) {
+        alert(`Error: La cantidad de unidades a bloquear (${quantity}) supera el inventario máximo configurado para esta unidad (${unit.inventory}).`);
+        return;
+      }
+      if (feedbackBlock) {
+        feedbackBlock.className = 'wp-booking-admin-feedback';
+        feedbackBlock.style.display = 'block';
+        feedbackBlock.innerHTML = 'Creando bloqueo... <span class="wp-booking-admin-spinner"></span>';
+      }
+      bookingFacilAdminFetch('bookings/block', 'POST', {
+        property_id: propertyId,
+        unit_id: unitId,
+        checkin,
+        checkout,
+        quantity: quantity
+      }).then(data => {
+        if (data.success) {
+          if (feedbackBlock) {
+            feedbackBlock.className = 'wp-booking-admin-feedback success';
+            feedbackBlock.textContent = '¡Fechas bloqueadas correctamente!';
+          }
+          setTimeout(() => {
+            modalBlock.style.display = 'none';
+            loadBookings();
+          }, 1000);
+        } else {
+          if (feedbackBlock) {
+            feedbackBlock.className = 'wp-booking-admin-feedback error';
+            feedbackBlock.textContent = data.message || 'Error al crear bloqueo.';
+          }
+        }
+      }).catch(err => {
+        if (feedbackBlock) {
+          feedbackBlock.className = 'wp-booking-admin-feedback error';
+          feedbackBlock.textContent = 'Error de conexión: ' + err.message;
+        }
+      });
+    });
+  }
+  function getPropertyConfig() {
+    const cfg = window.bookingFacilConfig || {};
+    const pc = cfg.property_config || {};
+    return {
+      name: pc.name || 'Booking Fácil',
+      address: pc.address || '',
+      city: pc.city || '',
+      state: pc.state || '',
+      phone: pc.phone || '',
+      email: pc.email || '',
+      image: pc.image || ''
+    };
+  }
+  function sendWhatsAppFolio(booking, payments, extraCharges, financials) {
+    const guestPhone = booking.guest_phone ? booking.guest_phone.replace(/[^\d+]/g, '') : '';
+    const guestName = booking.guest_name || 'Huésped';
+    const bookingId = booking.id;
+    const checkin = bookingFacilFormatDate(booking.checkin);
+    const checkout = bookingFacilFormatDate(booking.checkout);
+    const unitName = booking.unit_name || '';
+    const property = getPropertyConfig();
+    const locationLine = [property.address, property.city, property.state].filter(Boolean).join(' - ');
+    const contactLine = [property.phone, property.email].filter(Boolean).join(' | ');
+    const formatCurrency = val => '$' + Number(val).toLocaleString('es-AR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+    const subtotal = financials.total_price || 0;
+    const extras = financials.total_extra_charges || 0;
+    const total = financials.total_price_general || 0;
+    const paid = financials.total_paid || 0;
+    const balance = financials.balance || 0;
+    let text = `🏨 *${property.name}*\n`;
+    if (locationLine) text += `📍 ${locationLine}\n`;
+    if (contactLine) text += `📞 ${contactLine}\n`;
+    text += `----------------------------------\n`;
+    text += `*Reserva:* #${bookingId}\n`;
+    text += `*Huésped:* ${guestName}\n`;
+    text += `*Habitación/Unidad:* ${unitName}\n`;
+    text += `*Fechas:* ${checkin} al ${checkout}\n`;
+    text += `----------------------------------\n`;
+    text += `🛌 *Alojamiento:* ${formatCurrency(subtotal)}\n`;
+    if (extras > 0) {
+      text += `🍽️ *Consumos Extras:* ${formatCurrency(extras)}\n`;
+    }
+    text += `💰 *Total General:* ${formatCurrency(total)}\n`;
+    text += `----------------------------------\n`;
+    if (payments && payments.length > 0) {
+      text += `💳 *Historial de Pagos:*\n`;
+      payments.forEach(p => {
+        const methodLabels = {
+          efectivo: '💵 Efectivo',
+          transferencia: '🏦 Transferencia',
+          tarjeta: '💳 Tarjeta',
+          mercadopago: '🔵 MercadoPago'
+        };
+        const method = methodLabels[p.payment_method] || p.payment_method;
+        const date = bookingFacilFormatDate(p.payment_date);
+        const notes = [p.reference_number, p.notes].filter(Boolean).join(' - ');
+        const notesStr = notes ? ` (${notes})` : '';
+        text += `- ${date} | ${method}: ${formatCurrency(p.amount)}${notesStr}\n`;
+      });
+      text += `----------------------------------\n`;
+    }
+    if (balance <= 0) {
+      text += `✅ *Reserva Saldada!*\n`;
+    } else {
+      text += `💵 *Saldo Pendiente:* ${formatCurrency(balance)}\n`;
+    }
+    text += `\n_¡Muchas gracias por elegirnos!_`;
+    const encodedText = encodeURIComponent(text);
+    let url = `https://api.whatsapp.com/send?text=${encodedText}`;
+    if (guestPhone) {
+      url += `&phone=${guestPhone}`;
+    }
+    window.open(url, '_blank');
+  }
+  function printFolioReceipt(booking, payments, extraCharges, financials) {
+    const guestName = booking.guest_name || 'Huésped';
+    const guestEmail = booking.guest_email || '-';
+    const guestPhone = booking.guest_phone || '-';
+    const bookingId = booking.id;
+    const checkin = bookingFacilFormatDate(booking.checkin);
+    const checkout = bookingFacilFormatDate(booking.checkout);
+    const qty = booking.quantity || 1;
+    const unitName = booking.unit_name || '';
+    const property = getPropertyConfig();
+    const propertyLocation = [property.address, property.city, property.state].filter(Boolean).join(' - ');
+    const propertyContact = [property.phone, property.email].filter(Boolean).join(' | ');
+    const subtotal = financials.total_price || 0;
+    const extras = financials.total_extra_charges || 0;
+    const total = financials.total_price_general || 0;
+    const paid = financials.total_paid || 0;
+    const balance = financials.balance || 0;
+    const formatCurrency = val => '$' + Number(val).toLocaleString('es-AR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+    let paymentsRows = '';
+    if (payments && payments.length > 0) {
+      payments.forEach(p => {
+        const methodLabels = {
+          efectivo: '💵 Efectivo',
+          transferencia: '🏦 Transferencia',
+          tarjeta: '💳 Tarjeta',
+          mercadopago: '🔵 MercadoPago'
+        };
+        const method = methodLabels[p.payment_method] || p.payment_method;
+        const date = bookingFacilFormatDate(p.payment_date);
+        const notes = [p.reference_number, p.notes].filter(Boolean).join(' - ') || '-';
+        paymentsRows += `
+                    <tr>
+                        <td>${date}</td>
+                        <td>${method}</td>
+                        <td class="italic">${notes}</td>
+                        <td class="text-right text-success font-bold">${formatCurrency(p.amount)}</td>
+                    </tr>
+                `;
+      });
+    } else {
+      paymentsRows = `<tr><td colspan="4" class="text-center text-muted">No hay pagos registrados.</td></tr>`;
+    }
+    let extraChargesRows = '';
+    if (extraCharges && extraCharges.length > 0) {
+      extraCharges.forEach(c => {
+        const date = bookingFacilFormatDate(c.date_added);
+        const price = formatCurrency(c.price);
+        const amount = formatCurrency(c.amount);
+        extraChargesRows += `
+                    <tr>
+                        <td>${date}</td>
+                        <td>${c.concept}</td>
+                        <td class="text-right">${price}</td>
+                        <td class="text-center">${c.quantity}</td>
+                        <td class="text-right font-semibold">${amount}</td>
+                    </tr>
+                `;
+      });
+    } else {
+      extraChargesRows = `<tr><td colspan="5" class="text-center text-muted">No hay consumos extras registrados.</td></tr>`;
+    }
+    let nights = '';
+    try {
+      const inDate = new Date(booking.checkin);
+      const outDate = new Date(booking.checkout);
+      const diffTime = Math.abs(outDate - inDate);
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      nights = `${diffDays} noche${diffDays !== 1 ? 's' : ''}`;
+    } catch (e) {}
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      alert('Por favor habilite los popups en su navegador para imprimir el folio.');
+      return;
+    }
+    const htmlContent = `
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Comprobante de Reserva #${bookingId} - ${guestName}</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: #1f2937;
+            background-color: #ffffff;
+            line-height: 1.5;
+            padding: 40px;
+            font-size: 14px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid #f3f4f6;
+            padding-bottom: 24px;
+            margin-bottom: 30px;
+        }
+        .logo-area h1 {
+            font-size: 26px;
+            font-weight: 800;
+            color: #1e3a8a;
+            letter-spacing: -0.5px;
+        }
+        .logo-area p {
+            color: #6b7280;
+            font-size: 12px;
+            margin-top: 2px;
+        }
+        .invoice-title {
+            text-align: right;
+        }
+        .invoice-title h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #111827;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .invoice-title p {
+            font-size: 14px;
+            color: #4b5563;
+            font-weight: 500;
+            margin-top: 4px;
+        }
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 35px;
+        }
+        .details-box h3 {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #9ca3af;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+        .details-box p {
+            font-size: 14px;
+            color: #374151;
+            margin-bottom: 4px;
+        }
+        .details-box strong {
+            color: #111827;
+            font-weight: 600;
+        }
+        .section-title {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #1e3a8a;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            margin-top: 25px;
+            letter-spacing: 0.5px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th {
+            background-color: #f8fafc;
+            font-weight: 600;
+            color: #475569;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+            font-size: 13px;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .text-muted {
+            color: #94a3b8;
+        }
+        .italic {
+            font-style: italic;
+        }
+        .font-semibold {
+            font-weight: 500;
+        }
+        .font-bold {
+            font-weight: 600;
+        }
+        .text-success {
+            color: #15803d;
+        }
+        .financial-summary {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 30px;
+        }
+        .summary-card {
+            width: 320px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 13px;
+            color: #475569;
+        }
+        .summary-row.total {
+            border-top: 1px solid #e2e8f0;
+            padding-top: 10px;
+            margin-top: 6px;
+            font-weight: 700;
+            font-size: 15px;
+            color: #0f172a;
+        }
+        .summary-row.balance-due {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 15px;
+        }
+        .balance-unpaid {
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+        .balance-paid {
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+        }
+        .footer {
+            margin-top: 60px;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 20px;
+            text-align: center;
+            color: #9ca3af;
+            font-size: 12px;
+        }
+        @media print {
+            body {
+                padding: 0;
+            }
+            .summary-card {
+                border: 1px solid #94a3b8;
+            }
+            @page {
+                margin: 15mm;
+                size: A4;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo-area">
+                <h1>${escapeHtml(property.name)}</h1>
+                ${propertyLocation ? `<p>${escapeHtml(propertyLocation)}</p>` : ''}
+                ${propertyContact ? `<p>${escapeHtml(propertyContact)}</p>` : ''}
+            </div>
+            <div class="invoice-title">
+                <h2>Resumen de Cuenta</h2>
+                <p>Reserva #${bookingId}</p>
+            </div>
+        </div>
+
+        <!-- Details Grid -->
+        <div class="details-grid">
+            <div class="details-box">
+                <h3>Detalles del Cliente</h3>
+                <p><strong>Nombre:</strong> ${guestName}</p>
+                <p><strong>Email:</strong> ${guestEmail}</p>
+                <p><strong>Teléfono:</strong> ${guestPhone}</p>
+            </div>
+            <div class="details-box">
+                <h3>Detalles de Estadía</h3>
+                <p><strong>Habitación/Unidad:</strong> ${unitName}</p>
+                <p><strong>Fechas:</strong> ${checkin} al ${checkout} ${nights ? `(${nights})` : ''}</p>
+                <p><strong>Cantidad de Unidades:</strong> ${qty}</p>
+            </div>
+        </div>
+
+        <!-- Detalle Alojamiento y Extras -->
+        <div class="section-title">Consumos Extras y Servicios</div>
+        <table>
+            <thead>
+                <tr>
+                    <th class="wbf-style-c7ee8088">Fecha</th>
+                    <th class="wbf-style-63b005af">Concepto</th>
+                    <th class="wbf-style-e2c33b6e">Precio Unitario</th>
+                    <th class="wbf-style-13863b84">Cant.</th>
+                    <th class="wbf-style-e2c33b6e">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${extraChargesRows}
+            </tbody>
+        </table>
+
+        <!-- Historial de Pagos -->
+        <div class="section-title">Historial de Pagos</div>
+        <table>
+            <thead>
+                <tr>
+                    <th class="wbf-style-c7ee8088">Fecha</th>
+                    <th class="wbf-style-a294a435">Método de Pago</th>
+                    <th class="wbf-style-63b005af">Referencia / Notas</th>
+                    <th class="wbf-style-e2c33b6e">Monto</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${paymentsRows}
+            </tbody>
+        </table>
+
+        <!-- Resumen Financiero -->
+        <div class="financial-summary">
+            <div class="summary-card">
+                <div class="summary-row">
+                    <span>Alojamiento:</span>
+                    <span>${formatCurrency(subtotal)}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Cargos Extras:</span>
+                    <span>${formatCurrency(extras)}</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total General:</span>
+                    <span>${formatCurrency(total)}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Total Pagado:</span>
+                    <span class="text-success font-bold">${formatCurrency(paid)}</span>
+                </div>
+                
+                ${balance <= 0 ? `<div class="summary-row balance-due balance-paid">
+                         <span>Estado:</span>
+                         <span>Cuenta Saldada</span>
+                       </div>` : `<div class="summary-row balance-due balance-unpaid">
+                         <span>Saldo Pendiente:</span>
+                         <span>${formatCurrency(balance)}</span>
+                       </div>`}
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Este documento es un comprobante de estado de cuenta corriente de su estadía.</p>
+            <p class="wbf-style-d0110111">¡Muchas gracias por su visita!</p>
+        </div>
+    </div>
+
+</body>
+</html>
+`;
+    printWindow.onload = function () {
+      setTimeout(() => {
+        printWindow.print();
+      }, 500);
+    };
+    printWindow.document.open();
+    printWindow.document.write(htmlContent);
+    printWindow.document.close();
+  }
+});

@@ -1,0 +1,156 @@
+/* Estilos de la pantalla Pagos y Facturas del plugin */
+
+#wp-booking-subscription-payments-wrap {
+    margin-top: 20px;
+}
+
+#wp-booking-subscription-payments-loading {
+    padding: 20px;
+    text-align: center;
+    color: #a1a1aa;
+}
+
+#wp-booking-subscription-payments-table-wrap {
+    margin-top: 20px;
+    overflow-x: auto;
+}
+
+#wp-booking-subscription-payments-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+}
+
+#wp-booking-subscription-payments-table th,
+#wp-booking-subscription-payments-table td {
+    padding: 12px;
+    text-align: left;
+    color: #f8f9fa;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+#wp-booking-subscription-payments-table th {
+    background: rgba(0, 180, 185, 0.08);
+    font-weight: 600;
+    font-size: 13px;
+}
+
+#wp-booking-subscription-payments-table td {
+    font-size: 13px;
+}
+
+#wp-booking-subscription-payments-table tr:last-child td {
+    border-bottom: none;
+}
+
+.wp-booking-invoice-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.wp-booking-invoice-badge.approved {
+    background: rgba(34, 197, 94, 0.2);
+    color: #4ade80;
+}
+
+.wp-booking-invoice-badge.pending {
+    background: rgba(234, 179, 8, 0.2);
+    color: #facc15;
+}
+
+.wp-booking-invoice-badge.error {
+    background: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+}
+
+.wp-booking-invoice-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.wp-booking-invoice-actions button {
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    background: rgba(0, 180, 185, 0.12);
+    color: #00f2fe;
+    transition: background 0.2s ease;
+}
+
+.wp-booking-invoice-actions button:hover:not(:disabled) {
+    background: rgba(0, 180, 185, 0.25);
+}
+
+.wp-booking-invoice-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.wp-booking-saas-empty-state {
+    margin-top: 30px;
+    padding: 40px 30px;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    color: #f8f9fa;
+}
+
+.wp-booking-saas-empty-state h3 {
+    margin: 0 0 10px 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.wp-booking-saas-empty-state p {
+    margin: 0 0 20px 0;
+    color: #a1a1aa;
+    font-size: 14px;
+}
+
+.wp-booking-saas-btn-primary {
+    display: inline-block;
+    background: linear-gradient(135deg, #00b4b9 0%, #00d2fe 100%);
+    border: none;
+    border-radius: 8px;
+    color: #000000;
+    font-weight: 600;
+    padding: 10px 18px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wp-booking-saas-btn-primary:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 4px 15px rgba(0, 180, 185, 0.3);
+}
+
+.wp-booking-payments-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.wp-booking-payments-header-btn {
+    font-size: 13px;
+    padding: 8px 16px;
+}
+
+.wp-booking-empty-actions {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}

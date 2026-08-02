@@ -1,0 +1,134 @@
+/**
+ * Estilos específicos de la pantalla de Ajustes de Métodos de Pago
+ */
+
+/* Toggle Switch para métodos de pago y señas */
+.wp-booking-switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+}
+
+.wp-booking-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.wp-booking-switch-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccd0d4;
+    transition: .3s;
+    border-radius: 24px;
+}
+
+.wp-booking-switch-slider:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .3s;
+    border-radius: 50%;
+}
+
+.wp-booking-switch input:checked+.wp-booking-switch-slider {
+    background-color: #2271b1;
+}
+
+.wp-booking-switch input:checked+.wp-booking-switch-slider:before {
+    transform: translateX(20px);
+}
+
+.wp-booking-switch input:disabled+.wp-booking-switch-slider {
+    background-color: #e2e4e7;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Tarjeta interactiva de Métodos de Pago */
+.wp-booking-payment-card {
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.wp-booking-payment-card:hover {
+    border-color: #8c8f94 !important;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08) !important;
+}
+
+.wp-booking-payment-card select,
+.wp-booking-payment-card input[type="text"],
+.wp-booking-payment-card input[type="password"],
+.wp-booking-payment-card input[type="number"],
+.wp-booking-payment-card textarea {
+    border: 1px solid #8c8f94;
+    border-radius: 4px;
+    padding: 8px 10px;
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+
+.wp-booking-payment-card select:focus,
+.wp-booking-payment-card input:focus,
+.wp-booking-payment-card textarea:focus {
+    border-color: #2271b1;
+    box-shadow: 0 0 0 1px #2271b1;
+    outline: none;
+}
+
+/* Switches y Tarjetas de Pago en Oscuro */
+.wp-booking-saas-container .wp-booking-payment-card {
+    background: rgba(255, 255, 255, 0.02) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 8px !important;
+}
+
+.wp-booking-saas-container .wp-booking-payment-card:hover {
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1) !important;
+}
+
+.wp-booking-saas-container .wp-booking-switch-slider {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.wp-booking-saas-container .wp-booking-switch input:checked+.wp-booking-switch-slider {
+    background-color: #00b4b9 !important;
+}
+
+/* Aviso de e-mail de contacto para OAuth de Mercado Pago */
+.wbf-mp-contact-notice {
+    margin-top: 15px;
+    background: rgba(0, 177, 234, 0.12);
+    border-left: 4px solid #00b1ea;
+    padding: 12px 14px;
+    border-radius: 4px;
+    color: #e0f7ff;
+    font-size: 13px;
+}
+
+.wbf-mp-contact-notice p {
+    margin: 0;
+}
+
+.wbf-mp-contact-notice p:first-child {
+    margin-bottom: 8px;
+}
+
+.wbf-mp-contact-notice strong {
+    color: #fff;
+}
+
+.wbf-mp-contact-notice a {
+    color: #4ade80;
+    text-decoration: underline;
+}

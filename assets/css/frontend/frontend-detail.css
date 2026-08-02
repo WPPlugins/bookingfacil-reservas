@@ -1,0 +1,445 @@
+/**
+ * Estilos específicos para la Ficha de Detalle de Unidad Habitacional
+ */
+
+/* Entrada animada */
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.wp-booking-detail-view {
+  animation: slideInUp 0.4s ease-out;
+  margin-top: 10px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 30px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* Barra de navegación superior de la ficha */
+.wp-booking-detail-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.wp-booking-btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 1px solid var(--wp-booking-primary);
+  color: var(--wp-booking-primary);
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--wp-booking-transition);
+}
+
+.wp-booking-btn-back:hover {
+  background: var(--wp-booking-primary);
+  color: #fff;
+}
+
+/* Encabezado de la ficha */
+.wp-booking-detail-header {
+  margin-bottom: 4px;
+}
+
+.wp-booking-detail-header h2 {
+  margin: 0 0 6px 0;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--wp-booking-text-dark);
+}
+
+.wp-booking-detail-header .wp-booking-detail-capacity {
+  font-size: 14px;
+  color: var(--wp-booking-text-light);
+  font-weight: 500;
+}
+
+/* Layout principal: columna izquierda (galería + info) y derecha (form) */
+.wp-booking-detail-layout {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 30px;
+  align-items: start;
+}
+
+/* --- Galería de Fotos --- */
+.wp-booking-gallery {
+  border-radius: var(--wp-booking-border-radius);
+  overflow: hidden;
+  background: #000;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-height: 380px;
+}
+
+.wp-booking-gallery-main {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  background-size: cover;
+  background-position: center;
+  transition: opacity 0.3s ease;
+}
+
+.wp-booking-gallery-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.85);
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  transition: var(--wp-booking-transition);
+  z-index: 2;
+}
+
+.wp-booking-gallery-nav:hover {
+  background: #fff;
+  transform: translateY(-50%) scale(1.1);
+}
+
+.wp-booking-gallery-prev {
+  left: 10px;
+}
+
+.wp-booking-gallery-next {
+  right: 10px;
+}
+
+.wp-booking-gallery-dots {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+}
+
+.wp-booking-gallery-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: var(--wp-booking-transition);
+}
+
+.wp-booking-gallery-dot.active {
+  background: #fff;
+  transform: scale(1.3);
+}
+
+.wp-booking-gallery-thumbnails {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.wp-booking-gallery-thumb {
+  width: 70px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0.65;
+  transition: var(--wp-booking-transition);
+  border: 2px solid transparent;
+  background-size: cover;
+  background-position: center;
+  flex-shrink: 0;
+}
+
+.wp-booking-gallery-thumb.active,
+.wp-booking-gallery-thumb:hover {
+  opacity: 1;
+  border-color: var(--wp-booking-primary);
+}
+
+/* Video link */
+.wp-booking-video-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--wp-booking-primary);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  margin-top: 10px;
+}
+
+.wp-booking-video-link:hover {
+  text-decoration: underline;
+}
+
+/* Descripción */
+.wp-booking-detail-desc {
+  margin-top: 16px;
+  font-size: 15px;
+  color: var(--wp-booking-text-light);
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+/* Sección de Servicios */
+.wp-booking-detail-services {
+  margin-top: 24px;
+}
+
+.wp-booking-detail-services h4 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 12px 0;
+  color: var(--wp-booking-text-dark);
+}
+
+.wp-booking-services-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* Servicio incluido (sin precio) */
+.wp-booking-service-item-included {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--wp-booking-text-dark);
+  background: #f0faf5;
+  border: 1px solid #c3e6cb;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.wp-booking-service-item-included .service-icon {
+  color: #0e6231;
+  font-size: 15px;
+}
+
+/* Servicio opcional (con precio) — label checkbox */
+.wp-booking-service-item-optional {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--wp-booking-text-dark);
+  background: #fff;
+  border: 1.5px solid #ddd;
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: var(--wp-booking-transition);
+}
+
+.wp-booking-service-item-optional:hover {
+  border-color: var(--wp-booking-primary);
+  background: #f0f9fa;
+}
+
+.wp-booking-service-item-optional input[type="checkbox"] {
+  accent-color: var(--wp-booking-primary);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.wp-booking-service-item-optional.checked {
+  border-color: var(--wp-booking-primary);
+  background: #e8f4f5;
+}
+
+.wp-booking-service-price {
+  margin-left: auto;
+  font-weight: 700;
+  color: var(--wp-booking-primary);
+  white-space: nowrap;
+}
+
+/* --- Panel lateral: Resumen + Formulario --- */
+.wp-booking-detail-sidebar {
+  position: sticky;
+  top: 80px;
+}
+
+.wp-booking-detail-summary {
+  background: #fff;
+  border-radius: var(--wp-booking-border-radius);
+  box-shadow: var(--wp-booking-shadow);
+  padding: 24px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.wp-booking-detail-dates {
+  display: flex;
+  gap: 0;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.wp-booking-date-box {
+  flex: 1;
+  padding: 12px 14px;
+  font-size: 13px;
+}
+
+.wp-booking-date-box:first-child {
+  border-right: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.wp-booking-date-box label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--wp-booking-text-light);
+  margin-bottom: 4px;
+}
+
+.wp-booking-date-box span {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--wp-booking-text-dark);
+}
+
+.wp-booking-nights-badge {
+  text-align: center;
+  font-size: 11px;
+  color: var(--wp-booking-text-light);
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+.wp-booking-price-breakdown {
+  border-top: 1px solid #f0f0f0;
+  padding-top: 12px;
+  margin-top: 12px;
+}
+
+.wp-booking-price-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--wp-booking-text-light);
+  margin-bottom: 6px;
+}
+
+.wp-booking-price-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 2px solid #eee;
+  padding-top: 12px;
+  margin-top: 10px;
+}
+
+.wp-booking-price-total .label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--wp-booking-text-dark);
+}
+
+.wp-booking-price-total .amount {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--wp-booking-primary);
+}
+
+.wp-booking-availability-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #e8f5e9;
+  color: #1b5e20;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  margin-top: 8px;
+}
+
+/* Formulario integrado en el panel lateral */
+.wp-booking-detail-form {
+  background: #fff;
+  border-radius: var(--wp-booking-border-radius);
+  box-shadow: var(--wp-booking-shadow);
+  padding: 24px;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.wp-booking-detail-form h4 {
+  margin: 0 0 16px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--wp-booking-text-dark);
+}
+
+.wp-booking-detail-form .wp-booking-form-group input,
+.wp-booking-detail-form .wp-booking-form-group select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 14px;
+  box-sizing: border-box;
+  transition: var(--wp-booking-transition);
+  outline: none;
+}
+
+.wp-booking-detail-form .wp-booking-form-group input:focus {
+  border-color: var(--wp-booking-primary);
+  box-shadow: 0 0 0 3px rgba(0, 132, 137, 0.15);
+}
+
+/* Responsivo para la ficha de detalle */
+@media (max-width: 900px) {
+  .wp-booking-detail-view {
+    padding: 20px;
+    border-radius: 10px;
+  }
+
+  .wp-booking-detail-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .wp-booking-detail-sidebar {
+    position: static;
+  }
+
+  .wp-booking-services-grid {
+    grid-template-columns: 1fr;
+  }
+}

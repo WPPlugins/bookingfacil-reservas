@@ -1,0 +1,41 @@
+<?php
+/**
+ * Módulo de Administración del Plugin - Cargador Base Central (Bootstrap)
+ *
+ * Incluye todos los submódulos y controladores del panel de control de WordPress.
+ *
+ * @package bookingfacil-reservas
+ */
+
+// Evitar acceso directo
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+// 1. Incluir el cliente de API y licenciamiento
+require_once BOOKING_FACIL_PATH . 'includes/api-client.php';
+
+// 2. Incluir el controlador AJAX Proxy
+require_once BOOKING_FACIL_PATH . 'includes/ajax-proxy.php';
+
+// 2b. Incluir el endpoint de test de credenciales de Mercado Pago
+require_once BOOKING_FACIL_PATH . 'includes/mp-test.php';
+
+// 3. Incluir las vistas/páginas del panel de administración
+require_once BOOKING_FACIL_PATH . 'includes/admin-pages/dashboard.php';
+require_once BOOKING_FACIL_PATH . 'includes/admin-pages/units.php';
+require_once BOOKING_FACIL_PATH . 'includes/admin-pages/rates.php';
+require_once BOOKING_FACIL_PATH . 'includes/admin-pages/services.php';
+require_once BOOKING_FACIL_PATH . 'includes/admin-pages/integration.php';
+require_once BOOKING_FACIL_PATH . 'includes/admin-pages/payments.php';
+require_once BOOKING_FACIL_PATH . 'includes/admin-pages/subscription-payments.php';
+require_once BOOKING_FACIL_PATH . 'includes/admin-pages/reservations.php';
+require_once BOOKING_FACIL_PATH . 'includes/admin-pages/config.php';
+require_once BOOKING_FACIL_PATH . 'includes/admin-pages/guests.php';
+require_once BOOKING_FACIL_PATH . 'includes/admin-pages/housekeeping.php';
+require_once BOOKING_FACIL_PATH . 'includes/admin-pages/coupons.php';
+require_once BOOKING_FACIL_PATH . 'includes/admin-pages/support.php';
+require_once BOOKING_FACIL_PATH . 'includes/admin-pages/license-legal.php';
+
+// 4. Incluir la definición de menús y encolador de scripts de administración
+require_once BOOKING_FACIL_PATH . 'includes/admin-menu.php';

@@ -1,0 +1,751 @@
+/**
+ * Estilos específicos de la pantalla de Licencia y Suscripción SaaS (Dark Theme)
+ */
+
+.wp-booking-saas-container {
+    background-color: #09090b;
+    color: #f8f9fa;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    border-radius: 12px;
+    padding: 30px;
+    margin-top: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.wp-booking-saas-hero {
+    text-align: center;
+    padding-bottom: 30px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 30px;
+}
+
+.wp-booking-saas-hero h1 {
+    font-size: 28px;
+    font-weight: 800;
+    margin: 0 0 10px 0;
+    background: linear-gradient(135deg, #00b4b9 0%, #00f2fe 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+}
+
+.wp-booking-saas-hero p {
+    color: #a1a1aa;
+    font-size: 15px;
+    margin: 0;
+}
+
+.wp-booking-saas-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 30px;
+    align-items: start;
+}
+
+@media (max-width: 900px) {
+    .wp-booking-saas-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.wp-booking-saas-section-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0 0 20px 0;
+    letter-spacing: -0.2px;
+}
+
+/* Planes */
+.wp-booking-saas-plans-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.wp-booking-saas-plan-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 20px;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.wp-booking-saas-plan-card:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.04);
+    transform: translateY(-2px);
+}
+
+.wp-booking-saas-plan-card.selected {
+    border-color: #00b4b9;
+    background: rgba(0, 180, 185, 0.04);
+    box-shadow: 0 0 20px rgba(0, 180, 185, 0.15);
+}
+
+.wp-booking-saas-plan-card.blocked {
+    cursor: not-allowed !important;
+    opacity: 0.55 !important;
+}
+
+.wp-booking-saas-plan-card.blocked:hover {
+    transform: none !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    background: rgba(255, 255, 255, 0.02) !important;
+}
+
+.wp-booking-saas-plan-badge {
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 10px;
+    background: #00b4b9;
+    color: #09090b;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    line-height: 1.2;
+}
+
+.wp-booking-saas-plan-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.wp-booking-saas-plan-name {
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffffff;
+    margin: 0;
+}
+
+.wp-booking-saas-plan-price-box {
+    text-align: right;
+}
+
+.wp-booking-saas-plan-price {
+    font-size: 22px;
+    font-weight: 800;
+    color: #00b4b9;
+}
+
+.wp-booking-saas-plan-period {
+    font-size: 12px;
+    color: #a1a1aa;
+}
+
+.wp-booking-saas-plan-features {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+    color: #a1a1aa;
+}
+
+.wp-booking-saas-plan-feature-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.wp-booking-saas-plan-feature-item strong {
+    color: #ffffff;
+}
+
+/* Formulario */
+.wp-booking-saas-form-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 25px;
+}
+
+.wp-booking-saas-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.wp-booking-saas-form-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #a1a1aa;
+}
+
+.wp-booking-saas-form-group input[type="text"],
+.wp-booking-saas-form-group input[type="email"],
+.wp-booking-saas-form-group input[type="url"],
+.wp-booking-saas-form-group input[type="tel"],
+.wp-booking-saas-form-group select {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 12px;
+    color: #ffffff;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.2s;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.wp-booking-saas-form-group select option {
+    background: #1e1e24;
+    color: #ffffff;
+}
+
+.wp-booking-saas-form-row {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.wp-booking-saas-form-row .wp-booking-saas-form-group {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+.wp-booking-saas-form-group input[type="text"]:focus,
+.wp-booking-saas-form-group input[type="email"]:focus,
+.wp-booking-saas-form-group input[type="url"]:focus,
+.wp-booking-saas-form-group input[type="tel"]:focus {
+    border-color: #00b4b9;
+    box-shadow: 0 0 0 2px rgba(0, 180, 185, 0.2);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.wp-booking-saas-promo-row {
+    display: flex;
+    gap: 10px;
+}
+
+.wp-booking-saas-btn-secondary {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.wp-booking-saas-btn-secondary:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+.wp-booking-saas-btn-secondary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Radio Buttons para Métodos de Activación */
+.wp-booking-saas-payment-methods {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 5px;
+}
+
+.wp-booking-saas-payment-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    cursor: pointer;
+    background: transparent;
+    transition: all 0.2s;
+    font-size: 13px;
+    color: #f8f9fa;
+    user-select: none;
+}
+
+.wp-booking-saas-payment-label:hover {
+    background: rgba(255, 255, 255, 0.02);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+.wp-booking-saas-payment-label.checked {
+    border-color: #00b4b9;
+    background: rgba(0, 180, 185, 0.05);
+}
+
+.wp-booking-saas-payment-label input[type="radio"] {
+    margin: 0;
+    accent-color: #00b4b9;
+}
+
+/* Botón Principal */
+.wp-booking-saas-btn-primary {
+    background: linear-gradient(135deg, #00b4b9 0%, #00d2fe 100%);
+    border: none;
+    border-radius: 8px;
+    color: #09090b;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 14px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 15px;
+    box-sizing: border-box;
+    transition: all 0.2s;
+    text-shadow: none;
+}
+
+.wp-booking-saas-btn-primary:hover:not(:disabled) {
+    filter: brightness(1.1);
+    box-shadow: 0 4px 15px rgba(0, 180, 185, 0.3);
+}
+
+.wp-booking-saas-btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.wp-booking-saas-feedback {
+    display: block;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+.wp-booking-saas-feedback.success {
+    background: rgba(34, 197, 94, 0.15);
+    color: #4ade80;
+    border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+.wp-booking-saas-feedback.error {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+/* Explicación plugin link */
+.wp-booking-saas-notice-box {
+    display: flex;
+    gap: 15px;
+    background: rgba(0, 180, 185, 0.03);
+    border-left: 4px solid #00b4b9;
+    padding: 15px 20px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 25px;
+    font-size: 13.5px;
+    line-height: 1.5;
+}
+
+.wp-booking-saas-notice-box h3 {
+    margin: 0 0 5px 0;
+    font-size: 15px;
+    color: #ffffff;
+}
+
+.wp-booking-saas-notice-box p {
+    margin: 0;
+    color: #a1a1aa;
+}
+
+/* Tabs de ciclo de facturación (Mensual / Anual) */
+.wp-booking-saas-billing-cycle-label {
+    color: #a1a1aa !important;
+}
+
+.wp-booking-saas-billing-cycle-label.checked {
+    color: #000000 !important;
+}
+
+/* Inline styles migrated from license-legal.php */
+.wbf-style-130a9968 {
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.wbf-style-14662dd3 {
+    background: rgba(99, 102, 241, 0.08);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 24px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.wbf-style-1825efa1 {
+    color: #71717a;
+    font-size: 13px;
+    margin-bottom: 24px;
+    line-height: 1.5;
+}
+
+.wbf-style-1e82e917 {
+    background: rgba(0, 180, 185, 0.15);
+    border: 1px solid rgba(0, 180, 185, 0.3);
+    color: #00b4b9;
+    padding: 9px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.wbf-style-23d99a92 {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.wbf-style-249bf020 {
+    font-size: 22px;
+}
+
+.wbf-style-3271de36 {
+    margin: 0;
+    font-size: 12.5px;
+    color: #a5b4fc;
+    line-height: 1.6;
+}
+
+.wbf-style-32dc6fd3 {
+    margin: 2px 0 0;
+    color: #71717a;
+    font-size: 12px;
+}
+
+.wbf-style-35d5b35a {
+    color: #c4b5fd;
+}
+
+.wbf-style-46a51e1a {
+    background: #18181b;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    max-width: 780px;
+    width: 100%;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+}
+
+.wbf-style-47a8f21c {
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.wbf-style-53e7e948 {
+    color: #71717a;
+}
+
+.wbf-style-5456e0df {
+    margin-top: 40px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 30px;
+}
+
+.wbf-style-5dc6c383 {
+    margin: 0;
+    color: #f4f4f5;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.wbf-style-6695120d {
+    color: #818cf8;
+}
+
+.wbf-style-6d35ae3b {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.wbf-style-6dca1472 {
+    margin-top: 24px;
+    color: #3f3f46;
+    font-size: 11.5px;
+    text-align: center;
+    line-height: 1.5;
+}
+
+.wbf-style-7da25868 {
+    color: #e4e4e7;
+    font-size: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    padding-bottom: 8px;
+    margin-top: 0;
+}
+
+.wbf-style-7fe27ac3 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 28px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+}
+
+.wbf-style-8483e4be {
+    color: #52525b;
+    font-size: 12px;
+    line-height: 1.65;
+    margin: 0;
+}
+
+.wbf-style-862ba148 {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0, 180, 185, 0.12);
+    border: 1px solid rgba(0, 180, 185, 0.3);
+    color: #00b4b9;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.wbf-style-8d47d8bd {
+    background: rgba(99, 102, 241, 0.15);
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    color: #818cf8;
+    padding: 9px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.wbf-style-9243051d {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(99, 102, 241, 0.12);
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    color: #818cf8;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.wbf-style-9746ef6e {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.wbf-style-9c757e21 {
+    background: rgba(0, 180, 185, 0.05);
+    border: 1px solid rgba(0, 180, 185, 0.15);
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.wbf-style-ab860206 {
+    background: rgba(99, 102, 241, 0.05);
+    border: 1px solid rgba(99, 102, 241, 0.15);
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.wbf-style-af178899 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #e4e4e7;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.wbf-style-af18eac8 {
+    font-size: 20px;
+}
+
+.wbf-style-b07e884c {
+    color: #00b4b9;
+    text-decoration: none;
+}
+
+.wbf-style-b144a40b {
+    overflow-y: auto;
+    padding: 28px;
+    color: #a1a1aa;
+    font-size: 13.5px;
+    line-height: 1.8;
+    flex: 1;
+}
+
+.wbf-style-b15e315a {
+    color: #e4e4e7;
+    font-size: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    padding-bottom: 8px;
+}
+
+.wbf-style-b3f6a1f9 {
+    padding: 16px 28px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    justify-content: flex-end;
+    flex-shrink: 0;
+}
+
+.wbf-style-b512c985 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.wbf-style-be489fa5 {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: #a1a1aa;
+    cursor: pointer;
+    font-size: 18px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    transition: background 0.2s;
+    padding: 0;
+}
+
+.wbf-style-c20dadb4 {
+    margin-top: 20px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 8px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.wbf-style-cbc88fad {
+    color: #00b4b9;
+}
+
+.wbf-style-d9e2edc2 {
+    font-size: 16px;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.wbf-style-f02e8dd6 {
+    color: #71717a;
+    font-size: 12.5px;
+    line-height: 1.6;
+    margin-bottom: 14px;
+}
+
+.wbf-style-f88133fa {
+    color: #e4e4e7;
+    font-size: 14px;
+}
+
+/* Aviso de reactivacion para suscripciones vencidas */
+.wp-booking-saas-reactivate-notice {
+    background: #09090b;
+    border: 1px solid rgba(0, 180, 185, 0.3);
+    border-radius: 14px;
+    padding: 26px 28px;
+    margin-bottom: 28px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.wp-booking-saas-reactivate-notice__icon {
+    font-size: 40px;
+    line-height: 1;
+    margin-bottom: 12px;
+}
+
+.wp-booking-saas-reactivate-notice h2 {
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0 0 10px 0;
+    color: #ffffff;
+}
+
+.wp-booking-saas-reactivate-notice p {
+    color: #a1a1aa;
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0 auto 18px auto;
+    max-width: 720px;
+}
+
+.wp-booking-saas-reactivate-notice__details {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 10px;
+    padding: 14px 20px;
+    margin-bottom: 18px;
+    color: #d4d4d8;
+    font-size: 14px;
+}
+
+.wp-booking-saas-reactivate-notice__details span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.wp-booking-saas-reactivate-notice .button {
+    background: #00b4b9;
+    color: #000000;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+
+.wp-booking-saas-reactivate-notice .button:hover {
+    background: #00d3d9;
+    color: #000000;
+}

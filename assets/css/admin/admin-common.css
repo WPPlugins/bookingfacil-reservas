@@ -1,0 +1,3924 @@
+/**
+ * Estilos base comunes de administración de Booking Fácil
+ */
+
+.wp-booking-admin-wrap {
+    margin: 0;
+    max-width: none;
+}
+
+.wp-booking-admin-title {
+    font-size: 23px;
+    font-weight: 400;
+    margin: 0 0 15px 0;
+    color: #1d2327;
+}
+
+/* Sistema de Pestañas Estilo WP */
+.wp-booking-tabs {
+    margin-bottom: 20px;
+}
+
+.wp-booking-tab-content {
+    background: #fff;
+    border: 1px solid #ccd0d4;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, .04);
+    padding: 20px;
+    margin-top: -1px;
+}
+
+.wp-booking-tab-content.hidden {
+    display: none;
+}
+
+/* Alojamientos UI */
+.wp-booking-admin-actions {
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.wp-booking-admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.wp-booking-admin-table th,
+.wp-booking-admin-table td {
+    padding: 12px 10px;
+    text-align: left;
+    border-bottom: 1px solid #f0f0f1;
+}
+
+.wp-booking-admin-table th {
+    font-weight: 600;
+    background-color: #f6f7f7;
+    color: #1d2327;
+}
+
+.wp-booking-prop-thumbnail {
+    width: 60px;
+    height: 45px;
+    background-size: cover;
+    background-position: center;
+    border-radius: 4px;
+    border: 1px solid #ccd0d4;
+}
+
+/* Badges de Estados de Reserva */
+.wp-booking-status-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.wp-booking-status-badge.confirmed {
+    background: #e7f4ec;
+    color: #0e6231;
+}
+
+.wp-booking-status-badge.pending_payment {
+    background: #fdf6e2;
+    color: #b25e00;
+}
+
+.wp-booking-status-badge.cancelled {
+    background: #fbeae5;
+    color: #b32d2e;
+}
+
+.wp-booking-status-badge.blocked {
+    background: #f0f0f1;
+    color: #50575e;
+}
+
+/* Modales y Diálogos de Formulario */
+.wp-booking-admin-modal {
+    display: none;
+    position: fixed;
+    z-index: 99999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    align-items: center;
+    justify-content: center;
+}
+
+.wp-booking-admin-modal-content {
+    background-color: #fff;
+    padding: 25px;
+    border-radius: 8px;
+    width: 100%;
+    max-width: 550px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    position: relative;
+    box-sizing: border-box;
+}
+
+.wp-booking-admin-modal-close {
+    position: absolute;
+    right: 15px;
+    top: 15px;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #646970;
+}
+
+.wp-booking-admin-modal-close:hover {
+    color: #1d2327;
+}
+
+.wp-booking-form-row {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.wp-booking-form-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.wp-booking-form-group label {
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #1d2327;
+}
+
+.wp-booking-form-group input[type="text"],
+.wp-booking-form-group input[type="number"],
+.wp-booking-form-group input[type="url"],
+.wp-booking-form-group input[type="date"],
+.wp-booking-form-group textarea,
+.wp-booking-form-group select {
+    padding: 8px 10px;
+    border: 1px solid #8c8f94;
+    border-radius: 4px;
+    font-size: 14px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.wp-booking-form-group input:focus,
+.wp-booking-form-group textarea:focus {
+    border-color: #2271b1;
+    box-shadow: 0 0 0 1px #2271b1;
+    outline: none;
+}
+
+.wp-booking-services-selection {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 5px;
+}
+
+.wp-booking-service-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: #f6f7f7;
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid #dcdcde;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.wp-booking-service-checkbox input {
+    margin: 0;
+}
+
+/* Spinner / Loader */
+.wp-booking-admin-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(0, 0, 0, .1);
+    border-radius: 50%;
+    border-top-color: #2271b1;
+    animation: bookingFacilSpin 1s ease-in-out infinite;
+    vertical-align: middle;
+    margin-left: 10px;
+}
+
+@keyframes bookingFacilSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.wp-booking-admin-feedback {
+    padding: 10px;
+    border-radius: 4px;
+    margin-bottom: 15px;
+    font-weight: 500;
+}
+
+.wp-booking-admin-feedback.success {
+    background-color: #edfaef;
+    border-left: 4px solid #46b450;
+    color: #257a2d;
+}
+
+.wp-booking-admin-feedback.error {
+    background-color: #fcf0f1;
+    border-left: 4px solid #dc3232;
+    color: #a00;
+}
+
+/* Toggles de Vista Activos/Inactivos */
+.wp-booking-view-toggle .button.active-view {
+    background: #007cba !important;
+    color: #fff !important;
+}
+
+/* Campo dinámico de nombres en el Modal */
+.wp-booking-dynamic-unit-name-input-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.wp-booking-dynamic-unit-name-input-group span {
+    font-size: 12px;
+    color: #646970;
+    width: 70px;
+}
+
+.wp-booking-dynamic-unit-name-input-group input {
+    flex: 1;
+}
+
+/* ==========================================================================
+   ESTILOS PREMIUM UNIFICADOS EN CASCADA PARA TODO EL PLUGIN (DARK MODE)
+   ========================================================================== */
+
+/* Ajustar el wrap principal de WP cuando tiene la clase dark */
+.wp-booking-saas-container {
+    background-color: #09090b !important;
+    color: #f8f9fa !important;
+    border-radius: 0 !important;
+    padding: 24px 28px !important;
+    /* Compensar exactamente los márgenes/padding de WordPress:
+       #wpcontent tiene padding: 10px 20px 0 2px
+       .wrap tiene margin: 2px 0 0 0 de WP core
+       Usamos márgenes negativos para ir full-bleed */
+    margin: -15px -20px -20px -20px !important;
+    border: none !important;
+    box-shadow: none !important;
+    min-height: calc(100vh - 32px) !important;
+    /* 32px = admin bar height */
+}
+
+/* Títulos y Párrafos */
+.wp-booking-saas-container h1,
+.wp-booking-saas-container h2,
+.wp-booking-saas-container h3,
+.wp-booking-saas-container h4,
+.wp-booking-saas-container h5 {
+    color: #ffffff !important;
+}
+
+.wp-booking-saas-container p,
+.wp-booking-saas-container span.description,
+.wp-booking-saas-container .description,
+.wp-booking-saas-container label,
+.wp-booking-saas-container th label,
+.wp-booking-saas-container td label {
+    color: #a1a1aa !important;
+}
+
+/* Tablas Estilo Premium Dark */
+.wp-booking-saas-container table.wp-booking-admin-table,
+.wp-booking-saas-container table.widefat {
+    background: #18181b !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #e4e4e7 !important;
+    border-radius: 8px !important;
+    overflow: hidden !important;
+    box-shadow: none !important;
+}
+
+.wp-booking-saas-container table.wp-booking-admin-table th,
+.wp-booking-saas-container table.widefat th {
+    background-color: rgba(255, 255, 255, 0.04) !important;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    padding: 14px 12px !important;
+}
+
+.wp-booking-saas-container table.wp-booking-admin-table td,
+.wp-booking-saas-container table.widefat td {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    color: #e4e4e7 !important;
+    background: transparent !important;
+    padding: 12px !important;
+}
+
+.wp-booking-saas-container table.widefat.striped tbody tr:nth-of-type(odd) {
+    background-color: rgba(255, 255, 255, 0.015) !important;
+}
+
+/* Tarjetas y Contenedores */
+.wp-booking-saas-container .wp-booking-tab-content,
+.wp-booking-saas-container .card {
+    background: #18181b !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2) !important;
+    border-radius: 8px !important;
+    padding: 24px !important;
+    color: #f8f9fa !important;
+    box-sizing: border-box !important;
+}
+
+/* Formularios, Inputs y Selects */
+.wp-booking-saas-container input[type="text"],
+.wp-booking-saas-container input[type="email"],
+.wp-booking-saas-container input[type="url"],
+.wp-booking-saas-container input[type="password"],
+.wp-booking-saas-container input[type="number"],
+.wp-booking-saas-container input[type="date"],
+.wp-booking-saas-container textarea,
+.wp-booking-saas-container select {
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+    border-radius: 6px !important;
+    padding: 10px 12px !important;
+    box-sizing: border-box !important;
+    outline: none !important;
+    transition: all 0.2s !important;
+}
+
+.wp-booking-saas-container input:focus,
+.wp-booking-saas-container textarea:focus,
+.wp-booking-saas-container select:focus {
+    border-color: #00b4b9 !important;
+    box-shadow: 0 0 0 2px rgba(0, 180, 185, 0.2) !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+
+.wp-booking-saas-container select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 12px center !important;
+    background-size: 16px 16px !important;
+    padding: 0 36px 0 12px !important;
+    height: 35px !important;
+    line-height: 33px !important;
+}
+
+.wp-booking-price-input-wrapper {
+    position: relative !important;
+}
+
+.wp-booking-price-input-symbol {
+    position: absolute !important;
+    left: 12px !important;
+    color: #a1a1aa !important;
+    font-weight: 500 !important;
+    pointer-events: none !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+}
+
+.wp-booking-price-input-wrapper input {
+    padding-left: 24px !important;
+}
+
+/* Botones con estilo SaaS */
+.wp-booking-saas-container .button,
+.wp-booking-saas-container .button-secondary {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+    text-shadow: none !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+    transition: all 0.2s !important;
+    padding: 6px 12px !important;
+    height: auto !important;
+    line-height: normal !important;
+}
+
+.wp-booking-saas-container .button:hover,
+.wp-booking-saas-container .button-secondary:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+    color: #ffffff !important;
+}
+
+.wp-booking-saas-container .button-primary,
+.wp-booking-saas-container .button.button-primary,
+.wp-booking-saas-container button[type="submit"],
+.wp-booking-saas-container input[type="submit"] {
+    background: linear-gradient(135deg, #00b4b9 0%, #00d2fe 100%) !important;
+    border: none !important;
+    color: #09090b !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+    box-shadow: 0 4px 15px rgba(0, 180, 185, 0.2) !important;
+    border-radius: 6px !important;
+    transition: all 0.2s !important;
+    padding: 8px 16px !important;
+    height: auto !important;
+    line-height: normal !important;
+}
+
+.wp-booking-saas-container .button-primary:hover,
+.wp-booking-saas-container .button.button-primary:hover,
+.wp-booking-saas-container .button-primary:focus,
+.wp-booking-saas-container .button.button-primary:focus,
+.wp-booking-saas-container .button-primary:active,
+.wp-booking-saas-container .button.button-primary:active,
+.wp-booking-saas-container button[type="submit"]:hover,
+.wp-booking-saas-container button[type="submit"]:focus,
+.wp-booking-saas-container button[type="submit"]:active,
+.wp-booking-saas-container input[type="submit"]:hover,
+.wp-booking-saas-container input[type="submit"]:focus,
+.wp-booking-saas-container input[type="submit"]:active {
+    filter: brightness(1.1) !important;
+    box-shadow: 0 4px 15px rgba(0, 180, 185, 0.4) !important;
+    color: #09090b !important;
+    background: linear-gradient(135deg, #00b4b9 0%, #00d2fe 100%) !important;
+}
+
+/* Modales e Interfaces de Diálogo */
+.wp-booking-admin-modal {
+    background-color: rgba(0, 0, 0, 0.75) !important;
+    backdrop-filter: blur(8px) !important;
+}
+
+.wp-booking-admin-modal-content {
+    background-color: #18181b !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
+    color: #f8f9fa !important;
+    border-radius: 12px !important;
+}
+
+.wp-booking-admin-modal-content h2,
+.wp-booking-admin-modal-content label {
+    color: #ffffff !important;
+}
+
+.wp-booking-admin-modal-content hr {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.wp-booking-admin-modal-close {
+    color: #a1a1aa !important;
+}
+
+.wp-booking-admin-modal-close:hover {
+    color: #ffffff !important;
+}
+
+.wp-booking-admin-modal-content input[type="text"],
+.wp-booking-admin-modal-content input[type="number"],
+.wp-booking-admin-modal-content input[type="date"],
+.wp-booking-admin-modal-content textarea {
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+    border-radius: 6px !important;
+    padding: 8px 12px !important;
+    height: 40px !important;
+    box-sizing: border-box !important;
+}
+
+.wp-booking-admin-modal-content textarea#wp-booking-prop-desc {
+    height: auto !important;
+    min-height: 100px !important;
+}
+
+.wp-booking-admin-modal-content select {
+    background-color: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+    border-radius: 6px !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 12px center !important;
+    background-size: 16px 16px !important;
+    padding: 0 36px 0 12px !important;
+    height: 35px !important;
+    line-height: 33px !important;
+}
+
+.wp-booking-admin-modal-content .wp-booking-price-input-wrapper input[type="number"] {
+    padding-left: 28px !important;
+}
+
+.wp-booking-admin-modal-content input:focus,
+.wp-booking-admin-modal-content select:focus,
+.wp-booking-admin-modal-content textarea:focus {
+    border-color: #00b4b9 !important;
+    box-shadow: 0 0 0 2px rgba(0, 180, 185, 0.2) !important;
+}
+
+.wp-booking-admin-modal-content .button {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+    text-shadow: none !important;
+}
+
+.wp-booking-admin-modal-content .button:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.wp-booking-admin-modal-content .button-primary {
+    background: linear-gradient(135deg, #00b4b9 0%, #00d2fe 100%) !important;
+    border: none !important;
+    color: #09090b !important;
+}
+
+/* Corrección para calendario de input date */
+.wp-booking-admin-modal-content input[type="date"]::-webkit-calendar-picker-indicator {
+    background: transparent;
+    bottom: 0;
+    color: transparent;
+    cursor: pointer;
+    height: auto;
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: auto;
+}
+
+.wp-booking-admin-modal-content input[type="date"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    display: none;
+}
+
+.wp-booking-admin-modal-content input[type="date"]::-webkit-clear-button {
+    -webkit-appearance: none;
+    display: none;
+}
+
+.wp-booking-admin-modal-content input[type="date"]::-webkit-datetime-edit-text {
+    color: #a1a1aa !important;
+    padding: 0 4px;
+}
+
+.wp-booking-admin-modal-content input[type="date"]::-webkit-datetime-edit-month-field {
+    color: #ffffff !important;
+}
+
+.wp-booking-admin-modal-content input[type="date"]::-webkit-datetime-edit-day-field {
+    color: #ffffff !important;
+}
+
+.wp-booking-admin-modal-content input[type="date"]::-webkit-datetime-edit-year-field {
+    color: #ffffff !important;
+}
+
+/* Checkboxes y Toggles */
+.wp-booking-saas-container .wp-booking-service-checkbox {
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #e4e4e7 !important;
+    transition: all 0.2s !important;
+}
+
+.wp-booking-saas-container .wp-booking-service-checkbox:hover {
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Feedbacks y Notificaciones */
+.wp-booking-saas-container .wp-booking-admin-feedback.success {
+    background-color: rgba(34, 197, 94, 0.1) !important;
+    border-left: 4px solid #22c55e !important;
+    color: #4ade80 !important;
+}
+
+.wp-booking-saas-container .wp-booking-admin-feedback.error {
+    background-color: rgba(239, 68, 68, 0.1) !important;
+    border-left: 4px solid #ef4444 !important;
+    color: #f87171 !important;
+}
+
+/* Sub-tarjetas y Filas de Configuración Dinámicas */
+.wp-booking-saas-container .wp-booking-sub-card {
+    background: rgba(255, 255, 255, 0.02) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: none !important;
+}
+
+.wp-booking-saas-container .wp-booking-sub-card h4 {
+    color: #ffffff !important;
+    border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.wp-booking-saas-container .wp-booking-sub-card div {
+    border-top-color: rgba(255, 255, 255, 0.08) !important;
+    background: transparent !important;
+}
+
+.wp-booking-saas-container .wp-booking-config-step-row {
+    background: rgba(255, 255, 255, 0.02) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.wp-booking-saas-container .wp-booking-config-step-row h4 {
+    color: #ffffff !important;
+}
+
+/* Banner de Límites de Plan */
+.wp-booking-limits-banner-container {
+    background: rgba(255, 255, 255, 0.02) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 8px !important;
+    padding: 16px 20px !important;
+    margin-bottom: 20px !important;
+    color: #f8f9fa !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15) !important;
+}
+
+.wp-booking-limits-banner-title {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: #00b4b9 !important;
+    margin: 0 0 12px 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+}
+
+.wp-booking-limits-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 24px !important;
+}
+
+@media (max-width: 768px) {
+    .wp-booking-limits-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+}
+
+.wp-booking-limit-item {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+}
+
+.wp-booking-limit-label-row {
+    display: flex !important;
+    justify-content: space-between !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+}
+
+.wp-booking-limit-bar-bg {
+    background: rgba(255, 255, 255, 0.08) !important;
+    height: 6px !important;
+    border-radius: 3px !important;
+    overflow: hidden !important;
+    position: relative !important;
+}
+
+.wp-booking-limit-bar-fill {
+    background: linear-gradient(90deg, #00b4b9 0%, #00d2fe 100%) !important;
+    height: 100% !important;
+    border-radius: 3px !important;
+    transition: width 0.3s ease !important;
+}
+
+.wp-booking-limit-bar-fill.warning {
+    background: #fbbf24 !important;
+}
+
+.wp-booking-limit-bar-fill.danger {
+    background: #ef4444 !important;
+}
+
+.wp-booking-limit-remaining {
+    font-size: 11px !important;
+    color: #a1a1aa !important;
+    margin-top: 2px !important;
+}
+
+.wp-booking-service-field-row {
+    display: grid !important;
+    grid-template-columns: 2fr 1.5fr 1.2fr 40px !important;
+    gap: 12px !important;
+    align-items: center !important;
+    margin-bottom: 8px !important;
+}
+
+/* Tarjetas de KPIs de Reservas */
+.wp-booking-kpi-card {
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.wp-booking-kpi-card:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    transform: translateY(-2px) !important;
+}
+
+.wp-booking-kpi-card.active-kpi-card {
+    background: rgba(0, 180, 185, 0.08) !important;
+    border-color: #00b4b9 !important;
+    box-shadow: 0 0 12px rgba(0, 180, 185, 0.2) !important;
+}
+
+.wp-booking-kpi-card.active-kpi-card#wp-booking-kpi-unassigned {
+    background: rgba(245, 158, 11, 0.08) !important;
+    border-color: #f59e0b !important;
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.2) !important;
+}
+
+.wp-booking-kpi-card.active-kpi-card#wp-booking-kpi-pending {
+    background: rgba(251, 191, 36, 0.08) !important;
+    border-color: #fbbf24 !important;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.2) !important;
+}
+
+.wp-booking-kpi-card.active-kpi-card#wp-booking-kpi-blocked {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: #a1a1aa !important;
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.15) !important;
+}
+
+/* Ocultar avisos de terceros (Action Scheduler, WooCommerce, etc.) en las
+   pantallas del plugin. WordPress reubica estos avisos con JavaScript justo
+   después del <h1>, dentro del propio .wrap, por eso no alcanza con
+   restringir la regla a un contenedor: hay que ocultar todo `.notice` que
+   NO tenga nuestra marca `.wbf-own-notice`. Los avisos propios del plugin
+   deben incluir siempre la clase `wbf-own-notice` además de `notice`. */
+.booking-facil-admin-page .notice:not(.wbf-own-notice),
+.booking-facil-admin-page .updated:not(.wbf-own-notice),
+.booking-facil-admin-page .error:not(.wbf-own-notice) {
+    display: none !important;
+}
+
+/* Migración automática de atributos style inline */
+.wbf-style-011bd1b0 {
+    display: block;
+    font-size: 16px;
+    color: #4ade80;
+    margin-top: 4px;
+}
+
+.wbf-style-0132c7ed {
+    margin-top: 15px;
+    border-radius: 4px;
+}
+
+.wbf-style-0228f901 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #ccd0d4;
+    padding-bottom: 15px;
+}
+
+.wbf-style-02ebd812 {
+    padding: 6px;
+    font-size: 12px;
+    box-sizing: border-box;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    color-scheme: dark;
+}
+
+.wbf-style-0322d0f1 {
+    display: none;
+    margin: 10px 0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.wbf-style-03edeb20 {
+    border-radius: 4px;
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.01);
+}
+
+.wbf-style-04595134 {
+    padding: 8px;
+    font-weight: 600;
+}
+
+.wbf-style-047c9f42 {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.wbf-style-0497a12a {
+    font-style: italic;
+    color: #a0aec0;
+}
+
+.wbf-style-04fccd9d {
+    margin: 0 0 12px 0;
+    font-size: 11px;
+    color: #7dd3fc;
+}
+
+.wbf-style-05cf7917 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #f0f0f1;
+    padding-bottom: 15px;
+    margin-bottom: 15px;
+}
+
+.wbf-style-07c308b0 {
+    margin-top: 10px;
+}
+
+.wbf-style-08976c1b {
+    padding: 20px;
+    text-align: center;
+    color: #646970;
+}
+
+.wbf-style-08bffce6 {
+    font-size: 9px;
+    text-transform: uppercase;
+    color: #93c5fd;
+    font-weight: 700;
+    display: block;
+}
+
+.wbf-style-0a810ace {
+    background: #dc3232;
+    color: #fff;
+    border-color: #dc3232;
+    font-weight: 600;
+}
+
+.wbf-style-0b517b02 {
+    background: #eee;
+    height: 8px;
+    border-radius: 4px;
+    margin-top: 5px;
+    overflow: hidden;
+}
+
+.wbf-style-0b5feda7 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    border-top: 1px solid #f0f0f1;
+    padding-top: 15px;
+}
+
+.wbf-style-0c379e10 {
+    margin: 0;
+    transform: scale(1.1);
+}
+
+.wbf-style-0c48bd43 {
+    list-style: disc;
+    padding-left: 20px;
+    color: #e2e8f0;
+    line-height: 1.8;
+}
+
+.wbf-style-0ca50382 {
+    white-space: nowrap;
+}
+
+.wbf-style-0ec3f70d {
+    border-top-color: #00b4b9;
+    width: 30px;
+    height: 30px;
+    margin-bottom: 10px;
+}
+
+.wbf-style-0f24ae62 {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.wbf-style-102b7f89 {
+    text-align: left;
+}
+
+.wbf-style-111a5f0b {
+    margin-top: 0;
+    font-size: 16px;
+    color: #fff;
+}
+
+.wbf-style-11b6e5bc {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 18px;
+}
+
+.wbf-style-11fd2675 {
+    font-weight: 500;
+    font-size: 15px;
+    color: #ffffff;
+}
+
+.wbf-style-12898f6c {
+    margin: 0;
+    font-size: 20px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.wbf-style-12af7ab6 {
+    background: #e7f4ec;
+    color: #0e6231;
+    margin-left: 10px;
+    display: inline-block;
+}
+
+.wbf-style-12e56f17 {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    padding: 3px 8px;
+    height: 26px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.wbf-style-13262f5a {
+    display: flex;
+    gap: 8px;
+}
+
+.wbf-style-13863b84 {
+    width: 10%;
+    text-align: center;
+}
+
+.wbf-style-14351d14 {
+    max-width: min(1100px, 95vw);
+    max-height: 95vh;
+    overflow-y: auto;
+}
+
+.wbf-style-14a875af {
+    display: inline-flex;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    overflow: hidden;
+    background: rgba(30, 41, 59, 0.6);
+    padding: 2px;
+    gap: 2px;
+}
+
+.wbf-style-15c4106a {
+    display: none;
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 4px;
+}
+
+.wbf-style-16fa3e7d {
+    font-weight: 600;
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: #ffffff;
+}
+
+.wbf-style-17bd126d {
+    display: flex;
+    gap: 8px;
+    flex: 1;
+    min-width: 250px;
+    flex-wrap: wrap;
+}
+
+.wbf-style-184e7b25 {
+    color: #00b1ea;
+    text-decoration: underline;
+}
+
+.wbf-style-189fca0d {
+    padding: 8px;
+    text-align: center;
+    font-weight: bold;
+}
+
+.wbf-style-18a650e6 {
+    background: rgba(34, 113, 177, 0.08);
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    border-left: 4px solid #2271b1;
+    font-size: 13px;
+    color: #f8f9fa;
+}
+
+.wbf-style-18d600d9 {
+    margin: 0 0 10px 0;
+    font-size: 12px;
+    color: #f59e0b;
+    font-weight: 600;
+}
+
+.wbf-style-190027d6 {
+    color: #f87171;
+    text-align: center;
+    padding: 20px;
+    font-weight: 500;
+}
+
+.wbf-style-194b571d {
+    margin-top: 20px;
+}
+
+.wbf-style-199b6f0e {
+    width: 100%;
+}
+
+.wbf-style-19fa9440 {
+    color: #8a6d3b;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.wbf-style-1a6c5e14 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 10px;
+}
+
+.wbf-style-1c7cd41b {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.wbf-style-1de47d2b {
+    margin-top: 15px;
+    margin-bottom: 20px;
+    display: none;
+}
+
+.wbf-style-1e6abef2 {
+    flex: 2;
+    min-width: 150px;
+    margin-bottom: 0;
+}
+
+.wbf-style-1ed960e2 {
+    background: #fbeae5;
+    color: #b32d2e;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+.wbf-style-1f4a39a5 {
+    height: 35px !important;
+    min-width: 180px !important;
+    width: auto !important;
+    background-color: rgba(255, 255, 255, 0.03) !important;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 6px !important;
+    padding: 0 36px 0 10px !important;
+    line-height: 33px !important;
+    box-sizing: border-box !important;
+    text-overflow: ellipsis !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    vertical-align: middle !important;
+}
+
+.wbf-style-1fef451b {
+    font-size: 13px;
+    color: #50575e;
+    margin: 0 0 15px 0;
+}
+
+.wbf-style-1ff20ae4 {
+    color: #f0f0f1;
+}
+
+.wbf-style-20250cd5 {
+    flex: 1.2;
+}
+
+.wbf-style-20e43040 {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+.wbf-style-218f8576 {
+    color: #a1a1aa;
+    font-style: italic;
+    text-align: center;
+    padding: 20px;
+}
+
+.wbf-style-21b51e81 {
+    padding: 8px;
+    text-align: center;
+}
+
+.wbf-style-21b9fcfc {
+    width: 180px;
+}
+
+.wbf-style-22115ae2 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+}
+
+.wbf-style-224b51a7 {
+    display: none;
+}
+
+.wbf-style-22ddc014 {
+    transform: scale(0.8);
+}
+
+.wbf-style-2383b5f1 {
+    max-width: 450px;
+}
+
+.wbf-style-2488e391 {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.wbf-style-25c33d66 {
+    margin-top: 4px;
+    color: #a1a1aa;
+}
+
+.wbf-style-262f8074 {
+    color: #a1a1aa;
+}
+
+.wbf-style-267f6d50 {
+    font-size: 14px;
+}
+
+.wbf-style-26ab5de2 {
+    font-size: 26px;
+    font-weight: 700;
+    color: #fbbf24;
+    line-height: 1;
+    margin-top: 10px;
+}
+
+.wbf-style-27b6938c {
+    padding: 10px 12px;
+    font-weight: 600;
+    text-align: left;
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wbf-style-285a0224 {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 15px;
+    max-width: 450px;
+}
+
+.wbf-style-2915ddb3 {
+    display: inline-block;
+    background: #00b1ea;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 10px;
+}
+
+.wbf-style-2992ba23 {
+    display: none;
+    margin-top: 15px;
+    padding: 10px;
+    border-radius: 4px;
+}
+
+.wbf-style-2a8361c8 {
+    flex: 1;
+    min-width: 450px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.wbf-style-2b8fafe3 {
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: #000000;
+    background: #00b4b9;
+}
+
+.wbf-style-2bc2bc36 {
+    font-size: 11px;
+    color: #a1a1aa;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.wbf-style-2bca2cea {
+    text-align: center;
+    color: #a1a1aa;
+    padding: 20px;
+}
+
+.wbf-style-2c952b56 {
+    padding: 6px;
+    font-size: 12px;
+    box-sizing: border-box;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+}
+
+.wbf-style-2cd4800b {
+    color: #8c8f94;
+}
+
+.wbf-style-2d21a262 {
+    color: #646970;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 1.2;
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.wbf-style-2edca37f {
+    flex: 1 1 500px;
+    min-width: 0;
+}
+
+.wbf-style-2ee6304a {
+    text-align: center;
+    padding: 30px 0;
+    color: #a1a1aa;
+}
+
+.wbf-style-2f7c4fb5 {
+    padding: 6px 10px;
+    text-align: right;
+    font-weight: bold;
+    color: #0e6231;
+}
+
+.wbf-style-2fc6457f {
+    height: 35px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+    background: #00b4b9;
+    border-color: #00b4b9;
+    color: #fff;
+}
+
+.wbf-style-3015a0de {
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: #a1a1aa;
+}
+
+.wbf-style-302ff5ec {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+}
+
+.wbf-style-30b1bdce {
+    font-size: 26px;
+    font-weight: 700;
+    color: #a1a1aa;
+    line-height: 1;
+    margin-top: 10px;
+}
+
+.wbf-style-32380c86 {
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.wbf-style-32381ea9 {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.wbf-style-3301ea9e {
+    margin-bottom: 10px;
+}
+
+.wbf-style-330ad634 {
+    padding: 6px;
+    font-size: 12px;
+    box-sizing: border-box;
+    height: 35px;
+    min-height: 35px;
+    width: 100%;
+    background: #18181b;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    display: block;
+    line-height: 1.2;
+}
+
+.wbf-style-3390d001 {
+    margin-top: 0;
+    font-size: 14px;
+    border-bottom: 2px solid #00a0d2;
+    padding-bottom: 8px;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.wbf-style-33f78ce7 {
+    cursor: pointer;
+    font-weight: 600;
+    color: #ffffff !important;
+}
+
+.wbf-style-3491ec9d {
+    background: #1e2327;
+    color: #f0f0f1;
+    border: 1px solid #4a5568;
+}
+
+.wbf-style-35dec26a {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    color: #b32d2e;
+    border-color: #b32d2e;
+}
+
+.wbf-style-36554995 {
+    width: 30px;
+    height: 30px;
+    border-width: 3px;
+}
+
+.wbf-style-36921c03 {
+    font-size: 24px;
+    line-height: 1;
+}
+
+.wbf-style-36a64a88 {
+    color: #008000;
+    font-weight: 600;
+}
+
+.wbf-style-36b5aa3f {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.wbf-style-36d239b6 {
+    font-size: 11px;
+    color: #a1a1aa;
+    display: block;
+    margin-top: 4px;
+}
+
+.wbf-style-37971297 {
+    background: rgba(255, 255, 255, 0.02);
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    border-left: 4px solid #00b4b9;
+    font-size: 13px;
+    color: #f8f9fa;
+}
+
+.wbf-style-37e43dcd {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.wbf-style-394c1bc1 {
+    padding: 8px 0;
+    border: none;
+    background: transparent;
+}
+
+.wbf-style-3955cf7a {
+    display: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 20px;
+}
+
+.wbf-style-39cd6cdd {
+    font-size: 9px;
+    text-transform: uppercase;
+    color: #86efac;
+    font-weight: 700;
+    display: block;
+}
+
+.wbf-style-3a45c855 {
+    min-width: 260px;
+}
+
+.wbf-style-3b2e601f {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 12px;
+}
+
+.wbf-style-3b73cd79 {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: #a1a1aa;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+}
+
+.wbf-style-3bbb3985 {
+    display: none;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    background: #064e3b;
+    border: 1px solid #10b981;
+    border-radius: 6px;
+    color: #d1fae5;
+    font-size: 13px;
+}
+
+.wbf-style-3bbf7617 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.wbf-style-3bc00dc6 {
+    margin-bottom: 15px;
+    display: none;
+}
+
+.wbf-style-3c4e2407 {
+    color: #a1a1aa;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0 0 18px 0;
+}
+
+.wbf-style-3d3dcfc1 {
+    height: 35px !important;
+    min-width: 175px !important;
+    width: auto !important;
+    background-color: rgba(255, 255, 255, 0.03) !important;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 6px !important;
+    padding: 0 36px 0 10px !important;
+    line-height: 33px !important;
+    box-sizing: border-box !important;
+    text-overflow: ellipsis !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    vertical-align: middle !important;
+}
+
+.wbf-style-3dd12900 {
+    font-size: 9px;
+    text-transform: uppercase;
+    color: #a1a1aa;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.wbf-style-3e22b634 {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.wbf-style-3e5d36cc {
+    display: none;
+    margin-bottom: 15px;
+}
+
+.wbf-style-3eaa423f {
+    padding: 8px 12px;
+    color: #a1a1aa;
+}
+
+.wbf-style-3eaf550f {
+    font-weight: bold;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.wbf-style-3ebe526a {
+    margin: 0 0 5px 0;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.wbf-style-3ec0ff41 {
+    margin-top: 8px;
+    align-self: flex-start;
+    background: #2271b1;
+    border-color: #2271b1;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.wbf-style-411294bb {
+    padding: 6px 10px;
+    text-align: center;
+}
+
+.wbf-style-416e33cc {
+    text-align: center;
+    color: #a1a1aa;
+    padding: 35px;
+}
+
+.wbf-style-42b3f27d {
+    display: none;
+    background: #00b4b9;
+    color: #000000;
+    margin-left: 10px;
+}
+
+.wbf-style-434cbe21 {
+    flex: 1;
+    min-width: 90px;
+    margin-bottom: 0;
+}
+
+.wbf-style-45bec54a {
+    flex: 1;
+    min-width: 110px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 12px 14px;
+}
+
+.wbf-style-46386530 {
+    margin-top: 0;
+    font-size: 14px;
+    border-bottom: 2px solid #2271b1;
+    padding-bottom: 8px;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.wbf-style-465a5a4f {
+    font-size: 11px;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 4px;
+    color: #ffffff;
+}
+
+.wbf-style-46d8cf51 {
+    width: 100%;
+    min-height: 35px;
+}
+
+.wbf-style-46dcee64 {
+    margin: 0;
+}
+
+.wbf-style-46de6a42 {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.wbf-style-4707799c {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.wbf-style-47f3d7d8 {
+    max-width: 1250px;
+    width: 95%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 25px;
+    border-radius: 12px;
+    position: relative;
+}
+
+.wbf-style-482f9b27 {
+    font-weight: bold;
+    padding: 8px 0;
+    border: none;
+    background: transparent;
+}
+
+.wbf-style-4835eb01 {
+    background: #f0f0f1;
+    color: #50575e;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+.wbf-style-48b1bb81 {
+    background: #e8f5ff;
+    color: #005a87;
+    font-weight: 600;
+}
+
+.wbf-style-48c62ea1 {
+    width: 100%;
+    min-height: 35px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.wbf-style-4914b7c4 {
+    background: #2271b1;
+    border-color: #2271b1;
+    color: #fff;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    height: 32px;
+    box-shadow: none;
+}
+
+.wbf-style-49cdf874 {
+    flex: 1;
+}
+
+.wbf-style-49f656a7 {
+    margin: 0;
+    color: #1d2327;
+}
+
+.wbf-style-4a27f7cf {
+    width: 130px;
+    text-align: center;
+}
+
+.wbf-style-4a8002cd {
+    color: #a1a1aa;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.wbf-style-4afa978c {
+    text-align: left;
+    margin-bottom: 15px;
+}
+
+.wbf-style-4b18e7e4 {
+    margin-top: 25px;
+}
+
+.wbf-style-4ba17255 {
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.wbf-style-4bd1ce56 {
+    margin-top: 40px;
+    text-align: center;
+    font-size: 11px;
+    color: #888;
+    border-top: 1px dashed #ccc;
+    padding-top: 15px;
+}
+
+.wbf-style-4d796ca2 {
+    align-self: flex-start;
+}
+
+.wbf-style-4e9bc154 {
+    display: none;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+    background: #4a1d1d;
+    border: 1px solid #f87171;
+    color: #fecaca;
+    font-size: 13px;
+}
+
+.wbf-style-4f44d22b {
+    margin: 6px 0 0 0;
+    color: #fca5a5;
+    font-style: italic;
+    background: rgba(239, 68, 68, 0.08);
+    padding: 6px;
+    border-radius: 4px;
+    border-left: 2px solid #ef4444;
+    word-break: break-word;
+}
+
+.wbf-style-509dccb1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    color: #f8f9fa;
+}
+
+.wbf-style-50a86675 {
+    color: #b32d2e;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 1.2;
+    padding: 6px 12px !important;
+}
+
+.wbf-style-51266ced {
+    max-height: 220px;
+    overflow-y: auto;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 4px;
+}
+
+.wbf-style-524e7c4a {
+    width: auto;
+    min-width: 160px;
+}
+
+.wbf-style-54c39e89 {
+    margin: 0 0 10px 0;
+    color: #00b4b9;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.wbf-style-54c9d847 {
+    padding: 6px 12px;
+    font-size: 13px;
+    width: 100%;
+    max-width: 400px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+}
+
+.wbf-style-558c8cf8 {
+    background-color: #18181b;
+    color: #fff;
+}
+
+.wbf-style-55faa82d {
+    background: #20393a;
+    padding: 14px 18px;
+    border-radius: 6px;
+    margin: 15px 0;
+    border-left: 4px solid #00b4b9;
+    font-size: 13.5px;
+    color: #f8f9fa;
+    line-height: 1.5;
+}
+
+.wbf-style-56d7e64c {
+    flex: 1;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 10px 14px;
+    border-radius: 6px;
+    color: #4ade80;
+    font-size: 14px;
+    word-break: break-all;
+}
+
+.wbf-style-578b24de {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.wbf-style-58400512 {
+    font-weight: 600;
+    color: #fff;
+}
+
+.wbf-style-584c4645 {
+    font-size: 10px;
+    text-transform: uppercase;
+}
+
+.wbf-style-588c2dd8 {
+    width: 80px;
+}
+
+.wbf-style-58e0f009 {
+    background: #25d366;
+    border-color: #25d366;
+    color: #fff;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    height: 32px;
+    box-shadow: none;
+}
+
+.wbf-style-59ac91e3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.wbf-style-5aa278e6 {
+    width: auto;
+    min-width: 180px;
+}
+
+.wbf-style-5b13c86c {
+    padding: 8px;
+    text-align: right;
+    font-weight: bold;
+}
+
+.wbf-style-5bcd14a8 {
+    flex: 0.8;
+    min-width: 80px;
+    background: #f59e0b;
+    border-color: #f59e0b;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 6px 12px;
+    font-size: 12px;
+    height: auto;
+    line-height: 1.5;
+    border-radius: 4px;
+}
+
+.wbf-style-5c53aaa4 {
+    margin-top: 2px;
+    margin-bottom: 8px;
+}
+
+.wbf-style-5d3f2757 {
+    background: rgba(74, 222, 128, 0.1);
+    border: 1px solid rgba(74, 222, 128, 0.2);
+    border-radius: 6px;
+    padding: 10px;
+    text-align: center;
+}
+
+.wbf-style-5dc5d583 {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.wbf-style-5eb41087 {
+    font-size: 12px;
+    color: #a1a1aa;
+}
+
+.wbf-style-5ed972aa {
+    padding: 8px;
+    text-align: right;
+    font-weight: 600;
+}
+
+.wbf-style-6011e75e {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    color: #e4e4e7;
+}
+
+.wbf-style-60e59e80 {
+    color: #b32d2e;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 1.2;
+}
+
+.wbf-style-6143a74b {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    background: #fdf6e2;
+    border: 1px solid #b25e00;
+    border-radius: 3px;
+}
+
+.wbf-style-61c00a93 {
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    color: #ffffff !important;
+}
+
+.wbf-style-61f25b5b {
+    margin: 0;
+    width: 10px;
+    height: 10px;
+    border-width: 1.5px;
+    border-top-color: #451a03;
+}
+
+.wbf-style-623c6f1b {
+    margin-top: 5px;
+    margin-bottom: 10px;
+}
+
+.wbf-style-62b75090 {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.wbf-style-63b005af {
+    width: 45%;
+}
+
+.wbf-style-63b44d21 {
+    margin: 0;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.wbf-style-63cf7cef {
+    padding: 6px;
+    font-size: 12px;
+    box-sizing: border-box;
+    height: 35px;
+    min-height: 35px;
+    width: 100%;
+    background: #18181b;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    display: block;
+    line-height: 1;
+}
+
+.wbf-style-63fe32af {
+    margin: 0;
+    font-style: italic;
+    color: #71717a;
+}
+
+.wbf-style-640f7135 {
+    font-size: 16px;
+    color: #f59e0b;
+}
+
+.wbf-style-6446b52f {
+    flex: 1 1 400px;
+    min-width: 0;
+}
+
+.wbf-style-675b7c7c {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.wbf-style-6769114e {
+    border-top-color: #00b4b9;
+    width: 24px;
+    height: 24px;
+    margin-bottom: 10px;
+}
+
+.wbf-style-67e4068e {
+    font-size: 40px;
+    margin-bottom: 12px;
+}
+
+.wbf-style-683a1a4b {
+    flex: 1;
+    min-width: 320px;
+}
+
+.wbf-style-684f99ad {
+    margin-top: 15px;
+    margin-bottom: 15px;
+}
+
+.wbf-style-68a09f73 {
+    margin-top: 8px;
+}
+
+.wbf-style-69bdcae3 {
+    background: rgba(245, 158, 11, 0.05);
+    border: 1px dashed rgba(245, 158, 11, 0.25);
+    border-radius: 6px;
+    padding: 12px;
+    font-size: 12px;
+    color: #fbbf24;
+    font-style: italic;
+    line-height: 1.4;
+}
+
+.wbf-style-69dd71f1 {
+    margin: 0 0 15px 0;
+    font-size: 13px;
+    color: #c0c0c0;
+}
+
+.wbf-style-6af87cde {
+    color: #dc3232;
+}
+
+.wbf-style-6b3fcc8e {
+    display: none;
+    background: rgba(245, 158, 11, 0.08);
+    border-left: 4px solid #f59e0b;
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    font-size: 12px;
+    color: #fef08a;
+    line-height: 1.4;
+}
+
+.wbf-style-6b5b5988 {
+    font-size: 18px;
+    color: #fff;
+    margin-bottom: 4px;
+    font-weight: 700;
+    text-align: left;
+}
+
+.wbf-style-6b815899 {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.wbf-style-6cf25222 {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.wbf-style-6d940cb2 {
+    display: none;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+}
+
+.wbf-style-6d998559 {
+    margin-top: 30px;
+    border-radius: 4px;
+    padding: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.01);
+}
+
+.wbf-style-6e620cc0 {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+.wbf-style-6fa64c39 {
+    flex: 1.2;
+    margin-bottom: 0;
+}
+
+.wbf-style-6fa66aa4 {
+    font-weight: bold;
+    font-size: 16px;
+    min-width: 150px;
+    text-align: center;
+    display: inline-block;
+}
+
+.wbf-style-70026aca {
+    padding: 10px 0;
+    color: #a1a1aa;
+    font-family: monospace;
+    font-size: 14px;
+    letter-spacing: 2px;
+}
+
+.wbf-style-7002f9ca {
+    margin-bottom: 20px;
+}
+
+.wbf-style-701276b6 {
+    margin: 0 0 10px 0;
+    border-bottom: 1px solid #e2e4e7;
+    padding-bottom: 5px;
+    color: #1d2327;
+}
+
+.wbf-style-70db9859 {
+    width: 100%;
+    height: 40px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.wbf-style-70ed9ed3 {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    flex: 1;
+}
+
+.wbf-style-70f82afd {
+    margin-top: 0;
+    font-size: 14px;
+    border-bottom: 2px solid #0e6231;
+    padding-bottom: 8px;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.wbf-style-716a31d7 {
+    color: #a1a1aa;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.wbf-style-726b7fb2 {
+    margin-bottom: 15px;
+    display: flex;
+    gap: 15px;
+}
+
+.wbf-style-7333d768 {
+    vertical-align: middle;
+    margin-left: 8px;
+}
+
+.wbf-style-747c392f {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.wbf-style-74c3e182 {
+    margin-top: 10px;
+    border: none;
+    background: transparent;
+}
+
+.wbf-style-74cc2592 {
+    color: #a1a1aa;
+    font-size: 13px;
+    margin-bottom: 12px;
+    text-align: left;
+}
+
+.wbf-style-74dbfd69 {
+    width: 130px;
+    font-weight: bold;
+    padding: 8px 0;
+    border: none;
+    background: transparent;
+}
+
+.wbf-style-753a6d19 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.wbf-style-75aadf4a {
+    padding: 8px 12px;
+    text-align: right;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.wbf-style-763852e6 {
+    display: block;
+    font-size: 11px;
+    color: #6ee7b7;
+    margin-top: 4px;
+}
+
+.wbf-style-768e1f23 {
+    font-size: 18px;
+}
+
+.wbf-style-771e2caf {
+    background: rgba(255, 255, 255, 0.01);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.wbf-style-77eba5f9 {
+    width: 100%;
+    border: 1px solid #dc3232;
+    color: #dc3232;
+    background: transparent;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    padding: 6px 12px;
+    height: auto;
+}
+
+.wbf-style-787942be {
+    width: 100% !important;
+    height: 35px !important;
+    line-height: 33px !important;
+    background-color: rgba(255, 255, 255, 0.03) !important;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 6px !important;
+    padding: 0 10px !important;
+    box-sizing: border-box !important;
+}
+
+.wbf-style-79a08ee3 {
+    text-align: center;
+    padding: 15px;
+    color: #a1a1aa;
+}
+
+.wbf-style-7aaa0215 {
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    margin-bottom: 20px;
+}
+
+.wbf-style-7d2d11b9 {
+    margin-bottom: 5px;
+}
+
+.wbf-style-7d8c3176 {
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.wbf-style-7ee8629f {
+    margin-top: 10px;
+    color: #a1a1aa;
+}
+
+.wbf-style-7f3bae9b {
+    font-size: 12px;
+    max-width: 250px;
+    margin-top: 5px;
+}
+
+.wbf-style-802e94a2 {
+    font-size: 26px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1;
+    margin-top: 10px;
+}
+
+.wbf-style-81ae5464 {
+    flex: 1;
+    min-width: 130px;
+    margin-bottom: 0;
+}
+
+.wbf-style-8218c497 {
+    flex: 1;
+    margin-right: 10px;
+}
+
+.wbf-style-83442338 {
+    background: #fdf6e2;
+    color: #b25e00;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+.wbf-style-835a3818 {
+    background: #23282d;
+    border: 1px solid #4a5568;
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.wbf-style-84d4f52a {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.wbf-style-8551eddf {
+    border-radius: 4px;
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.01);
+    text-align: center;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.wbf-style-8588e44d {
+    width: 100%;
+}
+
+.wbf-style-86185fe6 {
+    color: #50575e;
+}
+
+.wbf-style-86691b1f {
+    text-align: center;
+    color: #a1a1aa;
+    padding: 25px;
+}
+
+.wbf-style-8671c72a {
+    max-height: 200px;
+    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+}
+
+.wbf-style-87c78a5d {
+    font-size: 16px;
+    color: #ffffff;
+}
+
+.wbf-style-881f2ed2 {
+    padding: 8px;
+}
+
+.wbf-style-888a4b70 {
+    background-color: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    cursor: help;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.wbf-style-88aa25c3 {
+    margin-top: 0;
+}
+
+.wbf-style-895b8e70 {
+    background: rgba(34, 113, 177, 0.1);
+    border: 1px solid rgba(34, 113, 177, 0.2);
+    border-radius: 6px;
+    padding: 10px;
+    text-align: center;
+}
+
+.wbf-style-8994b5d4 {
+    height: 35px;
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.15);
+    color: #a1a1aa;
+    font-weight: 500;
+}
+
+.wbf-style-89c2ecda {
+    display: block;
+    margin-bottom: 3px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.wbf-style-8a3b180f {
+    color: #93c5fd;
+    text-decoration: none;
+}
+
+.wbf-style-8a985c75 {
+    font-size: 14px;
+    color: #f0f0f1;
+}
+
+.wbf-style-8ad51ba8 {
+    color: #646970;
+}
+
+.wbf-style-8b61933c {
+    color: #a1a1aa;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.wbf-style-8cc47986 {
+    font-size: 9px;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.wbf-style-8d0115e6 {
+    padding: 8px 12px;
+    text-align: right;
+    color: #ffffff;
+}
+
+.wbf-style-8d176861 {
+    margin-top: 0;
+    font-size: 16px;
+    color: #ffffff;
+}
+
+.wbf-style-8d66a66d {
+    margin: 0 0 12px 0;
+    font-size: 12px;
+    color: #2271b1;
+    font-weight: 600;
+}
+
+.wbf-style-8dd1f7af {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 20px;
+    max-width: 800px;
+}
+
+.wbf-style-8e790b53 {
+    margin-top: 20px;
+    border-radius: 4px;
+}
+
+.wbf-style-8ea1995e {
+    flex: 1;
+    min-width: 200px;
+}
+
+.wbf-style-8ecca844 {
+    margin-top: 15px;
+}
+
+.wbf-style-8ecfe317 {
+    color: #a1a1aa;
+    font-size: 13px;
+    margin-bottom: 2px;
+    text-align: left;
+}
+
+.wbf-style-8f8111c7 {
+    background-color: #18181b !important;
+    color: #fff !important;
+}
+
+.wbf-style-8fa31e4f {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 12px;
+    margin-bottom: 15px;
+}
+
+.wbf-style-8fdc7fbe {
+    height: 35px !important;
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 6px !important;
+    cursor: pointer !important;
+    transition: all 0.2s !important;
+    padding: 0 16px !important;
+    vertical-align: middle !important;
+    line-height: 33px !important;
+}
+
+.wbf-style-903f57c1 {
+    display: flex;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+.wbf-style-90fefe9a {
+    text-transform: uppercase;
+}
+
+.wbf-style-917647ed {
+    color: #f87171;
+    font-size: 12px;
+    margin-top: 15px;
+    font-weight: bold;
+    background: rgba(239, 68, 68, 0.1);
+    padding: 8px;
+    border-radius: 4px;
+    border-left: 3px solid #ef4444;
+}
+
+.wbf-style-927e2468 {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #e4e4e7;
+    cursor: pointer;
+    margin-bottom: 12px;
+}
+
+.wbf-style-928e7def {
+    height: 35px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+}
+
+.wbf-style-92d2fa0f {
+    color: #22c55e;
+    font-size: 11px;
+    margin-top: 2px;
+}
+
+.wbf-style-9416e392 {
+    font-size: 16px;
+    color: #4ade80;
+}
+
+.wbf-style-948e6d6e {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.wbf-style-94c093c6 {
+    display: flex;
+    gap: 20px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.wbf-style-94cbbe9d {
+    margin: 0 0 6px 0;
+}
+
+.wbf-style-94db12af {
+    margin-top: 25px;
+    border-top: 1px solid #f0f0f1;
+    padding-top: 20px;
+}
+
+.wbf-style-953d993f {
+    position: absolute;
+    right: 15px;
+    bottom: 15px;
+    font-size: 24px;
+    opacity: 0.15;
+    user-select: none;
+}
+
+.wbf-style-9551b6c4 {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.wbf-style-957ac5c5 {
+    margin-top: 0;
+    font-size: 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 10px;
+    color: #fff;
+}
+
+.wbf-style-961cf0e7 {
+    border-radius: 4px;
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.01);
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #a1a1aa;
+    text-align: center;
+}
+
+.wbf-style-979fb303 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e2e4e7;
+    padding-bottom: 5px;
+    margin-bottom: 10px;
+}
+
+.wbf-style-98378377 {
+    font-size: 26px;
+    font-weight: 700;
+    color: #f59e0b;
+    line-height: 1;
+    margin-top: 10px;
+}
+
+.wbf-style-99c9503c {
+    padding: 8px 12px;
+    text-align: center;
+    color: #ffffff;
+}
+
+.wbf-style-99e2ea18 {
+    width: 100%;
+    font-weight: 600;
+    padding: 6px 12px;
+    height: auto;
+}
+
+.wbf-style-9ad0e7eb {
+    font-weight: normal;
+    color: #a1a1aa;
+    font-size: 0.85em;
+    margin-left: auto;
+}
+
+.wbf-style-9aeed927 {
+    flex: 0 0 340px;
+    min-width: 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.wbf-style-9b73b8dd {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    padding: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wbf-style-9bb84152 {
+    width: 100%;
+    min-height: 120px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    padding: 8px;
+    resize: vertical;
+}
+
+.wbf-style-9bd667c7 {
+    margin: 0 0 12px 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #c0c0c0;
+}
+
+.wbf-style-9c1b874d {
+    margin-top: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.wbf-style-9d3ce28b {
+    padding: 10px 0;
+    color: #00b4b9;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.wbf-style-9d42f9c2 {
+    color: #646970;
+}
+
+.wbf-style-9d59d219 {
+    min-width: 150px;
+    height: 40px;
+    font-size: 14px;
+}
+
+.wbf-style-9d7fbbe9 {
+    background: #f9f9fb;
+    padding: 15px;
+    border-radius: 6px;
+    border: 1px solid #e2e4e7;
+}
+
+.wbf-style-9e2a8ffc {
+    margin-bottom: 20px;
+    border-radius: 4px;
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.wbf-style-9e42df78 {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    background: #f0f0f1;
+    border: 1px solid #787c82;
+    border-radius: 3px;
+}
+
+.wbf-style-9e7bfd7b {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.wbf-style-9eec4fd3 {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.wbf-style-9fc9248d {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+
+.wbf-style-a0bf7d1c {
+    background: #0c3b4d;
+    border: 1px solid #00b1ea;
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.wbf-style-a294a435 {
+    width: 25%;
+}
+
+.wbf-style-a7a15996 {
+    width: 100%;
+    height: 40px;
+    background: #27272a;
+    color: #fff;
+    border: 1px solid #3f3f46;
+    border-radius: 6px;
+    padding: 0 10px;
+}
+
+.wbf-style-aa616725 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.wbf-style-abf11323 {
+    margin: 0 0 12px 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #e0f7ff;
+}
+
+.wbf-style-ac6c3dfb {
+    padding: 10px 12px;
+    font-weight: 600;
+    text-align: right;
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wbf-style-ad9c9e33 {
+    color: #a1a1aa;
+    margin-bottom: 25px;
+    font-size: 14px;
+}
+
+.wbf-style-ae66728b {
+    padding: 6px 12px;
+    font-size: 13px;
+    min-width: 200px;
+    background: rgba(255, 255, 255, 0.03);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+}
+
+.wbf-style-af26d24c {
+    background-color: #fbeae5;
+    color: #b32d2e;
+    border-left: 4px solid #b32d2e;
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 4px;
+}
+
+.wbf-style-b0473a88 {
+    margin-bottom: 15px;
+}
+
+.wbf-style-b106dc46 {
+    padding: 6px 10px;
+}
+
+.wbf-style-b131259d {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.wbf-style-b3aa6048 {
+    text-align: center;
+    padding: 40px 0;
+    color: #a1a1aa;
+}
+
+.wbf-style-b42cf74f {
+    color: #b25e00;
+    font-weight: bold;
+}
+
+.wbf-style-b470b341 {
+    flex: 1;
+    min-width: 150px;
+    margin-bottom: 0;
+}
+
+.wbf-style-b4a2827e {
+    border-radius: 4px;
+    padding: 15px;
+}
+
+.wbf-style-b5164773 {
+    color: #0e6231;
+    font-weight: bold;
+}
+
+.wbf-style-b518a390 {
+    border-radius: 4px;
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.wbf-style-b5943a00 {
+    padding: 6px 12px;
+    font-size: 13px;
+    width: 150px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+}
+
+.wbf-style-b6395ddd {
+    background: rgba(245, 158, 11, 0.05);
+    border: 1px dashed rgba(245, 158, 11, 0.4);
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 15px;
+}
+
+.wbf-style-b7bea1f9 {
+    padding: 6px 10px;
+    text-align: right;
+}
+
+.wbf-style-b8bc1923 {
+    padding: 10px 12px;
+    font-weight: 600;
+    text-align: center;
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wbf-style-b924e922 {
+    width: 100%;
+    background: #2271b1;
+    color: #fff;
+    border-color: #2271b1;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 6px 12px;
+    font-size: 12px;
+    height: auto;
+    line-height: 1.5;
+    border-radius: 4px;
+}
+
+.wbf-style-ba292da3 {
+    margin: 15px 0;
+}
+
+.wbf-style-bac35854 {
+    display: none;
+    grid-template-columns: 2fr 1.5fr 1.2fr 40px;
+    gap: 12px;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    color: #a1a1aa;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 6px;
+}
+
+.wbf-style-bb4da12a {
+    padding: 6px 10px;
+    color: #50575e;
+    font-style: italic;
+}
+
+.wbf-style-bc854d9d {
+    font-size: 1.1em;
+    color: #60a5fa;
+    background: rgba(96, 165, 250, 0.1);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-family: monospace;
+}
+
+.wbf-style-bcb4b0fa {
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.wbf-style-beab5831 {
+    font-size: 16px;
+}
+
+.wbf-style-bf416f9c {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.wbf-style-bfed7092 {
+    font-size: 40px;
+}
+
+.wbf-style-c071e5be {
+    margin-top: 0;
+    font-size: 15px;
+    color: #1d2327;
+}
+
+.wbf-style-c086131a {
+    margin-top: 4px;
+    color: #a1a1aa;
+    display: none;
+}
+
+.wbf-style-c3904aeb {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+.wbf-style-c42e0ec4 {
+    margin-bottom: 0;
+}
+
+.wbf-style-c4c9b0b4 {
+    color: #b32d2e;
+    border-color: #b32d2e;
+    padding: 6px 16px;
+    height: auto;
+}
+
+.wbf-style-c5473f66 {
+    margin-top: 15px;
+    font-weight: 500;
+    font-size: 15px;
+    color: #fff;
+}
+
+.wbf-style-c6235d4d {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.wbf-style-c6942dfc {
+    padding: 8px 12px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.wbf-style-c6b797aa {
+    width: 100%;
+    padding: 5px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    min-height: auto;
+    height: 28px;
+}
+
+.wbf-style-c7ee8088 {
+    width: 15%;
+}
+
+.wbf-style-c8324260 {
+    font-weight: 600;
+    color: #e4e4e7;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.wbf-style-c8c72247 {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.wbf-style-c98256b7 {
+    text-align: center;
+    color: #646970;
+    padding: 15px;
+}
+
+.wbf-style-c98f40e5 {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.wbf-style-ca9d16f9 {
+    margin: 0 0 12px 0;
+    font-size: 11px;
+    color: #a0aec0;
+}
+
+.wbf-style-cb41031f {
+    background: #18181b;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.wbf-style-cb69598e {
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    padding-right: 15px;
+}
+
+.wbf-style-cc4bc18f {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.wbf-style-cd9c191c {
+    display: inline-block;
+    background: #22c55e;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 10px;
+}
+
+.wbf-style-cdd8ca06 {
+    text-align: center;
+}
+
+.wbf-style-cf2cf50e {
+    padding: 10px 0;
+    width: 120px;
+    color: #fff;
+    font-weight: 600;
+}
+
+.wbf-style-cfacb21b {
+    display: none;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 20px;
+}
+
+.wbf-style-d001ce64 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-top: 20px;
+    align-items: start;
+}
+
+.wbf-style-d0110111 {
+    margin-top: 4px;
+    font-weight: 500;
+    color: #4b5563;
+}
+
+.wbf-style-d0644baa {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.wbf-style-d071bc22 {
+    margin-top: 15px;
+    color: #a1a1aa;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 0;
+}
+
+.wbf-style-d101f081 {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.wbf-style-d192ae5a {
+    color: #e4e4e7;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.07);
+    padding: 4px 8px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.wbf-style-d2c921ce {
+    margin-top: -10px;
+    margin-bottom: 15px;
+    color: #a1a1aa;
+}
+
+.wbf-style-d2eb2db6 {
+    display: flex;
+    gap: 8px;
+    margin-top: 5px;
+}
+
+.wbf-style-d4150cdd {
+    width: 220px;
+}
+
+.wbf-style-d50fc871 {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 500px;
+}
+
+.wbf-style-d54b0aa9 {
+    max-width: 250px;
+}
+
+.wbf-style-d593cba5 {
+    color: #d63638;
+    font-weight: 600;
+}
+
+.wbf-style-d63382f5 {
+    padding: 30px;
+    text-align: center;
+    color: #f87171;
+}
+
+.wbf-style-d70988e6 {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.wbf-style-d7544e29 {
+    background: #fff;
+    border: 1px solid #ccd0d4;
+    padding: 15px;
+    border-radius: 6px;
+    position: relative;
+}
+
+.wbf-style-d7bb5fd2 {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.wbf-style-d8ba5780 {
+    margin-top: 4px;
+    font-size: 11px;
+    color: #a1a1aa;
+    line-height: 1.3;
+}
+
+.wbf-style-d9110d01 {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.85em;
+    font-weight: bold;
+}
+
+.wbf-style-d9943435 {
+    max-width: 500px;
+}
+
+.wbf-style-d9c9a75b {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: #a1a1aa;
+}
+
+.wbf-style-d9cf68d2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.wbf-style-da1a84b8 {
+    border: none;
+    border-radius: 4px;
+    box-shadow: none;
+    background: #00b4b9;
+    color: #09090b;
+    cursor: pointer;
+    padding: 6px 14px;
+    outline: none;
+    font-weight: 600;
+    font-size: 13px;
+    transition: all 0.2s;
+}
+
+.wbf-style-dae9d879 {
+    color: #00b4b9;
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+.wbf-style-db117290 {
+    font-weight: 600;
+}
+
+.wbf-style-db32cb95 {
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: left;
+}
+
+.wbf-style-db5be873 {
+    font-size: 40px;
+    margin-bottom: 12px;
+    line-height: 1;
+}
+
+.wbf-style-dbb985c2 {
+    margin-top: 4px;
+    background: #1e2327;
+    border: 1px solid #4a5568;
+    color: #f0f0f1;
+    font-weight: 600;
+    padding: 6px 16px;
+    height: auto;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.wbf-style-dbd95bde {
+    margin-top: 15px;
+    border-radius: 4px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+}
+
+.wbf-style-ddc3d273 {
+    font-size: 11px;
+    color: #94a3b8;
+    margin: 8px 0 0 0;
+}
+
+.wbf-style-ddc7ee00 {
+    margin-bottom: 20px;
+    color: #a1a1aa;
+    font-size: 13px;
+}
+
+.wbf-style-dde204ed {
+    min-width: 250px;
+}
+
+.wbf-style-dee8b285 {
+    margin: 0 0 4px 0;
+    font-size: 11px;
+}
+
+.wbf-style-dfbd4899 {
+    text-align: center;
+    padding: 40px;
+    color: #a1a1aa;
+}
+
+.wbf-style-e00f7e1c {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    background: #e7f4ec;
+    border: 1px solid #107c41;
+    border-radius: 3px;
+}
+
+.wbf-style-e0117e65 {
+    display: block;
+    font-size: 16px;
+    color: #fff;
+    margin-top: 4px;
+}
+
+.wbf-style-e0e35471 {
+    padding: 8px;
+    font-weight: bold;
+}
+
+.wbf-style-e139e674 {
+    background: #fff;
+    border: 1px solid #ccd0d4;
+    padding: 20px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.wbf-style-e14e6730 {
+    margin: 0 0 12px 0;
+    font-size: 18px;
+    color: #fff;
+}
+
+.wbf-style-e163c751 {
+    background: linear-gradient(135deg, #00b1ea 0%, #009ee3 100%);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    padding: 8px 20px;
+    height: auto;
+    border-radius: 6px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 177, 234, 0.2);
+}
+
+.wbf-style-e2219216 {
+    color: #2271b1;
+    font-weight: 600;
+}
+
+.wbf-style-e293b72f {
+    overflow-x: auto;
+    border: 1px solid #dcdcde;
+    border-radius: 4px;
+    background: #fff;
+}
+
+.wbf-style-e2b2512a {
+    margin-top: 15px;
+    padding: 10px;
+    background: rgba(239, 68, 68, 0.1);
+    border-left: 3px solid #ef4444;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #f87171;
+}
+
+.wbf-style-e2b74ba6 {
+    margin: 0;
+}
+
+.wbf-style-e2c33b6e {
+    width: 15%;
+    text-align: right;
+}
+
+.wbf-style-e30fad3f {
+    display: flex;
+    gap: 15px;
+}
+
+.wbf-style-e4a68c38 {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.wbf-style-e4c1925a {
+    background: #e7f4ec;
+    color: #0e6231;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+.wbf-style-e4ff1c90 {
+    background: rgba(34, 197, 94, 0.15);
+    color: #4ade80;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.85em;
+    font-weight: bold;
+}
+
+.wbf-style-e52e7d27 {
+    display: block;
+    font-size: 11px;
+    font-weight: bold;
+    margin-bottom: 4px;
+    color: #555;
+}
+
+.wbf-style-e566b69a {
+    display: flex;
+    gap: 15px;
+    font-size: 12px;
+    color: #50575e;
+}
+
+.wbf-style-e5e1d024 {
+    margin: 0 0 4px 0;
+}
+
+.wbf-style-e6b8144d {
+    margin-top: 0;
+    width: 100%;
+    font-size: 12px;
+    border-collapse: collapse;
+}
+
+.wbf-style-e7ef9c83 {
+    font-size: 11px;
+    color: #94a3b8;
+    margin: 4px 0 0 0;
+}
+
+.wbf-style-e8afafb1 {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.wbf-style-e8cc43c3 {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #f0f0f1;
+}
+
+.wbf-style-e8d45797 {
+    background: #fff8e5;
+    border-left: 4px solid #ffb900;
+    padding: 12px;
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.wbf-style-e9eb1ce0 {
+    width: 120px;
+    text-align: right;
+}
+
+.wbf-style-ea1aa16b {
+    display: none;
+    margin-top: 12px;
+    padding: 10px;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+.wbf-style-ea55bad1 {
+    color: #b32d2e;
+}
+
+.wbf-style-eb14b98f {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 80px;
+}
+
+.wbf-style-eba530ae {
+    margin-top: 0;
+    margin-bottom: 15px;
+    font-size: 11px;
+    color: #a1a1aa;
+    line-height: 1.3;
+}
+
+.wbf-style-ebcd1131 {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wbf-style-ec73425c {
+    flex: 1.2;
+    min-width: 130px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-radius: 8px;
+    padding: 12px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wbf-style-ecc43f64 {
+    height: 35px !important;
+    min-width: 220px !important;
+    width: auto !important;
+    background-color: rgba(255, 255, 255, 0.03) !important;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 6px !important;
+    padding: 0 36px 0 10px !important;
+    line-height: 33px !important;
+    box-sizing: border-box !important;
+    text-overflow: ellipsis !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    vertical-align: middle !important;
+}
+
+.wbf-style-ecc5dd78 {
+    color: #ef4444;
+}
+
+.wbf-style-ed495176 {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.wbf-style-ee70225e {
+    flex: 0.5;
+    min-width: 60px;
+    margin-bottom: 0;
+}
+
+.wbf-style-ee8313ff {
+    height: 35px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+}
+
+.wbf-style-eeaa6bc3 {
+    display: none;
+    padding: 10px;
+    margin-bottom: 15px;
+}
+
+.wbf-style-ef24ec96 {
+    margin: 0;
+    padding: 20px;
+    border: 1px solid #ccd0d4;
+    background: #fff;
+    border-radius: 4px;
+    box-shadow: none;
+}
+
+.wbf-style-f10ca45d {
+    text-align: center;
+    color: #f87171;
+    padding: 30px;
+}
+
+.wbf-style-f1383f17 {
+    flex: 2.2;
+    min-width: 500px;
+}
+
+.wbf-style-f2f04c27 {
+    padding-left: 5px;
+}
+
+.wbf-style-f3a06284 {
+    width: 100%;
+    padding: 5px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+}
+
+.wbf-style-f43c5fbb {
+    display: none;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    color: #f87171;
+    padding: 8px 20px;
+    height: auto;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.wbf-style-f488c23d {
+    background: #18181b;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 40px;
+    text-align: center;
+    color: #a1a1aa;
+}
+
+.wbf-style-f4ff178d {
+    margin: 0 0 10px 0;
+}
+
+.wbf-style-f522a0ca {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: #a1a1aa;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+}
+
+.wbf-style-f595fbae {
+    padding: 10px 12px;
+    font-weight: 600;
+    text-align: center;
+    width: 60px;
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wbf-style-f5e5fabc {
+    text-align: center;
+    color: #f87171;
+    padding: 35px;
+}
+
+.wbf-style-f6a1aef4 {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.wbf-style-f8e478ac {
+    color: #ef4444;
+    text-align: center;
+    padding: 20px;
+}
+
+.wbf-style-fa1f353e {
+    background: rgba(34, 113, 177, 0.05);
+    border: 1px dashed rgba(34, 113, 177, 0.4);
+    border-radius: 6px;
+    padding: 15px;
+}
+
+.wbf-style-fa28fc2c {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.wbf-style-fa80f22a {
+    color: #646970;
+    font-style: italic;
+}
+
+.wbf-style-fab91f70 {
+    margin-top: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.wbf-style-fc354309 {
+    margin-top: 0;
+    font-size: 18px;
+    border-bottom: 1px solid #f0f0f1;
+    padding-bottom: 10px;
+}
+
+.wbf-style-fe09a015 {
+    margin: 0 0 10px 0;
+    font-size: 15px;
+    color: #1d2327;
+}
+
+.wbf-style-fe69b506 {
+    text-align: center;
+    color: #a1a1aa;
+    padding: 30px;
+}
+
+.wbf-style-feac7342 {
+    border: none;
+    border-radius: 4px;
+    box-shadow: none;
+    background: transparent;
+    color: #a1a1aa;
+    cursor: pointer;
+    padding: 6px 14px;
+    outline: none;
+    font-weight: 600;
+    font-size: 13px;
+    transition: all 0.2s;
+}
+
+.wbf-style-fed820ac {
+    display: none;
+    padding: 10px 12px;
+    background: #064e3b;
+    border: 1px solid #10b981;
+    border-radius: 6px;
+    color: #d1fae5;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.wbf-style-ffbeea3c {
+    margin-bottom: 25px;
+}
+
+.wbf-style-ffcd54d8 {
+    margin-top: 15px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.01);
+    padding: 24px;
+}
+
+/* Box para el Modo Catálogo en la configuración */
+.wp-booking-catalog-mode-box {
+    background: #18181b;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 24px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+.wp-booking-catalog-mode-box h3 {
+    margin-top: 0;
+    margin-bottom: 12px;
+    font-size: 16px;
+    color: #ffffff !important;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.wp-booking-catalog-mode-box p {
+    color: #a1a1aa !important;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 15px;
+}
+.wp-booking-catalog-mode-box label {
+    font-weight: 600;
+    color: #ffffff !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}

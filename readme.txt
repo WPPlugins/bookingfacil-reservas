@@ -4,7 +4,7 @@ Tags: booking, reservations, accommodation, payments, saas
 Requires at least: 5.8
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.2.14
+Stable tag: 1.2.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,13 @@ This plugin connects to the following external services:
 
 == Changelog ==
 
+= 1.2.15 =
+* Added booking-specific passenger records (BookingGuest) to support Argentina's Ley 18.828 passenger book requirements.
+* Added admin occupant management in the reservation modal.
+* Added secure public pre-check-in flow for guests.
+* Added passenger book report with filters and PDF/CSV exports.
+* Automatic creation of primary passenger from reservation holder in public and manual bookings.
+
 = 1.2.14 =
 * Removed remote image URLs from shortcode examples in the integration page.
 * Removed inline <style> blocks from frontend QR payment status and moved spinner animation to frontend-common.css.
@@ -104,6 +111,9 @@ This plugin connects to the following external services:
 * Responsive layout improvements for accommodation cards.
 
 == Upgrade Notice ==
+
+= 1.2.15 =
+* Adds passenger/occupant registration, pre-check-in, and passenger book reporting to comply with local lodging regulations.
 
 = 1.2.14 =
 * Addresses WordPress.org review feedback: shortcode examples no longer reference remote images; all localized JS objects use the plugin prefix.

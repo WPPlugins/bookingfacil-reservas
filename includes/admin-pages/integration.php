@@ -63,12 +63,12 @@ function booking_facil_render_integration_page()
                 <button type="button" class="button wp-booking-copy-btn" data-target="wp-booking-shortcode-search-advanced">📋 <?php esc_html_e( 'Copiar', 'bookingfacil-reservas' ); ?></button>
             </div>
 
-            <div class="wbf-style-d101f081" style="margin-top: 10px;">
+            <div class="wbf-style-d101f081 wp-booking-ic-54d32d80">
                 <code id="wp-booking-shortcode-catalog-advanced" class="wbf-style-56d7e64c">[booking_facil_catalog card_background="rgba(255,255,255,0.9)" floating="yes"]</code>
                 <button type="button" class="button wp-booking-copy-btn" data-target="wp-booking-shortcode-catalog-advanced">📋 <?php esc_html_e( 'Copiar', 'bookingfacil-reservas' ); ?></button>
             </div>
 
-            <ul class="wbf-style-0c48bd43" style="margin-top: 10px;">
+            <ul class="wbf-style-0c48bd43 wp-booking-ic-54d32d80">
                 <li><code>background_image</code>: <?php esc_html_e( 'URL de una imagen subida a la biblioteca de medios de este sitio (cover, center, no-repeat).', 'bookingfacil-reservas' ); ?></li>
                 <li><code>card_background</code>: <?php esc_html_e( 'color de fondo del formulario o tarjetas. Soporta transparencia', 'bookingfacil-reservas' ); ?> <code>rgba()</code>.</li>
                 <li><code>floating="yes"</code>: <?php esc_html_e( 'activa sombra y elevación en el formulario o tarjetas.', 'bookingfacil-reservas' ); ?></li>

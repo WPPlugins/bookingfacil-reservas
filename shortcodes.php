@@ -420,7 +420,7 @@ function booking_facil_render_catalog_shortcode( $atts ) {
                 $thumb = ! empty( $images ) ? $images[0] : BOOKING_FACIL_URL . 'assets/placeholder-unit.svg';
                 $services = ! empty( $unit['services'] ) ? $unit['services'] : array();
                 ?>
-                <div class="wp-booking-card"<?php if ( ! empty( $atts['card_background'] ) ) { echo ' style="background: ' . esc_attr( $atts['card_background'] ) . ';"'; } ?> data-id="<?php echo esc_attr( $unit['id'] ); ?>" data-name="<?php echo esc_attr( $unit['name'] ); ?>">
+                <div class="wp-booking-card wp-booking-ic-cc3adefa"<?php if ( ! empty( $atts['card_background'] ) ) { echo ''; } ?> data-id="<?php echo esc_attr( $unit['id'] ); ?>" data-name="<?php echo esc_attr( $unit['name'] ); ?>">
                     <div class="wp-booking-card-image" style="background-image: url('<?php echo esc_url( $thumb ); ?>');">
                         <?php if ( ! empty( $unit['video_url'] ) ) : ?>
                             <span class="wp-booking-video-badge wbf-style-0e5385e5">🎥 Video</span>
@@ -516,8 +516,8 @@ function booking_facil_render_catalog_shortcode( $atts ) {
                                                 <td class="wbf-style-29b6dd57"><?php echo isset( $debug_unit['base_price'] ) ? esc_html( $debug_unit['base_price'] ) : '-'; ?></td>
                                                 <td class="wbf-style-29b6dd57"><?php echo isset( $debug_unit['inventory'] ) ? esc_html( $debug_unit['inventory'] ) : '-'; ?></td>
                                                 <td class="wbf-style-29b6dd57"><?php echo esc_html( isset( $debug_unit['rates'] ) ? count( $debug_unit['rates'] ) : 0 ); ?></td>
-                                                <td style="border: 1px solid #dcdcde; padding: 6px; <?php echo esc_attr( $debug_price > 0 ? 'color: #008489; font-weight: 700;' : 'color: #b32d2e;' ); ?>"><?php echo esc_html( $debug_price ); ?></td>
-                                                <td style="border: 1px solid #dcdcde; padding: 6px; <?php echo esc_attr( $debug_inventory > 0 ? 'color: #008489; font-weight: 700;' : 'color: #b32d2e;' ); ?>"><?php echo esc_html( $debug_inventory ); ?></td>
+                                                <td class="wp-booking-ic-ffdd6e48"><?php echo esc_html( $debug_price ); ?></td>
+                                                <td class="wp-booking-ic-e2fbdeee"><?php echo esc_html( $debug_inventory ); ?></td>
                                             </tr>
                                         <?php endforeach; ?>
                                     </tbody>
@@ -718,9 +718,9 @@ function booking_facil_render_search_shortcode( $atts ) {
                         <div class="wp-booking-filter-group">
                             <label class="wbf-style-55a52f7b"><?php esc_html_e( 'Precio por noche (ARS)', 'bookingfacil-reservas' ); ?></label>
                             <div class="wbf-style-c6235d4d">
-                                <input type="number" id="filter_price_min" placeholder="<?php esc_attr_e( 'Min', 'bookingfacil-reservas' ); ?>" style="width: 120px; padding: 8px 12px; border: 1px solid #dcdcde; border-radius: 4px; font-size: 14px;" />
+                                <input type="number" id="filter_price_min" placeholder="<?php esc_attr_e( 'Min', 'bookingfacil-reservas' ); ?>" class="wp-booking-price-input" />
                                 <span class="wbf-style-2cd4800b">—</span>
-                                <input type="number" id="filter_price_max" placeholder="<?php esc_attr_e( 'Max', 'bookingfacil-reservas' ); ?>" style="width: 120px; padding: 8px 12px; border: 1px solid #dcdcde; border-radius: 4px; font-size: 14px;" />
+                                <input type="number" id="filter_price_max" placeholder="<?php esc_attr_e( 'Max', 'bookingfacil-reservas' ); ?>" class="wp-booking-price-input" />
                             </div>
                         </div>
 
@@ -733,7 +733,7 @@ function booking_facil_render_search_shortcode( $atts ) {
                                 foreach ( $services_list as $service ) :
                                 ?>
                                     <label class="wbf-style-941d2292">
-                                        <input type="checkbox" name="services[]" class="wp-booking-filter-service-checkbox" value="<?php echo esc_attr( $service ); ?>" style="margin: 0; width: 16px; height: 16px; accent-color: #00b4b9;" />
+                                        <input type="checkbox" name="services[]" class="wp-booking-filter-service-checkbox wp-booking-filter-checkbox" value="<?php echo esc_attr( $service ); ?>" />
                                         <span><?php echo esc_html( $service ); ?></span>
                                     </label>
                                 <?php endforeach; ?>
@@ -823,7 +823,7 @@ function booking_facil_render_footer_modal() {
                     </button>
                 </div>
 
-                <div id="wp-booking-availability-result" class="wbf-style-b0473a88" style="display:none;">
+                <div id="wp-booking-availability-result" class="wbf-style-b0473a88 wp-booking-ic-c8be1ccb">
                     <!-- Dinámico por JS -->
                 </div>
 

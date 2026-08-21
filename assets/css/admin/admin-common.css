@@ -3899,6 +3899,7 @@
     margin-bottom: 20px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
 }
+
 .wp-booking-catalog-mode-box h3 {
     margin-top: 0;
     margin-bottom: 12px;
@@ -3908,12 +3909,14 @@
     align-items: center;
     gap: 8px;
 }
+
 .wp-booking-catalog-mode-box p {
     color: #a1a1aa !important;
     font-size: 13px;
     line-height: 1.5;
     margin-bottom: 15px;
 }
+
 .wp-booking-catalog-mode-box label {
     font-weight: 600;
     color: #ffffff !important;
@@ -3921,4 +3924,375 @@
     align-items: center;
     gap: 8px;
     cursor: pointer;
+}
+
+/* Botón de ayuda interactivo / Tooltip inline */
+.wp-booking-help-trigger {
+    background: rgba(56, 189, 248, 0.15) !important;
+    border: 1px solid rgba(56, 189, 248, 0.4) !important;
+    color: #38bdf8 !important;
+    border-radius: 50% !important;
+    width: 22px !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    margin-left: 8px !important;
+    vertical-align: middle !important;
+    transition: all 0.2s ease-in-out !important;
+    line-height: 1 !important;
+}
+
+.wp-booking-help-trigger:hover,
+.wp-booking-help-trigger:focus {
+    background: rgba(56, 189, 248, 0.3) !important;
+    border-color: #38bdf8 !important;
+    color: #ffffff !important;
+    transform: scale(1.08);
+}
+
+.wp-booking-help-trigger .dashicons {
+    font-size: 14px !important;
+    width: 14px !important;
+    height: 14px !important;
+    line-height: 14px !important;
+}
+
+/* Tarjeta de información contextual */
+.wp-booking-info-card {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-left: 3px solid #38bdf8;
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin: 10px 0 14px 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #e2e8f0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    animation: wpBookingFadeIn 0.2s ease-in-out;
+}
+
+.wp-booking-info-card-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: #38bdf8;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+
+.wp-booking-info-card-header .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
+.wp-booking-info-card-list {
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.wp-booking-info-card-list li {
+    margin: 0;
+    color: #cbd5e1;
+}
+
+.wp-booking-info-card-list li strong {
+    color: #f8fafc;
+}
+
+@keyframes wpBookingFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Inline styles cleanup */
+.wp-booking-text-nodecor {
+    text-decoration: none;
+}
+
+.wp-booking-dash-sync-btn {
+    width: 100%;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.wp-booking-readonly-input {
+    background-color: rgba(255, 255, 255, 0.05);
+    cursor: not-allowed;
+}
+
+.wp-booking-warning-link {
+    color: #fca5a5;
+    text-decoration: underline;
+}
+
+.wp-booking-input-full {
+    width: 100%;
+}
+
+.wp-booking-coord-input {
+    width: 150px;
+}
+
+.wp-booking-guests-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.wp-booking-guests-whatsapp {
+    background: rgba(37, 211, 102, 0.15);
+    border: 1px solid rgba(37, 211, 102, 0.35);
+}
+
+.wp-booking-guests-email {
+    background: rgba(147, 197, 253, 0.12);
+    border: 1px solid rgba(147, 197, 253, 0.3);
+}
+
+.wp-booking-guests-link-disabled {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    pointer-events: none;
+    opacity: 0.35;
+}
+
+.wp-booking-guest-status {
+    font-weight: bold;
+    font-size: 10px;
+}
+
+.wp-booking-status-pending {
+    color: #a1a1aa;
+}
+
+.wp-booking-status-confirmed {
+    color: #4ade80;
+}
+
+.wp-booking-status-cancelled {
+    color: #f87171;
+}
+
+.wp-booking-status-blocked {
+    color: #fb923c;
+}
+
+.wp-booking-prop-image-preview {
+    width: 200px;
+    height: 130px;
+    border-radius: 4px;
+    border: 1px solid #ccd0d4;
+    background-size: cover;
+    background-position: center;
+}
+
+.wp-booking-ic-067f5e23 {
+    margin-left: 0;
+    margin-right: 8px;
+    border-top-color: #fff;
+}
+
+.wp-booking-ic-1a4f6cb1 {
+    background: #09090b;
+    color: #00b4b9;
+    font-family: monospace;
+    font-size: 11px;
+    flex: 1;
+}
+
+.wp-booking-ic-1c5c3cf0 {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.wp-booking-ic-227931ef {
+    color: #f97316;
+}
+
+.wp-booking-ic-337e97e2 {
+    border: 1px solid #3f3f46;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 12px 0;
+    background: #18181b;
+}
+
+.wp-booking-ic-3606dbad {
+    max-width: 1150px;
+    width: 94vw;
+}
+
+.wp-booking-ic-3ef1fa1a {
+    margin-bottom: 12px;
+}
+
+.wp-booking-ic-4b3de78f {
+    flex: 2;
+}
+
+.wp-booking-ic-54d32d80 {
+    margin-top: 10px;
+}
+
+.wp-booking-ic-62766429 {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.wp-booking-ic-6bcd080c {
+    background: <?php echo $pct_rooms >=90 ? '#ef4444': 'var(--primary, #00b4b9)';
+    ?>;
+    width: <?php echo esc_attr($pct_rooms);
+    ?>%;
+    height: 100%;
+    border-radius: 4px;
+}
+
+.wp-booking-ic-7055eb68 {
+    color: #00b4b9;
+    margin-top: 0;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.wp-booking-ic-72d6c38e {
+    margin-bottom: 12px;
+}
+
+.wp-booking-ic-76084ee4 {
+    margin-bottom: 0;
+}
+
+.wp-booking-ic-7623f055 {
+    flex: 1;
+}
+
+.wp-booking-ic-7e70762e {
+    font-size: 12px;
+    padding: 5px 10px;
+}
+
+.wp-booking-ic-8cb65d2d {
+    background: <?php echo $pct_units >=90 ? '#ef4444': 'var(--primary, #00b4b9)';
+    ?>;
+    width: <?php echo esc_attr($pct_units);
+    ?>%;
+    height: 100%;
+    border-radius: 4px;
+}
+
+.wp-booking-ic-8dc3f546 {
+    font-size: 11px;
+    line-height: 1.5;
+    color: #e4e4e7;
+}
+
+.wp-booking-ic-97445a8d {
+    flex: 1;
+}
+
+.wp-booking-ic-a0663165 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+    color: #e4e4e7;
+    font-size: 12px;
+}
+
+.wp-booking-ic-a7659e94 {
+    border: 1px solid #3f3f46;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 16px 0;
+    background: #18181b;
+}
+
+.wp-booking-ic-a9efa544 {
+    white-space: nowrap;
+}
+
+.wp-booking-ic-ab16e1ef {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 0;
+}
+
+.wp-booking-ic-b0e8f160 {
+    margin-top: 15px;
+    text-align: center;
+}
+
+.wp-booking-ic-cad980f4 {
+    width: 100%;
+}
+
+.wp-booking-ic-ccd87a40 {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.wp-booking-ic-cfe92c83 {
+    margin: 4px 0 0 0;
+    color: #a1a1aa;
+    font-size: 11px;
+}
+
+.wp-booking-ic-d078a16d {
+    display: inline-block;
+    padding: 2px 8px;
+    background: #f97316;
+    color: #fff;
+    border-radius: 12px;
+    font-size: 11px;
+    margin-left: 6px;
+}
+
+.wp-booking-ic-d4f5ed6b {
+    margin: 8px 0 0 28px;
+    color: #a1a1aa;
+}
+
+.wp-booking-ic-d91cad24 {
+    color: #e4e4e7;
+    font-size: 12px;
+}
+
+.wp-booking-ic-f2892a2e {
+    display: none;
+}
+
+.wp-booking-ic-f4d594cb {
+    color: #00b4b9;
 }

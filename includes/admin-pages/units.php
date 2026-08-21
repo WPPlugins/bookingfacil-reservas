@@ -51,7 +51,7 @@ function booking_facil_render_units_page()
 
     <!-- MODAL: CREAR/EDITAR UNIDAD HABITACIONAL -->
     <div id="wp-booking-prop-modal" class="wp-booking-admin-modal">
-        <div class="wp-booking-admin-modal-content wbf-style-14351d14" style="max-width:1150px;width:94vw;">
+        <div class="wp-booking-admin-modal-content wbf-style-14351d14 wp-booking-ic-3606dbad">
             <span class="wp-booking-admin-modal-close">&times;</span>
             <h2 id="wp-booking-modal-title"><?php esc_html_e( 'Agregar Unidad Habitacional', 'bookingfacil-reservas' ); ?></h2>
             <hr>
@@ -79,13 +79,13 @@ function booking_facil_render_units_page()
                         </div>
 
                         <div class="wp-booking-form-group wbf-style-b0473a88">
-                            <div style="border:1px solid #3f3f46;border-radius:8px;padding:16px;margin:12px 0;background:#18181b;">
-                                <label class="wbf-style-61c00a93" style="display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;margin:0;">
-                                    <input type="checkbox" id="wp-booking-prop-is-paused" style="width:18px;height:18px;cursor:pointer;" />
-                                    <span style="color:#f97316;">⏸️</span>
+                            <div class="wp-booking-ic-337e97e2">
+                                <label class="wbf-style-61c00a93 wp-booking-ic-ab16e1ef">
+                                    <input type="checkbox" id="wp-booking-prop-is-paused" class="wp-booking-ic-ccd87a40" />
+                                    <span class="wp-booking-ic-227931ef">⏸️</span>
                                     <?php esc_html_e( 'Pausar esta unidad', 'bookingfacil-reservas' ); ?>
                                 </label>
-                                <p class="description" style="margin:8px 0 0 28px;color:#a1a1aa;">
+                                <p class="description wp-booking-ic-d4f5ed6b">
                                     <?php esc_html_e( 'No se mostrará en el catálogo ni en el buscador. La unidad mantiene toda su configuración.', 'bookingfacil-reservas' ); ?>
                                 </p>
                             </div>
@@ -95,7 +95,7 @@ function booking_facil_render_units_page()
                         <div class="wp-booking-form-group wbf-style-b0473a88">
                             <label><?php esc_html_e( 'Fotos de la Unidad (Hasta 5 imágenes, localizadas en tu WordPress) *', 'bookingfacil-reservas' ); ?></label>
                             <input type="hidden" id="wp-booking-prop-images-json" value="[]" />
-                            <button type="button" class="button wbf-style-623c6f1b" id="wp-booking-select-images-btn" style="margin-bottom: 12px;">🖼️ <?php esc_html_e( 'Seleccionar / Subir imágenes', 'bookingfacil-reservas' ); ?></button>
+                            <button type="button" class="button wbf-style-623c6f1b wp-booking-ic-72d6c38e" id="wp-booking-select-images-btn">🖼️ <?php esc_html_e( 'Seleccionar / Subir imágenes', 'bookingfacil-reservas' ); ?></button>
 
                             <!-- Grilla de previsualización de imágenes -->
                             <div id="wp-booking-images-preview-grid" class="wbf-style-9551b6c4">
@@ -125,15 +125,43 @@ function booking_facil_render_units_page()
                             <div class="wbf-style-753a6d19">
                                 <input type="checkbox" id="wp-booking-prop-price-occupancy-enabled" class="wbf-style-0c379e10" />
                                 <label for="wp-booking-prop-price-occupancy-enabled" class="wbf-style-61c00a93"><?php esc_html_e( 'Habilitar precios ajustados a la ocupación', 'bookingfacil-reservas' ); ?></label>
+                                <button type="button" class="wp-booking-help-trigger" id="wp-booking-occupancy-help-btn" aria-expanded="false" title="<?php esc_attr_e( 'Haz clic para ver cómo funciona el ajuste por ocupación', 'bookingfacil-reservas' ); ?>">
+                                    <span class="dashicons dashicons-editor-help"></span>
+                                </button>
                             </div>
                             <p class="description wbf-style-eba530ae">
                                 <?php esc_html_e( 'Permite cobrar un adicional por noche cuando la cantidad de huéspedes excede la capacidad base incluida.', 'bookingfacil-reservas' ); ?>
                             </p>
+
+                            <!-- TARJETA EXPLICATIVA INTERACTIVA -->
+                            <div id="wp-booking-occupancy-help-card" class="wp-booking-info-card wp-booking-ic-f2892a2e">
+                                <div class="wp-booking-info-card-header">
+                                    <span class="dashicons dashicons-info"></span>
+                                    <strong><?php esc_html_e( '¿Cómo funciona el cobro según ocupación?', 'bookingfacil-reservas' ); ?></strong>
+                                </div>
+                                <ul class="wp-booking-info-card-list">
+                                    <li>
+                                        <strong>1. <?php esc_html_e( 'Capacidad Base incluida:', 'bookingfacil-reservas' ); ?></strong>
+                                        <?php esc_html_e( 'Indica cuántas personas vienen cubiertas en el precio base estándar de la unidad (ej: 2 personas).', 'bookingfacil-reservas' ); ?>
+                                    </li>
+                                    <li>
+                                        <strong>2. <?php esc_html_e( 'Carga de Tarifas y Suplementos:', 'bookingfacil-reservas' ); ?></strong>
+                                        <?php esc_html_e( 'En la pestaña "Tarifas y Disponibilidad", al cargar los precios de cada fecha o temporada, defines el valor del "Adulto Extra" y "Niño Extra" por noche.', 'bookingfacil-reservas' ); ?>
+                                    </li>
+                                    <li>
+                                        <strong>💡 <?php esc_html_e( 'Ejemplo práctico:', 'bookingfacil-reservas' ); ?></strong>
+                                        <?php esc_html_e( 'En una cabaña para 4 personas con 2 huéspedes base ($60.000/noche) y suplemento de $15.000: si viajan 2 personas pagan $60.000; si viajan 3 personas pagan $75.000 ($60.000 + $15.000) por noche.', 'bookingfacil-reservas' ); ?>
+                                    </li>
+                                </ul>
+                            </div>
                             
                             <div id="wp-booking-prop-occupancy-details" class="wbf-style-224b51a7">
                                 <div class="wp-booking-form-group wbf-style-d54b0aa9">
                                     <label for="wp-booking-prop-base-guests"><?php esc_html_e( 'Huéspedes incluidos en precio base *', 'bookingfacil-reservas' ); ?></label>
                                     <input type="number" id="wp-booking-prop-base-guests" min="1" value="2" />
+                                    <p class="description wbf-style-eba530ae">
+                                        <?php esc_html_e( 'A partir de esta cantidad de huéspedes se aplicarán los suplementos extras definidos en las tarifas.', 'bookingfacil-reservas' ); ?>
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -181,29 +209,29 @@ function booking_facil_render_units_page()
                         </div>
 
                         <!-- REGLAS DE RESERVA Y SINCRONIZACIÓN ICAL -->
-                        <div style="border:1px solid #3f3f46;border-radius:8px;padding:16px;margin:16px 0;background:#18181b;">
-                            <h3 style="color:#00b4b9;margin-top:0;font-size:15px;display:flex;align-items:center;gap:8px;">
+                        <div class="wp-booking-ic-a7659e94">
+                            <h3 class="wp-booking-ic-7055eb68">
                                 ⚙️ <?php esc_html_e( 'Reglas de Reserva y Sincronización iCal', 'bookingfacil-reservas' ); ?>
                             </h3>
 
-                            <div style="display:flex;gap:12px;margin-bottom:12px;">
-                                <div class="wp-booking-form-group" style="flex:1;">
-                                    <label for="wp-booking-prop-min-nights" style="color:#e4e4e7;font-size:12px;"><?php esc_html_e( 'Estadía Mín. (Noches)', 'bookingfacil-reservas' ); ?></label>
-                                    <input type="number" id="wp-booking-prop-min-nights" min="1" value="1" style="width:100%;" />
+                            <div class="wp-booking-ic-62766429">
+                                <div class="wp-booking-form-group wp-booking-ic-7623f055">
+                                    <label for="wp-booking-prop-min-nights" class="wp-booking-ic-d91cad24"><?php esc_html_e( 'Estadía Mín. (Noches)', 'bookingfacil-reservas' ); ?></label>
+                                    <input type="number" id="wp-booking-prop-min-nights" min="1" value="1" class="wp-booking-ic-cad980f4" />
                                 </div>
-                                <div class="wp-booking-form-group" style="flex:1;">
-                                    <label for="wp-booking-prop-max-nights" style="color:#e4e4e7;font-size:12px;"><?php esc_html_e( 'Estadía Máx. (Opcional)', 'bookingfacil-reservas' ); ?></label>
-                                    <input type="number" id="wp-booking-prop-max-nights" min="1" placeholder="<?php esc_attr_e( 'Sin límite', 'bookingfacil-reservas' ); ?>" style="width:100%;" />
+                                <div class="wp-booking-form-group wp-booking-ic-7623f055">
+                                    <label for="wp-booking-prop-max-nights" class="wp-booking-ic-d91cad24"><?php esc_html_e( 'Estadía Máx. (Opcional)', 'bookingfacil-reservas' ); ?></label>
+                                    <input type="number" id="wp-booking-prop-max-nights" min="1" placeholder="<?php esc_attr_e( 'Sin límite', 'bookingfacil-reservas' ); ?>" class="wp-booking-ic-cad980f4" />
                                 </div>
-                                <div class="wp-booking-form-group" style="flex:1;">
-                                    <label for="wp-booking-prop-buffer-days" style="color:#e4e4e7;font-size:12px;"><?php esc_html_e( 'Días Limpieza (Buffer)', 'bookingfacil-reservas' ); ?></label>
-                                    <input type="number" id="wp-booking-prop-buffer-days" min="0" value="0" style="width:100%;" />
+                                <div class="wp-booking-form-group wp-booking-ic-7623f055">
+                                    <label for="wp-booking-prop-buffer-days" class="wp-booking-ic-d91cad24"><?php esc_html_e( 'Días Limpieza (Buffer)', 'bookingfacil-reservas' ); ?></label>
+                                    <input type="number" id="wp-booking-prop-buffer-days" min="0" value="0" class="wp-booking-ic-cad980f4" />
                                 </div>
                             </div>
 
-                            <div class="wp-booking-form-group" style="margin-bottom:12px;">
-                                <label style="color:#e4e4e7;font-size:12px;"><?php esc_html_e( 'Días de Ingreso (Check-in) Permitidos', 'bookingfacil-reservas' ); ?></label>
-                                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;color:#e4e4e7;font-size:12px;">
+                            <div class="wp-booking-form-group wp-booking-ic-3ef1fa1a">
+                                <label class="wp-booking-ic-d91cad24"><?php esc_html_e( 'Días de Ingreso (Check-in) Permitidos', 'bookingfacil-reservas' ); ?></label>
+                                <div class="wp-booking-ic-a0663165">
                                     <label><input type="checkbox" class="wp-booking-checkin-day" value="1" checked> <?php esc_html_e( 'Lun', 'bookingfacil-reservas' ); ?></label>
                                     <label><input type="checkbox" class="wp-booking-checkin-day" value="2" checked> <?php esc_html_e( 'Mar', 'bookingfacil-reservas' ); ?></label>
                                     <label><input type="checkbox" class="wp-booking-checkin-day" value="3" checked> <?php esc_html_e( 'Mié', 'bookingfacil-reservas' ); ?></label>
@@ -212,16 +240,16 @@ function booking_facil_render_units_page()
                                     <label><input type="checkbox" class="wp-booking-checkin-day" value="6" checked> <?php esc_html_e( 'Sáb', 'bookingfacil-reservas' ); ?></label>
                                     <label><input type="checkbox" class="wp-booking-checkin-day" value="0" checked> <?php esc_html_e( 'Dom', 'bookingfacil-reservas' ); ?></label>
                                 </div>
-                                <p class="description" style="margin:4px 0 0 0;color:#a1a1aa;font-size:11px;"><?php esc_html_e( 'Marca los días en que permites que los huéspedes ingresen.', 'bookingfacil-reservas' ); ?></p>
+                                <p class="description wp-booking-ic-cfe92c83"><?php esc_html_e( 'Marca los días en que permites que los huéspedes ingresen.', 'bookingfacil-reservas' ); ?></p>
                             </div>
 
-                            <div class="wp-booking-form-group" style="margin-bottom:0;">
-                                <label for="wp-booking-prop-ical-export-url" style="color:#e4e4e7;font-size:12px;"><?php esc_html_e( 'Enlace iCal de Exportación (Para Airbnb / Booking)', 'bookingfacil-reservas' ); ?></label>
-                                <div style="display:flex;gap:8px;margin-top:4px;">
-                                    <input type="text" id="wp-booking-prop-ical-export-url" readonly style="background:#09090b;color:#00b4b9;font-family:monospace;font-size:11px;flex:1;" placeholder="<?php esc_attr_e( 'Se generará al guardar la unidad', 'bookingfacil-reservas' ); ?>" />
-                                    <button type="button" class="button button-secondary" id="wp-booking-copy-ical-btn" style="white-space:nowrap;">📋 <?php esc_html_e( 'Copiar', 'bookingfacil-reservas' ); ?></button>
+                            <div class="wp-booking-form-group wp-booking-ic-76084ee4">
+                                <label for="wp-booking-prop-ical-export-url" class="wp-booking-ic-d91cad24"><?php esc_html_e( 'Enlace iCal de Exportación (Para Airbnb / Booking)', 'bookingfacil-reservas' ); ?></label>
+                                <div class="wp-booking-ic-1c5c3cf0">
+                                    <input type="text" id="wp-booking-prop-ical-export-url" readonly class="wp-booking-ic-1a4f6cb1" placeholder="<?php esc_attr_e( 'Se generará al guardar la unidad', 'bookingfacil-reservas' ); ?>" />
+                                    <button type="button" class="button button-secondary wp-booking-ic-a9efa544" id="wp-booking-copy-ical-btn">📋 <?php esc_html_e( 'Copiar', 'bookingfacil-reservas' ); ?></button>
                                 </div>
-                                <p class="description" style="margin:4px 0 0 0;color:#a1a1aa;font-size:11px;"><?php esc_html_e( 'Copia este enlace para pegarlo en Airbnb / Booking.com.', 'bookingfacil-reservas' ); ?></p>
+                                <p class="description wp-booking-ic-cfe92c83"><?php esc_html_e( 'Copia este enlace para pegarlo en Airbnb / Booking.com.', 'bookingfacil-reservas' ); ?></p>
                             </div>
                         </div>
                     </div>

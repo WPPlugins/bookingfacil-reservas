@@ -145,10 +145,10 @@ document.addEventListener('DOMContentLoaded', function () {
                         <button type="button" class="button button-small wp-booking-guest-action-btn wbf-style-12e56f17" data-id="${g.id}" data-action="detail">
                             📄 Ficha
                         </button>
-                        <a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer" title="Abrir WhatsApp" style="display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 5px; background: ${cleanPhone ? 'rgba(37,211,102,0.15)' : 'rgba(255,255,255,0.04)'}; border: 1px solid ${cleanPhone ? 'rgba(37,211,102,0.35)' : 'rgba(255,255,255,0.1)'}; font-size: 13px; text-decoration: none; ${cleanPhone ? '' : 'pointer-events: none; opacity: 0.35;'}">
+                        <a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer" title="Abrir WhatsApp" class="wp-booking-guests-link ${cleanPhone ? 'wp-booking-guests-whatsapp' : 'wp-booking-guests-link-disabled'}">
                             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="${cleanPhone ? '#25d366' : '#6b7280'}"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.087.535 4.049 1.475 5.762L0 24l6.395-1.676A11.94 11.94 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.804 9.804 0 01-5.003-1.368l-.36-.214-3.712.973.991-3.617-.235-.373A9.797 9.797 0 012.182 12C2.182 6.59 6.59 2.182 12 2.182c5.41 0 9.818 4.408 9.818 9.818 0 5.41-4.408 9.818-9.818 9.818z"/></svg>
                         </a>
-                        <a href="${mailto}" title="Enviar email" style="display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 5px; background: ${g.email ? 'rgba(147,197,253,0.12)' : 'rgba(255,255,255,0.04)'}; border: 1px solid ${g.email ? 'rgba(147,197,253,0.3)' : 'rgba(255,255,255,0.1)'}; font-size: 13px; text-decoration: none; ${g.email ? '' : 'pointer-events: none; opacity: 0.35;'}">
+                        <a href="${mailto}" title="Enviar email" class="wp-booking-guests-link ${g.email ? 'wp-booking-guests-email' : 'wp-booking-guests-link-disabled'}">
                             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="${g.email ? '#93c5fd' : '#6b7280'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/></svg>
                         </a>
                     </div>
@@ -284,7 +284,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <td class="wbf-style-04595134">${escapeHtml(b.unit ? b.unit.name : 'Cabaña')}</td>
                         <td class="wbf-style-881f2ed2">${checkinStr} a ${checkoutStr}</td>
                         <td class="wbf-style-5ed972aa">${totalStr}</td>
-                        <td class="wbf-style-21b51e81"><span style="color: ${statusColor}; font-weight: bold; font-size: 10px;">${statusLabel}</span></td>
+                        <td class="wbf-style-21b51e81"><span class="wp-booking-guest-status wp-booking-status-${b.status || 'pending'}">${statusLabel}</span></td>
                     </tr>
                 `;
       });

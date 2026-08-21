@@ -23,7 +23,8 @@ function booking_facil_render_reservations_page()
             <div class="wp-booking-admin-actions wbf-style-0228f901">
                 <h2 class="wbf-style-e2b74ba6"><?php esc_html_e( 'Panel de Reservas', 'bookingfacil-reservas' ); ?></h2>
                 <div class="wbf-style-c6235d4d">
-                    <button type="button" class="button button-primary" id="wp-booking-add-block-btn">🔒 <?php esc_html_e( 'Registrar Bloqueo Manual', 'bookingfacil-reservas' ); ?></button>
+                    <button type="button" class="button button-primary wp-booking-btn-success" id="wp-booking-add-manual-booking-btn">🛎️ <?php esc_html_e( 'Nueva Reserva (Mostrador)', 'bookingfacil-reservas' ); ?></button>
+                    <button type="button" class="button button-secondary" id="wp-booking-add-block-btn">🔒 <?php esc_html_e( 'Registrar Bloqueo Manual', 'bookingfacil-reservas' ); ?></button>
 
                     <div class="wp-booking-view-toggle wbf-style-14a875af">
                         <button type="button" class="button active-view wbf-style-da1a84b8" id="wp-booking-toggle-list">📋
@@ -211,34 +212,61 @@ function booking_facil_render_reservations_page()
                         <h3 class="wbf-style-46386530">📋 <?php esc_html_e( 'Detalles de Estadía', 'bookingfacil-reservas' ); ?></h3>
                         <form id="wp-booking-assign-form">
                             <input type="hidden" id="wp-booking-assign-booking-id" value="" />
+                            <input type="hidden" id="wp-booking-assign-qty" value="1" />
 
                             <div class="wbf-style-18a650e6">
                                 <p class="wbf-style-94cbbe9d"><strong><?php esc_html_e( 'Huésped:', 'bookingfacil-reservas' ); ?></strong> <span id="wp-booking-assign-guest-name">-</span></p>
                                 <p class="wbf-style-e2b74ba6"><strong><?php esc_html_e( 'Alojamiento:', 'bookingfacil-reservas' ); ?></strong> <span id="wp-booking-assign-unit-type">-</span></p>
                             </div>
 
-                            <!-- Inputs editables de estadía -->
-                            <div class="wbf-style-6e620cc0">
-                                <div class="wp-booking-form-group wbf-style-81ae5464">
-                                    <label for="wp-booking-assign-checkin" class="wbf-style-465a5a4f"><?php esc_html_e( 'Check-in *', 'bookingfacil-reservas' ); ?></label>
-                                    <input type="date" id="wp-booking-assign-checkin" required class="wbf-style-02ebd812" />
+                            <!-- Vista de solo lectura de fechas (Por defecto) -->
+                            <div id="wp-booking-dates-view-box" class="wp-booking-dates-summary-card">
+                                <div class="wp-booking-dates-summary-row">
+                                    <div>
+                                        <span class="wp-booking-dates-label"><?php esc_html_e( 'Check-in (Entrada):', 'bookingfacil-reservas' ); ?></span>
+                                        <strong id="wp-booking-lbl-checkin" class="wp-booking-dates-val">-</strong>
+                                    </div>
+                                    <div>
+                                        <span class="wp-booking-dates-label"><?php esc_html_e( 'Check-out (Salida):', 'bookingfacil-reservas' ); ?></span>
+                                        <strong id="wp-booking-lbl-checkout" class="wp-booking-dates-val">-</strong>
+                                    </div>
                                 </div>
-                                <div class="wp-booking-form-group wbf-style-81ae5464">
-                                    <label for="wp-booking-assign-checkout" class="wbf-style-465a5a4f"><?php esc_html_e( 'Check-out *', 'bookingfacil-reservas' ); ?></label>
-                                    <input type="date" id="wp-booking-assign-checkout" required class="wbf-style-02ebd812" />
+                                <div class="wp-booking-dates-summary-sub">
+                                    <span id="wp-booking-lbl-nights-count">-</span>
+                                    <button type="button" class="button button-small" id="wp-booking-toggle-date-change-btn">
+                                        📅 <?php esc_html_e( 'Modificar Fechas', 'bookingfacil-reservas' ); ?>
+                                    </button>
                                 </div>
                             </div>
 
-                            <div class="wp-booking-form-group wbf-style-684f99ad">
-                                <label for="wp-booking-assign-qty" class="wbf-style-465a5a4f"><?php esc_html_e( 'Cantidad de Unidades *', 'bookingfacil-reservas' ); ?></label>
-                                <input type="number" id="wp-booking-assign-qty" min="1" required class="wbf-style-2c952b56" />
+                            <!-- Panel desplegable de modificación de fechas (Oculto por defecto) -->
+                            <div id="wp-booking-dates-edit-box" class="wp-booking-dates-edit-card wp-booking-hidden">
+                                <div class="wbf-style-6e620cc0">
+                                    <div class="wp-booking-form-group wbf-style-81ae5464">
+                                        <label for="wp-booking-assign-checkin" class="wbf-style-465a5a4f"><?php esc_html_e( 'Nuevo Check-in *', 'bookingfacil-reservas' ); ?></label>
+                                        <input type="date" id="wp-booking-assign-checkin" class="wbf-style-02ebd812" />
+                                    </div>
+                                    <div class="wp-booking-form-group wbf-style-81ae5464">
+                                        <label for="wp-booking-assign-checkout" class="wbf-style-465a5a4f"><?php esc_html_e( 'Nuevo Check-out *', 'bookingfacil-reservas' ); ?></label>
+                                        <input type="date" id="wp-booking-assign-checkout" class="wbf-style-02ebd812" />
+                                    </div>
+                                </div>
+
+                                <!-- Vista previa de cotización / diferencia de precio -->
+                                <div id="wp-booking-change-preview" class="wbf-style-6b3fcc8e"></div>
+
+                                <div class="wp-booking-dates-edit-actions">
+                                    <button type="button" class="button button-primary button-small" id="wp-booking-apply-date-change-btn">
+                                        💾 <?php esc_html_e( 'Aplicar Nuevas Fechas', 'bookingfacil-reservas' ); ?>
+                                    </button>
+                                    <button type="button" class="button button-small" id="wp-booking-cancel-date-change-btn">
+                                        <?php esc_html_e( 'Cancelar', 'bookingfacil-reservas' ); ?>
+                                    </button>
+                                </div>
                             </div>
 
-                            <!-- Vista previa de simulación de cambios -->
-                            <div id="wp-booking-change-preview" class="wbf-style-6b3fcc8e">
-                            </div>
-
-                            <div class="wp-booking-form-group wbf-style-b0473a88">
+                            <!-- Asignar Unidad Física -->
+                            <div class="wp-booking-form-group wbf-style-b0473a88 wp-booking-mt-15">
                                 <label for="wp-booking-assign-physical-unit" class="wbf-style-16fa3e7d"><?php esc_html_e( 'Asignar Unidad Física *', 'bookingfacil-reservas' ); ?></label>
                                 <select id="wp-booking-assign-physical-unit" required class="wbf-style-48c62ea1">
                                     <option value=""><?php esc_html_e( 'Cargando unidades disponibles...', 'bookingfacil-reservas' ); ?></option>
@@ -314,6 +342,7 @@ function booking_facil_render_reservations_page()
                             </div>
                         </form>
                     </div>
+
                 </div>
 
                 <!-- COLUMNA 2: GESTIÓN FINANCIERA (DERECHA - COMPLETA Y DETALLADA) -->
@@ -459,8 +488,324 @@ function booking_facil_render_reservations_page()
                             </table>
                         </div>
                     </div>
+
+                    <!-- Ficha: Ocupantes / Libro de Pasajeros (Ley 18.828) -->
+                    <div id="wp-booking-occupants-card" class="wbf-style-747c392f wp-booking-occupants-card">
+                        <div class="wp-booking-occupants-header">
+                            <h3 class="wbf-style-3390d001 wp-booking-occupants-title">👥 <?php esc_html_e( 'Ocupantes / Pasajeros (Ley 18.828)', 'bookingfacil-reservas' ); ?></h3>
+                            <p id="wp-booking-occupants-counter" class="wp-booking-occupants-counter">
+                                <?php esc_html_e( 'Cargando conteo de ocupantes...', 'bookingfacil-reservas' ); ?>
+                            </p>
+                            <button type="button" id="wp-booking-add-occupant-btn" class="button button-secondary button-small wp-booking-occupants-add-btn">
+                                ➕ <?php esc_html_e( 'Agregar Ocupante', 'bookingfacil-reservas' ); ?>
+                            </button>
+                        </div>
+
+                        <!-- Banner de Pre-Check-in Online -->
+                        <div id="wp-booking-precheckin-banner" class="wp-booking-precheckin-banner">
+                            <div class="wp-booking-precheckin-banner-row">
+                                <div>
+                                    <strong class="wp-booking-precheckin-title">📲 <?php esc_html_e( 'Pre-Check-in Online:', 'bookingfacil-reservas' ); ?></strong>
+                                    <span id="wp-booking-precheckin-status" class="wp-booking-precheckin-status">-</span>
+                                </div>
+                                <div class="wp-booking-precheckin-actions">
+                                    <button type="button" id="wp-booking-copy-precheckin-btn" class="button button-small wp-booking-precheckin-copy-btn">
+                                        📋 <?php esc_html_e( 'Copiar Enlace', 'bookingfacil-reservas' ); ?>
+                                    </button>
+                                    <a id="wp-booking-whatsapp-precheckin-btn" href="#" target="_blank" class="button button-small wp-booking-precheckin-whatsapp-btn">
+                                        💬 <?php esc_html_e( 'Enviar por WhatsApp', 'bookingfacil-reservas' ); ?>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tabla de ocupantes cargados -->
+                        <div class="wp-booking-occupants-table-wrapper">
+                            <table id="wp-booking-occupants-table" class="wp-booking-admin-table wp-booking-occupants-table">
+                                <thead>
+                                    <tr>
+                                        <th><?php esc_html_e( 'Nombre y Apellido', 'bookingfacil-reservas' ); ?></th>
+                                        <th><?php esc_html_e( 'Documento', 'bookingfacil-reservas' ); ?></th>
+                                        <th><?php esc_html_e( 'Nacionalidad / Domicilio', 'bookingfacil-reservas' ); ?></th>
+                                        <th><?php esc_html_e( 'Menor / Vínculo', 'bookingfacil-reservas' ); ?></th>
+                                        <th><?php esc_html_e( 'Acciones', 'bookingfacil-reservas' ); ?></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="5"><?php esc_html_e( 'Cargando pasajeros...', 'bookingfacil-reservas' ); ?></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Formulario interno para agregar o editar ocupante (oculto por defecto) -->
+                        <div id="wp-booking-occupant-form-wrapper" class="wp-booking-occupant-form-wrapper">
+                            <h4 id="wp-booking-occupant-form-title" class="wp-booking-occupant-form-title">➕ <?php esc_html_e( 'Registrar Pasajero / Ocupante', 'bookingfacil-reservas' ); ?></h4>
+                            <form id="wp-booking-occupant-form" class="wp-booking-occupant-form">
+                                <input type="hidden" id="wp-booking-occupant-id" value="" />
+
+                                <div class="wp-booking-occupant-form-group">
+                                    <label for="wp-booking-occ-name"><?php esc_html_e( 'Nombre y Apellido *', 'bookingfacil-reservas' ); ?></label>
+                                    <input type="text" id="wp-booking-occ-name" required class="wbf-style-f3a06284" />
+                                </div>
+
+                                <div class="wp-booking-occupant-form-group">
+                                    <label for="wp-booking-occ-doctype"><?php esc_html_e( 'Tipo de Documento *', 'bookingfacil-reservas' ); ?></label>
+                                    <select id="wp-booking-occ-doctype" class="wbf-style-c6b797aa">
+                                        <option value="DNI">DNI</option>
+                                        <option value="PASAPORTE">Pasaporte</option>
+                                        <option value="CEDULA">Cédula</option>
+                                        <option value="LC">LC</option>
+                                        <option value="LE">LE</option>
+                                        <option value="OTRO">Otro</option>
+                                    </select>
+                                </div>
+
+                                <div class="wp-booking-occupant-form-group">
+                                    <label for="wp-booking-occ-docnum"><?php esc_html_e( 'Nº de Documento *', 'bookingfacil-reservas' ); ?></label>
+                                    <input type="text" id="wp-booking-occ-docnum" required class="wbf-style-f3a06284" />
+                                </div>
+
+                                <div class="wp-booking-occupant-form-group">
+                                    <label for="wp-booking-occ-nationality"><?php esc_html_e( 'Nacionalidad *', 'bookingfacil-reservas' ); ?></label>
+                                    <input type="text" id="wp-booking-occ-nationality" value="Argentina" class="wbf-style-f3a06284" />
+                                </div>
+
+                                <div class="wp-booking-occupant-form-group">
+                                    <label for="wp-booking-occ-address"><?php esc_html_e( 'Domicilio Real (Calle, Altura, Ciudad)', 'bookingfacil-reservas' ); ?></label>
+                                    <input type="text" id="wp-booking-occ-address" placeholder="<?php esc_attr_e( 'Ej: Av. Santa Fe 1234, CABA', 'bookingfacil-reservas' ); ?>" class="wbf-style-f3a06284" />
+                                </div>
+
+                                <div class="wp-booking-occupant-form-group">
+                                    <label for="wp-booking-occ-origin"><?php esc_html_e( 'Procedencia (De dónde viene)', 'bookingfacil-reservas' ); ?></label>
+                                    <input type="text" id="wp-booking-occ-origin" placeholder="<?php esc_attr_e( 'Ej: Córdoba', 'bookingfacil-reservas' ); ?>" class="wbf-style-f3a06284" />
+                                </div>
+
+                                <div class="wp-booking-occupant-form-group">
+                                    <label for="wp-booking-occ-destination"><?php esc_html_e( 'Destino Posterior (Hacia dónde sigue)', 'bookingfacil-reservas' ); ?></label>
+                                    <input type="text" id="wp-booking-occ-destination" placeholder="<?php esc_attr_e( 'Ej: Bariloche o Domicilio', 'bookingfacil-reservas' ); ?>" class="wbf-style-f3a06284" />
+                                </div>
+
+                                <div class="wp-booking-occupant-form-group">
+                                    <label for="wp-booking-occ-is-minor" class="wp-booking-occupant-checkbox">
+                                        <input type="checkbox" id="wp-booking-occ-is-minor" />
+                                        <?php esc_html_e( '¿Es menor de edad? (Ley 26.061)', 'bookingfacil-reservas' ); ?>
+                                    </label>
+                                </div>
+
+                                <div class="wp-booking-occupant-form-group" id="wp-booking-occ-relationship-group">
+                                    <label for="wp-booking-occ-relationship"><?php esc_html_e( 'Vínculo / Adulto Responsable *', 'bookingfacil-reservas' ); ?></label>
+                                    <input type="text" id="wp-booking-occ-relationship" placeholder="<?php esc_attr_e( 'Ej: Hijo / Tutor a cargo', 'bookingfacil-reservas' ); ?>" class="wbf-style-f3a06284" />
+                                </div>
+
+                                <div class="wp-booking-occupant-form-group">
+                                    <label for="wp-booking-occ-notes"><?php esc_html_e( 'Observaciones / Notas', 'bookingfacil-reservas' ); ?></label>
+                                    <textarea id="wp-booking-occ-notes" rows="5" class="wbf-style-2c952b56 wp-booking-occupant-textarea"></textarea>
+                                </div>
+
+                                <div class="wp-booking-occupant-form-actions">
+                                    <button type="button" id="wp-booking-occupant-form-cancel" class="button"><?php esc_html_e( 'Cancelar', 'bookingfacil-reservas' ); ?></button>
+                                    <button type="submit" id="wp-booking-occupant-form-submit" class="button button-primary">💾 <?php esc_html_e( 'Guardar Pasajero', 'bookingfacil-reservas' ); ?></button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
                 </div>
             </div>
+        </div>
+    </div>
+    <!-- MODAL: NUEVA RESERVA EN MOSTRADOR / MANUAL -->
+    <div id="wp-booking-manual-modal" class="wp-booking-admin-modal">
+        <div class="wp-booking-admin-modal-content wp-booking-manual-modal-content wbf-style-47f3d7d8">
+            <span class="wp-booking-admin-modal-close wbf-style-ed495176" id="wp-booking-manual-modal-close">&times;</span>
+            <h2 class="wbf-style-fab91f70">🛎️ <?php esc_html_e( 'Nueva Reserva en Mostrador / Telefónica', 'bookingfacil-reservas' ); ?></h2>
+            <p class="wbf-style-ddc7ee00"><?php esc_html_e( 'Carga rápida para huéspedes presenciales o telefónicos: cotiza en tiempo real, asigna la unidad física y registra el cobro inicial o saldo pendiente.', 'bookingfacil-reservas' ); ?></p>
+            <hr class="wbf-style-7002f9ca">
+
+            <div id="wp-booking-manual-feedback" class="wbf-style-3e5d36cc"></div>
+
+            <form id="wp-booking-manual-form">
+                <input type="hidden" id="wp-booking-manual-guest-id" value="" />
+                <input type="hidden" id="wp-booking-manual-property-id" value="" />
+
+                <div class="wp-booking-assign-columns-wrap wbf-style-903f57c1">
+                    
+                    <!-- COLUMNA 1: HUÉSPED & CRM (IZQUIERDA) -->
+                    <div class="wbf-style-9aeed927">
+                        <div class="wbf-style-11b6e5bc">
+                            <h3 class="wbf-style-46386530">👤 <?php esc_html_e( 'Datos del Huésped', 'bookingfacil-reservas' ); ?></h3>
+                            
+                            <!-- Búsqueda rápida en CRM -->
+                            <div class="wp-booking-form-group wp-booking-guest-search-wrapper wbf-style-b0473a88">
+                                <label for="wp-booking-manual-guest-search" class="wbf-style-465a5a4f">
+                                    🔍 <?php esc_html_e( 'Buscar Huésped Registrado (DNI, Email o Nombre)', 'bookingfacil-reservas' ); ?>
+                                </label>
+                                <div class="wp-booking-guest-search-row">
+                                    <input type="text" id="wp-booking-manual-guest-search" placeholder="<?php esc_attr_e( 'Escribe para buscar...', 'bookingfacil-reservas' ); ?>" class="wbf-style-2c952b56" />
+                                    <button type="button" class="button wp-booking-hidden" id="wp-booking-manual-clear-guest-btn" title="<?php esc_attr_e( 'Limpiar y cargar nuevo', 'bookingfacil-reservas' ); ?>">✕</button>
+                                </div>
+                                <div id="wp-booking-manual-search-results" class="wp-booking-guest-dropdown-results wp-booking-hidden"></div>
+                            </div>
+
+                            <hr class="wbf-style-224b51a7">
+
+                            <div class="wp-booking-form-row wbf-style-6e620cc0">
+                                <div class="wp-booking-form-group wbf-style-81ae5464">
+                                    <label for="wp-booking-manual-doc-type" class="wbf-style-465a5a4f"><?php esc_html_e( 'Tipo Doc.', 'bookingfacil-reservas' ); ?></label>
+                                    <select id="wp-booking-manual-doc-type" class="wbf-style-02ebd812">
+                                        <option value="DNI">DNI</option>
+                                        <option value="Pasaporte"><?php esc_html_e( 'Pasaporte', 'bookingfacil-reservas' ); ?></option>
+                                        <option value="CUIT/CUIL">CUIT / CUIL</option>
+                                        <option value="Otro"><?php esc_html_e( 'Otro', 'bookingfacil-reservas' ); ?></option>
+                                    </select>
+                                </div>
+                                <div class="wp-booking-form-group wbf-style-81ae5464">
+                                    <label for="wp-booking-manual-doc-number" class="wbf-style-465a5a4f"><?php esc_html_e( 'N° Documento', 'bookingfacil-reservas' ); ?></label>
+                                    <input type="text" id="wp-booking-manual-doc-number" placeholder="<?php esc_attr_e( 'Ej: 35123456', 'bookingfacil-reservas' ); ?>" class="wbf-style-02ebd812" />
+                                </div>
+                            </div>
+
+                            <div class="wp-booking-form-group wbf-style-b0473a88">
+                                <label for="wp-booking-manual-guest-name" class="wbf-style-465a5a4f"><?php esc_html_e( 'Nombre y Apellido *', 'bookingfacil-reservas' ); ?></label>
+                                <input type="text" id="wp-booking-manual-guest-name" required placeholder="<?php esc_attr_e( 'Ej: Juan Pérez', 'bookingfacil-reservas' ); ?>" class="wbf-style-2c952b56" />
+                            </div>
+
+                            <div class="wp-booking-form-group wbf-style-b0473a88">
+                                <label for="wp-booking-manual-guest-email" class="wbf-style-465a5a4f"><?php esc_html_e( 'Correo Electrónico *', 'bookingfacil-reservas' ); ?></label>
+                                <input type="email" id="wp-booking-manual-guest-email" required placeholder="<?php esc_attr_e( 'cliente@email.com', 'bookingfacil-reservas' ); ?>" class="wbf-style-2c952b56" />
+                            </div>
+
+                            <div class="wp-booking-form-group wbf-style-b0473a88">
+                                <label for="wp-booking-manual-guest-phone" class="wbf-style-465a5a4f"><?php esc_html_e( 'WhatsApp / Teléfono *', 'bookingfacil-reservas' ); ?></label>
+                                <input type="text" id="wp-booking-manual-guest-phone" required placeholder="<?php esc_attr_e( 'Ej: +54 9 11 1234-5678', 'bookingfacil-reservas' ); ?>" class="wbf-style-2c952b56" />
+                            </div>
+
+                            <div class="wp-booking-form-group wbf-style-b0473a88">
+                                <label for="wp-booking-manual-guest-notes" class="wbf-style-465a5a4f"><?php esc_html_e( 'Notas internas del Huésped', 'bookingfacil-reservas' ); ?></label>
+                                <textarea id="wp-booking-manual-guest-notes" rows="7" placeholder="<?php esc_attr_e( 'Preferencias, observaciones o requerimientos especiales...', 'bookingfacil-reservas' ); ?>" class="wbf-style-2c952b56 wp-booking-manual-notes"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- COLUMNA 2: ESTADÍA, COTIZACIÓN Y COBRO (DERECHA) -->
+                    <div class="wbf-style-2b7e07a2">
+                        
+                        <!-- Bloque 1: Estadía y Unidad -->
+                        <div class="wbf-style-11b6e5bc">
+                            <h3 class="wbf-style-46386530">🏠 <?php esc_html_e( 'Estadía y Unidad Habitacional', 'bookingfacil-reservas' ); ?></h3>
+                            
+                            <div class="wp-booking-form-row wbf-style-6e620cc0">
+                                <div class="wp-booking-form-group wbf-style-81ae5464">
+                                    <label for="wp-booking-manual-checkin" class="wbf-style-465a5a4f"><?php esc_html_e( 'Check-in (Llegada) *', 'bookingfacil-reservas' ); ?></label>
+                                    <input type="date" id="wp-booking-manual-checkin" required class="wbf-style-02ebd812" />
+                                </div>
+                                <div class="wp-booking-form-group wbf-style-81ae5464">
+                                    <label for="wp-booking-manual-checkout" class="wbf-style-465a5a4f"><?php esc_html_e( 'Check-out (Salida) *', 'bookingfacil-reservas' ); ?></label>
+                                    <input type="date" id="wp-booking-manual-checkout" required class="wbf-style-02ebd812" />
+                                </div>
+                            </div>
+
+                            <div class="wp-booking-form-row wbf-style-6e620cc0">
+                                <div class="wp-booking-form-group wbf-style-81ae5464">
+                                    <label for="wp-booking-manual-adults" class="wbf-style-465a5a4f"><?php esc_html_e( 'Adultos *', 'bookingfacil-reservas' ); ?></label>
+                                    <input type="number" id="wp-booking-manual-adults" min="1" value="2" required class="wbf-style-02ebd812" />
+                                </div>
+                                <div class="wp-booking-form-group wbf-style-81ae5464">
+                                    <label for="wp-booking-manual-children" class="wbf-style-465a5a4f"><?php esc_html_e( 'Niños', 'bookingfacil-reservas' ); ?></label>
+                                    <input type="number" id="wp-booking-manual-children" min="0" value="0" class="wbf-style-02ebd812" />
+                                </div>
+                            </div>
+
+                            <div class="wp-booking-form-group wbf-style-b0473a88">
+                                <label for="wp-booking-manual-unit-id" class="wbf-style-16fa3e7d"><?php esc_html_e( 'Tipo de Unidad Habitacional *', 'bookingfacil-reservas' ); ?></label>
+                                <select id="wp-booking-manual-unit-id" required class="wbf-style-48c62ea1">
+                                    <option value=""><?php esc_html_e( 'Seleccione una unidad...', 'bookingfacil-reservas' ); ?></option>
+                                </select>
+                            </div>
+
+                            <div class="wp-booking-form-row wbf-style-6e620cc0">
+                                <div class="wp-booking-form-group wbf-style-81ae5464">
+                                    <label for="wp-booking-manual-physical-unit" class="wbf-style-16fa3e7d"><?php esc_html_e( 'Asignar Unidad Física', 'bookingfacil-reservas' ); ?></label>
+                                    <select id="wp-booking-manual-physical-unit" class="wbf-style-02ebd812">
+                                        <option value=""><?php esc_html_e( 'Asignar más tarde (Automático)', 'bookingfacil-reservas' ); ?></option>
+                                    </select>
+                                </div>
+                                <div class="wp-booking-form-group wbf-style-81ae5464">
+                                    <label for="wp-booking-manual-quantity" class="wbf-style-465a5a4f"><?php esc_html_e( 'Cantidad de Unidades', 'bookingfacil-reservas' ); ?></label>
+                                    <input type="number" id="wp-booking-manual-quantity" min="1" value="1" required class="wbf-style-02ebd812" />
+                                </div>
+                            </div>
+
+                            <!-- Servicios Extras -->
+                            <div id="wp-booking-manual-services-wrapper" class="wp-booking-form-group wbf-style-b0473a88 wp-booking-hidden">
+                                <label class="wbf-style-465a5a4f"><?php esc_html_e( 'Servicios Extras Disponibles', 'bookingfacil-reservas' ); ?></label>
+                                <div id="wp-booking-manual-services-list" class="wp-booking-services-checkboxes-grid"></div>
+                            </div>
+
+                            <!-- Vista previa de cotización -->
+                            <div id="wp-booking-manual-quote-preview" class="wbf-style-6b3fcc8e">
+                                <div class="wp-booking-quote-empty-msg">
+                                    <?php esc_html_e( 'Selecciona fechas y unidad habitacional para cotizar automáticamente.', 'bookingfacil-reservas' ); ?>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bloque 2: Registro de Cobro Inicial -->
+                        <div class="wbf-style-11b6e5bc wbf-style-7002f9ca">
+                            <h3 class="wbf-style-46386530">💰 <?php esc_html_e( 'Cobro y Pago Inicial en Mostrador', 'bookingfacil-reservas' ); ?></h3>
+
+                            <div class="wp-booking-form-group wbf-style-b0473a88">
+                                <label for="wp-booking-manual-payment-mode" class="wbf-style-465a5a4f"><?php esc_html_e( 'Modalidad de Pago Inicial *', 'bookingfacil-reservas' ); ?></label>
+                                <select id="wp-booking-manual-payment-mode" class="wbf-style-48c62ea1">
+                                    <option value="full"><?php esc_html_e( '💵 Pago Total (Saldar estadía completa ahora)', 'bookingfacil-reservas' ); ?></option>
+                                    <option value="partial"><?php esc_html_e( '💳 Pago Parcial / Seña en mano (Dejar saldo pendiente)', 'bookingfacil-reservas' ); ?></option>
+                                    <option value="none"><?php esc_html_e( '⏳ Sin Pago Ahora (Cobrar al Check-out / Cuenta Corriente)', 'bookingfacil-reservas' ); ?></option>
+                                </select>
+                            </div>
+
+                            <div id="wp-booking-manual-payment-details-box">
+                                <div class="wp-booking-form-row wbf-style-6e620cc0">
+                                    <div class="wp-booking-form-group wbf-style-81ae5464">
+                                        <label for="wp-booking-manual-pay-amount" class="wbf-style-465a5a4f"><?php esc_html_e( 'Monto a Cobrar ($ ARS) *', 'bookingfacil-reservas' ); ?></label>
+                                        <input type="number" id="wp-booking-manual-pay-amount" step="0.01" min="0" placeholder="0.00" class="wbf-style-02ebd812" />
+                                    </div>
+                                    <div class="wp-booking-form-group wbf-style-81ae5464">
+                                        <label for="wp-booking-manual-pay-method" class="wbf-style-465a5a4f"><?php esc_html_e( 'Medio de Pago *', 'bookingfacil-reservas' ); ?></label>
+                                        <select id="wp-booking-manual-pay-method" class="wbf-style-02ebd812">
+                                            <option value="efectivo"><?php esc_html_e( 'Efectivo', 'bookingfacil-reservas' ); ?></option>
+                                            <option value="transferencia"><?php esc_html_e( 'Transferencia Bancaria', 'bookingfacil-reservas' ); ?></option>
+                                            <option value="tarjeta"><?php esc_html_e( 'Tarjeta / Débito (POS)', 'bookingfacil-reservas' ); ?></option>
+                                            <option value="mercadopago"><?php esc_html_e( 'Mercado Pago (QR/Link)', 'bookingfacil-reservas' ); ?></option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="wp-booking-form-row wbf-style-6e620cc0">
+                                    <div class="wp-booking-form-group wbf-style-81ae5464">
+                                        <label for="wp-booking-manual-pay-ref" class="wbf-style-465a5a4f"><?php esc_html_e( 'N° Comprobante / Referencia', 'bookingfacil-reservas' ); ?></label>
+                                        <input type="text" id="wp-booking-manual-pay-ref" placeholder="<?php esc_attr_e( 'Ej: Recibo 0014, Cupón POS...', 'bookingfacil-reservas' ); ?>" class="wbf-style-02ebd812" />
+                                    </div>
+                                    <div class="wp-booking-form-group wbf-style-81ae5464">
+                                        <label for="wp-booking-manual-pay-notes" class="wbf-style-465a5a4f"><?php esc_html_e( 'Notas del Cobro', 'bookingfacil-reservas' ); ?></label>
+                                        <input type="text" id="wp-booking-manual-pay-notes" placeholder="<?php esc_attr_e( 'Observaciones de pago...', 'bookingfacil-reservas' ); ?>" class="wbf-style-02ebd812" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="wbf-style-9eec4fd3 wp-booking-mt-20">
+                                <button type="submit" class="button button-primary button-large wp-booking-btn-success wbf-style-99e2ea18" id="wp-booking-manual-save-btn">
+                                    ✅ <?php esc_html_e( 'Confirmar y Crear Reserva', 'bookingfacil-reservas' ); ?>
+                                </button>
+                                <button type="button" class="button button-secondary button-large" id="wp-booking-manual-cancel-btn">
+                                    <?php esc_html_e( 'Cancelar', 'bookingfacil-reservas' ); ?>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </form>
         </div>
     </div>
     </div>

@@ -508,7 +508,7 @@
               }, function (errMsg) {
                 const statusDiv = document.getElementById('wp-booking-qr-status');
                 if (statusDiv) {
-                  statusDiv.innerHTML = `<span style="display:block; color:#b45309; background:#fffbeb; border:1px solid #fcd34d; border-radius:6px; padding:12px; margin-top:10px;">${f.escapeHtml(errMsg)}</span>`;
+                  statusDiv.innerHTML = `<span class="wp-booking-ic-446724fb">${f.escapeHtml(errMsg)}</span>`;
                 }
               });
             } else {

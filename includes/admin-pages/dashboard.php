@@ -191,8 +191,7 @@ function booking_facil_render_settings_page()
                                 </div>
                                 <?php if ($max_units !== null): ?>
                                     <div class="wbf-style-0b517b02">
-                                        <div
-                                            style="background:<?php echo $pct_units >= 90 ? '#ef4444' : 'var(--primary, #00b4b9)'; ?>; width: <?php echo esc_attr($pct_units); ?>%; height: 100%; border-radius: 4px;">
+                                        <div class="wp-booking-ic-8cb65d2d">
                                         </div>
                                     </div>
                                 <?php endif; ?>
@@ -207,8 +206,7 @@ function booking_facil_render_settings_page()
                                 </div>
                                 <?php if ($max_rooms !== null): ?>
                                     <div class="wbf-style-0b517b02">
-                                        <div
-                                            style="background:<?php echo $pct_rooms >= 90 ? '#ef4444' : 'var(--primary, #00b4b9)'; ?>; width: <?php echo esc_attr($pct_rooms); ?>%; height: 100%; border-radius: 4px;">
+                                        <div class="wp-booking-ic-6bcd080c">
                                         </div>
                                     </div>
                                 <?php endif; ?>
@@ -296,8 +294,7 @@ function booking_facil_render_settings_page()
                     </table>
 
                     <div class="wbf-style-194b571d">
-                        <a href="<?php echo esc_url(add_query_arg('force_check', '1')); ?>" class="button"
-                            style="width:100%; text-align:center; margin-bottom: 10px;">
+                        <a href="<?php echo esc_url(add_query_arg('force_check', '1')); ?>" class="button wp-booking-dash-sync-btn">>
                             🔄 <?php esc_html_e( 'Actualizar Estado / Sincronizar', 'bookingfacil-reservas' ); ?>
                         </a>
                     </div>
@@ -405,11 +402,11 @@ function booking_facil_render_settings_page()
                     $reset_nonce = wp_create_nonce('booking_facil_reset_license');
                     ?>
                     <?php if ($has_existing_license) : ?>
-                    <div class="wp-booking-saas-reset-license" style="margin-top: 15px; text-align: center;">
+                    <div class="wp-booking-saas-reset-license wp-booking-ic-b0e8f160">
                         <button type="button" id="wp-booking-saas-reset-license-btn" class="button button-secondary" data-nonce="<?php echo esc_attr($reset_nonce); ?>">
                             <?php esc_html_e('Reiniciar licencia', 'bookingfacil-reservas'); ?>
                         </button>
-                        <div id="wp-booking-saas-reset-feedback" class="wp-booking-saas-feedback" style="display: none;"></div>
+                        <div id="wp-booking-saas-reset-feedback" class="wp-booking-saas-feedback wp-booking-ic-f2892a2e"></div>
                     </div>
                     <?php endif; ?>
                 </div>
@@ -464,7 +461,7 @@ function booking_facil_render_settings_page()
                                         placeholder="<?php esc_attr_e( 'Ej. juan@gmail.com', 'bookingfacil-reservas' ); ?>"
                                         value="<?php echo esc_attr(booking_facil_get_email()); ?>"
                                         readonly
-                                        style="background-color: rgba(255,255,255,0.05); cursor: not-allowed;" />
+                                        class="wp-booking-readonly-input" />
                                     <p class="wbf-style-d9c9a75b">
                                         <?php esc_html_e( 'El correo de la licencia, es el que tienes actualmente por defecto en este wordpress.', 'bookingfacil-reservas' ); ?>
                                     </p>
@@ -530,7 +527,7 @@ function booking_facil_render_settings_page()
                                 </div>
 
                                 <div class="wp-booking-saas-form-row">
-                                    <div class="wp-booking-saas-form-group" style="flex:1">
+                                    <div class="wp-booking-saas-form-group wp-booking-ic-97445a8d">
                                         <label><?php esc_html_e( 'Tipo de documento *', 'bookingfacil-reservas' ); ?></label>
                                         <select id="wp-booking-saas-document-type" required>
                                             <option value="DNI" selected><?php esc_html_e( 'DNI', 'bookingfacil-reservas' ); ?></option>
@@ -538,7 +535,7 @@ function booking_facil_render_settings_page()
                                             <option value="CUIL"><?php esc_html_e( 'CUIL', 'bookingfacil-reservas' ); ?></option>
                                         </select>
                                     </div>
-                                    <div class="wp-booking-saas-form-group" style="flex:2">
+                                    <div class="wp-booking-saas-form-group wp-booking-ic-4b3de78f">
                                         <label><?php esc_html_e( 'Número de documento *', 'bookingfacil-reservas' ); ?></label>
                                         <input type="text" id="wp-booking-saas-document-number" required
                                             placeholder="<?php esc_attr_e( 'Ej. 30123456', 'bookingfacil-reservas' ); ?>" />
@@ -546,12 +543,12 @@ function booking_facil_render_settings_page()
                                 </div>
 
                                 <div class="wp-booking-saas-form-row">
-                                    <div class="wp-booking-saas-form-group" style="flex:1">
+                                    <div class="wp-booking-saas-form-group wp-booking-ic-97445a8d">
                                         <label><?php esc_html_e( 'Provincia *', 'bookingfacil-reservas' ); ?></label>
                                         <input type="text" id="wp-booking-saas-billing-province" required
                                             placeholder="<?php esc_attr_e( 'Ej. Córdoba', 'bookingfacil-reservas' ); ?>" />
                                     </div>
-                                    <div class="wp-booking-saas-form-group" style="flex:1">
+                                    <div class="wp-booking-saas-form-group wp-booking-ic-97445a8d">
                                         <label><?php esc_html_e( 'Localidad *', 'bookingfacil-reservas' ); ?></label>
                                         <input type="text" id="wp-booking-saas-billing-city" required
                                             placeholder="<?php esc_attr_e( 'Ej. Villa Carlos Paz', 'bookingfacil-reservas' ); ?>" />

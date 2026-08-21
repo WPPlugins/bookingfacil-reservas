@@ -21,6 +21,9 @@ require_once BOOKING_FACIL_PATH . 'includes/ajax-proxy.php';
 // 2b. Incluir el endpoint de test de credenciales de Mercado Pago
 require_once BOOKING_FACIL_PATH . 'includes/mp-test.php';
 
+// 2c. Incluir el módulo y pantalla de Pre-Check-in Online
+require_once BOOKING_FACIL_PATH . 'includes/precheckin-template.php';
+
 // 3. Incluir las vistas/páginas del panel de administración
 require_once BOOKING_FACIL_PATH . 'includes/admin-pages/dashboard.php';
 require_once BOOKING_FACIL_PATH . 'includes/admin-pages/units.php';
@@ -32,6 +35,7 @@ require_once BOOKING_FACIL_PATH . 'includes/admin-pages/subscription-payments.ph
 require_once BOOKING_FACIL_PATH . 'includes/admin-pages/reservations.php';
 require_once BOOKING_FACIL_PATH . 'includes/admin-pages/config.php';
 require_once BOOKING_FACIL_PATH . 'includes/admin-pages/guests.php';
+require_once BOOKING_FACIL_PATH . 'includes/admin-pages/passenger-book.php';
 require_once BOOKING_FACIL_PATH . 'includes/admin-pages/housekeeping.php';
 require_once BOOKING_FACIL_PATH . 'includes/admin-pages/coupons.php';
 require_once BOOKING_FACIL_PATH . 'includes/admin-pages/support.php';

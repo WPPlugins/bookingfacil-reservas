@@ -34,6 +34,9 @@ function booking_facil_render_guests_page()
                             <button type="button" id="wp-booking-guests-clear-btn" class="button wbf-style-8994b5d4"><?php esc_html_e( 'Limpiar', 'bookingfacil-reservas' ); ?></button>
                         </div>
                         <div class="wbf-style-13262f5a">
+                            <a href="<?php echo esc_url( admin_url( 'admin.php?page=booking-passenger-book' ) ); ?>" class="button wbf-style-928e7def wp-booking-text-nodecor">
+                                <span>📖</span> <?php esc_html_e( 'Libro Oficial de Pasajeros', 'bookingfacil-reservas' ); ?>
+                            </a>
                             <button type="button" class="button wbf-style-928e7def" id="wp-booking-guests-export-btn">
                                 <span>📊</span> <?php esc_html_e( 'Exportar a Excel', 'bookingfacil-reservas' ); ?>
                             </button>

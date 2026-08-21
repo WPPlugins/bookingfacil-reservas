@@ -85,6 +85,7 @@ function booking_facil_proxy_handler()
         'mp/oauth/connect',
         'mp/test',
         'guests',
+        'passenger-book',
         'housekeeping',
         'owner/payments',
         'owner/invoices',
@@ -93,6 +94,7 @@ function booking_facil_proxy_handler()
         'plans',
         'promocodes',
         'subscribe',
+        'public/precheckin',
     );
     $endpoint_matched = false;
     foreach ($allowed_endpoints as $allowed) {
@@ -108,18 +110,19 @@ function booking_facil_proxy_handler()
 
     // S6: Clasificación de endpoints públicos vs administrativos para control de acceso
     $is_public = false;
-    if ($method === 'GET' && $endpoint === 'properties') {
+    if ($method === 'GET' && ($endpoint === 'properties' || preg_match('/^public\/precheckin\/[a-zA-Z0-9_\-]+$/', $endpoint))) {
         $is_public = true;
     } elseif ($method === 'POST' && (
         $endpoint === 'bookings' ||
         $endpoint === 'bookings/check-quote' ||
-        preg_match('/^properties\/[0-9]+\/search$/', $endpoint)
+        preg_match('/^properties\/[0-9]+\/search$/', $endpoint) ||
+        preg_match('/^public\/precheckin\/[a-zA-Z0-9_\-]+$/', $endpoint)
     )) {
         $is_public = true;
     }
 
-    // Endpoints del proceso de activación/suscripción que no requieren api_key todavía.
-    $no_key_required = array('plans', 'promocodes/validate', 'subscribe');
+    // Endpoints del proceso de activación/suscripción o precheckin público que no requieren api_key todavía.
+    $no_key_required = array('plans', 'promocodes/validate', 'subscribe', 'public/precheckin');
 
     // Obtener credenciales desde opciones (nunca del cliente)
     $api_key = booking_facil_get_api_key();
@@ -185,7 +188,14 @@ function booking_facil_proxy_handler()
         $raw_body = file_get_contents('php://input');
         $body_data = json_decode($raw_body, true);
         if (!is_array($body_data)) {
-            $body_data = array();
+            $body_data = $_POST;
+            unset($body_data['action'], $body_data['_wpnonce'], $body_data['endpoint'], $body_data['method']);
+            if (isset($body_data['guests']) && is_string($body_data['guests'])) {
+                $decoded_guests = json_decode(wp_unslash($body_data['guests']), true);
+                if (is_array($decoded_guests)) {
+                    $body_data['guests'] = $decoded_guests;
+                }
+            }
         }
         $body_data = booking_facil_sanitize_proxy_value($body_data);
         if (!empty($api_key)) {
@@ -195,9 +205,19 @@ function booking_facil_proxy_handler()
         $args['body'] = wp_json_encode($body_data);
         $args['data_format'] = 'body';
     } elseif (in_array($method, array('POST', 'PUT', 'PATCH', 'DELETE'), true)) {
-        // Sanitizar body para endpoints de activación/suscripción.
+        // Sanitizar body para endpoints públicos o de activación/suscripción.
         $raw_body = file_get_contents('php://input');
         $body_data = json_decode($raw_body, true);
+        if (!is_array($body_data)) {
+            $body_data = $_POST;
+            unset($body_data['action'], $body_data['_wpnonce'], $body_data['endpoint'], $body_data['method']);
+            if (isset($body_data['guests']) && is_string($body_data['guests'])) {
+                $decoded_guests = json_decode(wp_unslash($body_data['guests']), true);
+                if (is_array($decoded_guests)) {
+                    $body_data['guests'] = $decoded_guests;
+                }
+            }
+        }
         if (is_array($body_data)) {
             $args['body'] = wp_json_encode(booking_facil_sanitize_proxy_value($body_data));
             $args['data_format'] = 'body';

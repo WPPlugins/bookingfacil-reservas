@@ -30,7 +30,7 @@
       const servicesIncluded = (unit.services || []).filter(s => Number(s.price) === 0);
       const servicesOptional = (unit.services || []).filter(s => Number(s.price) > 0);
       const galleryDotsHtml = images.length > 1 ? images.map((_, i) => `<button class="wp-booking-gallery-dot ${i === 0 ? 'active' : ''}" data-index="${i}"></button>`).join('') : '';
-      const galleryThumbsHtml = images.length > 1 ? images.map((img, i) => `<div class="wp-booking-gallery-thumb ${i === 0 ? 'active' : ''}" data-index="${i}" style="background-image:url('${f.escapeHtml(img)}')"></div>`).join('') : '';
+      const galleryThumbsHtml = images.length > 1 ? images.map((img, i) => `<div class="wp-booking-gallery-thumb ${i === 0 ? 'active' : ''}" data-index="${i}" data-bg="${f.escapeHtml(img)}"></div>`).join('') : '';
       const galleryNavHtml = images.length > 1 ? `<button class="wp-booking-gallery-nav wp-booking-gallery-prev">&#8249;</button>
          <button class="wp-booking-gallery-nav wp-booking-gallery-next">&#8250;</button>
          <div class="wp-booking-gallery-dots">${galleryDotsHtml}</div>` : '';
@@ -44,7 +44,7 @@
               </div>`).join('')}
           </div>
         </div>` : '';
-      const optionalHtml = servicesOptional.length > 0 ? `<div style="margin-top: ${servicesIncluded.length > 0 ? '16px' : '0'};">
+      const optionalHtml = servicesOptional.length > 0 ? `<div class="wp-booking-optional-section" data-mt="${servicesIncluded.length > 0 ? '16px' : '0'}">
           <h4 class="wbf-style-2faf3d2c">➕ Servicios Opcionales</h4>
           <div class="wp-booking-services-grid">
             ${servicesOptional.map(s => {
@@ -52,7 +52,7 @@
         const priceStr = f.formatMoney(priceNum);
         const chargeType = s.chargeType || 'per_stay';
         let suffix = ' (único)';
-        if (chargeType === 'per_night') suffix = ' / noche';else if (chargeType === 'per_guest') suffix = ' / huésped';else if (chargeType === 'per_guest_per_night') suffix = ' / huésped / noche';
+        if (chargeType === 'per_night') suffix = ' / noche'; else if (chargeType === 'per_guest') suffix = ' / huésped'; else if (chargeType === 'per_guest_per_night') suffix = ' / huésped / noche';
         return `<label class="wp-booking-service-item-optional" data-price="${priceNum}" data-name="${f.escapeHtml(s.name)}">
                       <input type="checkbox" class="wp-booking-service-checkbox" value="${priceNum}" data-name="${f.escapeHtml(s.name)}" data-charge-type="${chargeType}" />
                       <span>${f.escapeHtml(s.name)}</span>
@@ -77,7 +77,7 @@
         <div class="wp-booking-detail-layout">
           <div class="wp-booking-detail-left">
             <div class="wp-booking-gallery" id="wp-booking-gallery-${unit.id}">
-              <div class="wp-booking-gallery-main" id="wp-booking-gallery-main" style="background-image:url('${f.escapeHtml(images[0])}');height:100%;"></div>
+              <div class="wp-booking-gallery-main" id="wp-booking-gallery-main" data-main-bg="${f.escapeHtml(images[0])}"></div>
               ${galleryNavHtml}
             </div>
             ${images.length > 1 ? `<div class="wp-booking-gallery-thumbnails" id="wp-booking-gallery-thumbs">${galleryThumbsHtml}</div>` : ''}
@@ -191,6 +191,17 @@
         searchWrapper.appendChild(detailContainer);
       }
       detailContainer.innerHTML = detailHtml;
+      const mainGallery = detailContainer.querySelector('#wp-booking-gallery-main');
+      if (mainGallery) {
+        mainGallery.style.backgroundImage = "url('" + mainGallery.dataset.mainBg + "')";
+        mainGallery.style.height = '100%';
+      }
+      detailContainer.querySelectorAll('.wp-booking-gallery-thumb').forEach(el => {
+        el.style.backgroundImage = "url('" + el.dataset.bg + "')";
+      });
+      detailContainer.querySelectorAll('.wp-booking-optional-section').forEach(el => {
+        el.style.marginTop = el.dataset.mt;
+      });
       detailContainer.style.display = 'block';
       detailContainer.scrollIntoView({
         behavior: 'smooth',
@@ -224,7 +235,7 @@
                 }
               }
             });
-          } catch (e) {}
+          } catch (e) { }
         } else if (cfg.turnstile_sitekey) {
           setTimeout(initTurnstile, 300);
         }
@@ -558,7 +569,7 @@
                       colorLight: '#ffffff',
                       correctLevel: QRCode.CorrectLevel.H
                     });
-                  } else {}
+                  } else { }
                   f.pollBookingStatus(data.booking_id, function (booking) {
                     const currentUrl = new URL(window.location.href);
                     currentUrl.searchParams.set('booking_status', 'success');
@@ -570,7 +581,7 @@
                   }, function (errMsg) {
                     const statusDiv = document.getElementById('wp-booking-detail-qr-status');
                     if (statusDiv) {
-                      statusDiv.innerHTML = `<span style="display:block; color:#b45309; background:#fffbeb; border:1px solid #fcd34d; border-radius:6px; padding:12px; margin-top:10px;">${f.escapeHtml(errMsg)}</span>`;
+                      statusDiv.innerHTML = `<span class="wp-booking-ic-446724fb">${f.escapeHtml(errMsg)}</span>`;
                     }
                   });
                 } else {

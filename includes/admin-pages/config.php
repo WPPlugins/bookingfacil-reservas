@@ -493,13 +493,13 @@ function booking_facil_render_config_page()
                                         <label for="booking_facil_latitude" class="wbf-style-e52e7d27"><?php esc_html_e( 'Latitud', 'bookingfacil-reservas' ); ?></label>
                                         <input name="booking_facil_latitude" type="number" step="any"
                                             id="booking_facil_latitude" value="<?php echo esc_attr($latitude); ?>"
-                                            placeholder="<?php esc_attr_e( 'Ej: -31.9774', 'bookingfacil-reservas' ); ?>" style="width:150px;" />
+                                            placeholder="<?php esc_attr_e( 'Ej: -31.9774', 'bookingfacil-reservas' ); ?>" class="wp-booking-coord-input" />
                                     </div>
                                     <div>
                                         <label for="booking_facil_longitude" class="wbf-style-e52e7d27"><?php esc_html_e( 'Longitud', 'bookingfacil-reservas' ); ?></label>
                                         <input name="booking_facil_longitude" type="number" step="any"
                                             id="booking_facil_longitude" value="<?php echo esc_attr($longitude); ?>"
-                                            placeholder="<?php esc_attr_e( 'Ej: -64.5621', 'bookingfacil-reservas' ); ?>" style="width:150px;" />
+                                            placeholder="<?php esc_attr_e( 'Ej: -64.5621', 'bookingfacil-reservas' ); ?>" class="wp-booking-coord-input" />
                                     </div>
                                 </div>
                                 <p class="description wbf-style-68a09f73">
@@ -516,10 +516,11 @@ function booking_facil_render_config_page()
                                     <input name="booking_facil_property_image" type="url"
                                         id="booking_facil_property_image"
                                         value="<?php echo esc_attr($property_image); ?>" class="large-text"
-                                        placeholder="/wp-content/uploads/portada.jpg" style="width: 100%;" required />
+                                        placeholder="/wp-content/uploads/portada.jpg" class="large-text wp-booking-input-full" required />
                                     <button type="button" class="button wbf-style-4d796ca2" id="wp-booking-select-property-image-btn">🖼️ <?php esc_html_e( 'Seleccionar de la Biblioteca', 'bookingfacil-reservas' ); ?></button>
                                     <div id="wp-booking-property-image-preview"
-                                        style="width: 200px; height: 130px; border-radius: 4px; border: 1px solid #ccd0d4; background-size: cover; background-position: center; display: <?php echo !empty($property_image) ? 'block' : 'none'; ?>; background-image: url('<?php echo esc_url($property_image); ?>');">
+                                        class="wp-booking-prop-image-preview <?php echo empty($property_image) ? 'wp-booking-hidden' : ''; ?>"
+                                        style="background-image: url('<?php echo esc_url($property_image); ?>');">
                                     </div>
                                 </div>
                                 <p class="description wbf-style-68a09f73">
@@ -548,12 +549,12 @@ function booking_facil_render_config_page()
                                 <div>
                                     <label class="wbf-style-84d4f52a"><?php esc_html_e( 'Título del Paso *', 'bookingfacil-reservas' ); ?></label>
                                     <input type="text" name="step_title[]" value="<?php echo esc_attr($step['title']); ?>"
-                                        style="width:100%;" required />
+                                        class="wp-booking-input-full" required />
                                 </div>
                                 <div>
                                     <label class="wbf-style-84d4f52a"><?php esc_html_e( 'Enlace Opcional (URL)', 'bookingfacil-reservas' ); ?></label>
                                     <input type="url" name="step_link[]" value="<?php echo esc_url($step['link']); ?>"
-                                        style="width:100%;" placeholder="URL de enlace" />
+                                        class="wp-booking-input-full" placeholder="URL de enlace" />
                                 </div>
                             </div>
                             <div>

@@ -1620,3 +1620,76 @@
     transform: rotate(360deg);
   }
 }
+
+/* Inline styles cleanup */
+.wp-booking-price-input {
+  width: 120px;
+  padding: 8px 12px;
+  border: 1px solid #dcdcde;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.wp-booking-filter-checkbox {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: #00b4b9;
+}
+
+.wp-booking-card-image {
+  position: relative;
+}
+
+.wp-booking-ic-446724fb {
+  display: block;
+  color: #b45309;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: 6px;
+  padding: 12px;
+  margin-top: 10px;
+}
+
+.wp-booking-ic-5295074d {
+  display: none;
+  margin-top: 12px;
+  padding: 16px;
+  background: #f7f9fa;
+  border: 1px solid #e2e4e7;
+  border-radius: 8px;
+}
+
+.wp-booking-ic-b8b3850a {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--wp-booking-text-light);
+}
+
+.wp-booking-ic-c249bc7e {
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: var(--wp-booking-text-dark);
+}
+
+.wp-booking-ic-c8be1ccb {
+  display: none;
+}
+
+.wp-booking-ic-cc3adefa {
+  background: ' . esc_attr( $atts[' card_background'] ) . ';
+}
+
+.wp-booking-ic-e2fbdeee {
+  border: 1px solid #dcdcde;
+  padding: 6px;
+  <?php echo esc_attr($debug_inventory > 0 ? 'color: #008489; font-weight: 700;' : 'color: #b32d2e;');
+  ?>;
+}
+
+.wp-booking-ic-ffdd6e48 {
+  border: 1px solid #dcdcde;
+  padding: 6px;
+  <?php echo esc_attr($debug_price > 0 ? 'color: #008489; font-weight: 700;' : 'color: #b32d2e;');
+  ?>;
+}

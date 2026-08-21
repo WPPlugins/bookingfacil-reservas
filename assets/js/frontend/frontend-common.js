@@ -355,9 +355,9 @@ window.bookingFacilFrontend.renderPaymentOptions = function (basePrice, containe
   if (paymentSettings.transferencia && paymentSettings.transferencia.enabled && paymentSettings.transferencia.instructions) {
     const instructions = window.bookingFacilFrontend.escapeHtml(paymentSettings.transferencia.instructions).replace(/\n/g, '<br>');
     bankDetailsHtml = `
-      <div class="wp-booking-bank-details" style="display:none; margin-top:12px; padding:16px; background:#f7f9fa; border:1px solid #e2e4e7; border-radius:8px;">
-        <h4 style="margin:0 0 10px; font-size:15px; color:var(--wp-booking-text-dark);">🏦 Datos bancarios para transferir</h4>
-        <div style="font-size:14px; line-height:1.6; color:var(--wp-booking-text-light);">${instructions}</div>
+      <div class="wp-booking-bank-details wp-booking-ic-5295074d">
+        <h4 class="wp-booking-ic-c249bc7e">🏦 Datos bancarios para transferir</h4>
+        <div class="wp-booking-ic-b8b3850a">${instructions}</div>
       </div>
     `;
   }

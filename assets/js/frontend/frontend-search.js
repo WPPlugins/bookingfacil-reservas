@@ -62,7 +62,7 @@
           searchCheckout.value = searchDatesFp.formatDate(searchDatesFp.selectedDates[1], 'Y-m-d');
         }
       }
-    } else {}
+    } else { }
     const searchForm = document.getElementById('wp-booking-search-form');
     const searchResultsDiv = document.getElementById('wp-booking-search-results');
     const searchWrapper = document.getElementById('wp-booking-search-wrapper');
@@ -182,7 +182,7 @@
             const priceMeta = hasPrice ? `<small class="wbf-style-611f81d0">Total · ${nights} noche(s) · ${checkinFmt}→${checkoutFmt}</small>` : '';
             html += `
               <div class="wp-booking-card wbf-style-58aba575" data-unit-index="${allUnits.indexOf(unit)}">
-                <div class="wp-booking-card-image" style="background-image:url('${f.escapeHtml(thumb)}');position:relative;">
+                <div class="wp-booking-card-image" data-thumb="${f.escapeHtml(thumb)}">
                   ${unit.video_url ? '<span class="wbf-style-4aef0ccf">🎥 Video</span>' : ''}
                 </div>
                 <div class="wp-booking-card-content">
@@ -204,6 +204,9 @@
             `;
           });
           searchResultsDiv.innerHTML = html;
+          searchResultsDiv.querySelectorAll('.wp-booking-card-image').forEach(el => {
+            el.style.backgroundImage = "url('" + el.dataset.thumb + "')";
+          });
           const gridModifier = allUnits.length === 1 ? 'wp-booking-grid--1' : allUnits.length === 2 ? 'wp-booking-grid--2' : 'wp-booking-grid--many';
           searchResultsDiv.classList.remove('wp-booking-grid--1', 'wp-booking-grid--2', 'wp-booking-grid--many');
           searchResultsDiv.classList.add(gridModifier);
@@ -220,7 +223,7 @@
               const unit = allUnits[idx];
               if (unit && typeof window.bookingFacilRenderDetailView === 'function') {
                 window.bookingFacilRenderDetailView(unit, allUnits);
-              } else {}
+              } else { }
             });
           });
         }).catch(err => {

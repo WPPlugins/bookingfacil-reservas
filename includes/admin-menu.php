@@ -66,6 +66,16 @@ function booking_facil_add_admin_menu()
         'booking-guests',
         'booking_facil_render_guests_page'
     );
+
+    // Submenú: Libro de Pasajeros (Ley 18.828)
+    add_submenu_page(
+        'bookingfacil-reservas',
+        __('Libro de Pasajeros (Ley 18.828)', 'bookingfacil-reservas'),
+        __('Libro de Pasajeros', 'bookingfacil-reservas'),
+        'manage_options',
+        'booking-passenger-book',
+        'booking_facil_render_passenger_book_page'
+    );
  
     // Submenú: Limpieza (Housekeeping)
     add_submenu_page(
@@ -332,6 +342,7 @@ function booking_facil_admin_assets($hook)
 
     wp_localize_script('booking-facil-admin-common', 'bookingFacilConfig', array(
         'ajax_url' => admin_url('admin-ajax.php'),
+        'site_url' => home_url('/'),
         'proxy_nonce' => wp_create_nonce('booking_facil_proxy_nonce'),
         'mp_test_nonce' => wp_create_nonce('booking_facil_mp_test_nonce'),
         'save_global_services_nonce' => wp_create_nonce('booking_facil_save_global_services_nonce'),
@@ -375,6 +386,15 @@ function booking_facil_admin_assets($hook)
             array(),
             '0.18.5',
             true
+        );
+    } elseif (strpos($hook, 'booking-passenger-book') !== false) {
+        $screen_script = 'assets/js/admin/admin-passenger-book.js';
+        $screen_handle = 'booking-facil-admin-passenger-book';
+        wp_enqueue_style(
+            'booking-facil-admin-passenger-book-style',
+            BOOKING_FACIL_URL . 'assets/css/admin/admin-passenger-book.css',
+            array('booking-facil-admin-common-style'),
+            $admin_asset_ver
         );
     } elseif (strpos($hook, 'booking-housekeeping') !== false) {
         $screen_script = 'assets/js/admin/admin-housekeeping.js';

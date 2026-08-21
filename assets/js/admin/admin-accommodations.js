@@ -22,6 +22,17 @@ document.addEventListener('DOMContentLoaded', function () {
   const priceOccupancyEnabledCheckbox = document.getElementById('wp-booking-prop-price-occupancy-enabled');
   const occupancyDetailsContainer = document.getElementById('wp-booking-prop-occupancy-details');
   const baseGuestsInput = document.getElementById('wp-booking-prop-base-guests');
+  const occupancyHelpBtn = document.getElementById('wp-booking-occupancy-help-btn');
+  const occupancyHelpCard = document.getElementById('wp-booking-occupancy-help-card');
+
+  if (occupancyHelpBtn && occupancyHelpCard) {
+    occupancyHelpBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      const isHidden = occupancyHelpCard.style.display === 'none' || occupancyHelpCard.style.display === '';
+      occupancyHelpCard.style.display = isHidden ? 'block' : 'none';
+      occupancyHelpBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+    });
+  }
 
   // Pausar unidad
   const isPausedCheckbox = document.getElementById('wp-booking-prop-is-paused');
@@ -328,6 +339,8 @@ document.addEventListener('DOMContentLoaded', function () {
           occupancyDetailsContainer.style.display = 'none';
         }
         if (baseGuestsInput) baseGuestsInput.value = 2;
+        if (occupancyHelpCard) occupancyHelpCard.style.display = 'none';
+        if (occupancyHelpBtn) occupancyHelpBtn.setAttribute('aria-expanded', 'false');
 
         // Resetear reglas de reserva e iCal
         const minNightsInput = document.getElementById('wp-booking-prop-min-nights');
@@ -388,7 +401,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         </div>
                         ${hasUnitsLimit ? `
                         <div class="wp-booking-limit-bar-bg">
-                            <div class="wp-booking-limit-bar-fill ${unitsBarColorClass}" style="width: ${pctUnits}%"></div>
+                            <div class="wp-booking-limit-bar-fill ${unitsBarColorClass}" data-width="${pctUnits}"></div>
                         </div>
                         ` : ''}
                         <span class="wp-booking-limit-remaining">${unitsRemainingText}</span>
@@ -400,7 +413,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         </div>
                         ${hasRoomsLimit ? `
                         <div class="wp-booking-limit-bar-bg">
-                            <div class="wp-booking-limit-bar-fill ${roomsBarColorClass}" style="width: ${pctRooms}%"></div>
+                            <div class="wp-booking-limit-bar-fill ${roomsBarColorClass}" data-width="${pctRooms}"></div>
                         </div>
                         ` : ''}
                         <span class="wp-booking-limit-remaining">${roomsRemainingText}</span>
@@ -409,6 +422,9 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
         `;
     bannerContainer.style.display = 'block';
+    bannerContainer.querySelectorAll('.wp-booking-limit-bar-fill').forEach(el => {
+      el.style.width = el.dataset.width + '%';
+    });
   }
   function loadAccommodations() {
     const container = document.getElementById('wp-booking-accommodations-list');
@@ -464,16 +480,16 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         const maxText = maxN ? `${maxN} noc.` : 'Sin límite';
         const rulesCellHtml = `
-                        <div style="font-size:11px;line-height:1.5;color:#e4e4e7;">
+                        <div class="wp-booking-ic-8dc3f546">
                             <div>🌙 <strong>Estadía:</strong> ${minN} a ${maxText}</div>
                             <div>🧹 <strong>Buffer:</strong> ${bufD} día(s)</div>
-                            <div>📅 <strong>Ingreso:</strong> <span style="color:#00b4b9;">${checkinDaysText}</span></div>
+                            <div>📅 <strong>Ingreso:</strong> <span class="wp-booking-ic-f4d594cb">${checkinDaysText}</span></div>
                         </div>
                     `;
-        const pausedBadge = unit.is_paused ? '<span style="display:inline-block;padding:2px 8px;background:#f97316;color:#fff;border-radius:12px;font-size:11px;margin-left:6px;">Pausada</span>' : '';
+        const pausedBadge = unit.is_paused ? '<span class="wp-booking-ic-d078a16d">Pausada</span>' : '';
         const tr = document.createElement('tr');
         tr.innerHTML = `
-                        <td><div class="wp-booking-prop-thumbnail" style="background-image: url('${thumb}');"></div></td>
+                        <td><div class="wp-booking-prop-thumbnail" data-thumb="${thumb}"></div></td>
                         <td><strong>${unit.name}</strong>${pausedBadge}<br><small class="wbf-style-9d42f9c2">${unit.description.substring(0, 80)}...</small></td>
                         <td>${unit.capacity.adults} adultos, ${unit.capacity.children} niños</td>
                         <td>${rulesCellHtml}</td>
@@ -486,6 +502,9 @@ document.addEventListener('DOMContentLoaded', function () {
                             </div>
                         </td>
                     `;
+        tr.querySelectorAll('[data-thumb]').forEach(el => {
+          el.style.backgroundImage = "url('" + el.dataset.thumb + "')";
+        });
         container.appendChild(tr);
       });
       registerUnitActions(units);
@@ -710,7 +729,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const saveBtnOriginalHtml = savePropBtn ? savePropBtn.innerHTML : '';
       if (savePropBtn) {
         savePropBtn.disabled = true;
-        savePropBtn.innerHTML = '<span class="wp-booking-admin-spinner" style="margin-left:0;margin-right:8px;border-top-color:#fff;"></span> Guardando...';
+        savePropBtn.innerHTML = '<span class="wp-booking-admin-spinner wp-booking-ic-067f5e23"></span> Guardando...';
       }
       if (feedbackProp) {
         feedbackProp.className = 'wp-booking-admin-feedback';

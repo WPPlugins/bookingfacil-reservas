@@ -29,7 +29,7 @@ function booking_facil_render_payments_page()
             <div id="wp-booking-missing-wpurl-warning" class="wbf-style-4e9bc154">
                 <strong>⚠️ <?php esc_html_e( 'URL del sitio web no configurada', 'bookingfacil-reservas' ); ?></strong><br>
                 <?php esc_html_e( 'Para poder cobrar con Mercado Pago o Transferencia, necesitás configurar la URL de tu WordPress en la propiedad.', 'bookingfacil-reservas' ); ?>
-                <a href="<?php echo esc_url( admin_url('admin.php?page=booking-config') ); ?>" style="color: #fca5a5; text-decoration: underline;"><?php esc_html_e( 'Ir a Configuración de la propiedad', 'bookingfacil-reservas' ); ?></a>.
+                <a href="<?php echo esc_url( admin_url('admin.php?page=booking-config') ); ?>" class="wp-booking-warning-link"><?php esc_html_e( 'Ir a Configuración de la propiedad', 'bookingfacil-reservas' ); ?></a>.
             </div>
  
             <?php if ( isset( $_GET['mp_connected'] ) && '1' === sanitize_text_field( wp_unslash( $_GET['mp_connected'] ) ) ) : ?>

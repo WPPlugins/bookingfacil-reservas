@@ -30,7 +30,7 @@ function booking_facil_render_subscription_payments_page()
 
         <div class="wp-booking-saas-loading" id="wp-booking-subscription-payments-loading"><?php esc_html_e( 'Cargando pagos...', 'bookingfacil-reservas' ); ?></div>
 
-        <div id="wp-booking-subscription-payments-table-wrap" style="display: none;">
+        <div id="wp-booking-subscription-payments-table-wrap" class="wp-booking-ic-f2892a2e">
             <table class="wp-list-table widefat fixed striped" id="wp-booking-subscription-payments-table">
                 <thead>
                     <tr>
@@ -46,7 +46,7 @@ function booking_facil_render_subscription_payments_page()
             </table>
         </div>
 
-        <div id="wp-booking-subscription-payments-empty" class="wp-booking-saas-empty-state" style="display: none;">
+        <div id="wp-booking-subscription-payments-empty" class="wp-booking-saas-empty-state wp-booking-ic-f2892a2e">
             <h3><?php esc_html_e( 'Aún no ves tus pagos registrados', 'bookingfacil-reservas' ); ?></h3>
             <p><?php esc_html_e( 'Si ya realizaste un pago en Mercado Pago, hacé clic en el botón para sincronizar tus pagos y solicitar la factura ARCA.', 'bookingfacil-reservas' ); ?></p>
             <div class="wp-booking-empty-actions">

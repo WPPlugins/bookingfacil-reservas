@@ -120,11 +120,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     `;
         } else if (inv.status === 'error') {
           invoiceCell = '<span class="wp-booking-invoice-badge error">Error al generar factura</span>';
-          actionsCell = `<a href="admin.php?page=booking-support" class="wp-booking-saas-btn-primary" style="font-size:12px; padding: 5px 10px;">Reportar a soporte</a>`;
+          actionsCell = `<a href="admin.php?page=booking-support" class="wp-booking-saas-btn-primary wp-booking-ic-7e70762e">Reportar a soporte</a>`;
         }
       } else {
         invoiceCell = '<span class="wp-booking-invoice-badge pending">Factura no generada</span>';
-        actionsCell = `<a href="admin.php?page=booking-support" class="wp-booking-saas-btn-primary" style="font-size:12px; padding: 5px 10px;">Reportar a soporte</a>`;
+        actionsCell = `<a href="admin.php?page=booking-support" class="wp-booking-saas-btn-primary wp-booking-ic-7e70762e">Reportar a soporte</a>`;
       }
       tr.innerHTML = `
                 <td>${formatDate(p.paymentDate)}</td>

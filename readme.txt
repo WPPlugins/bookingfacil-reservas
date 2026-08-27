@@ -4,7 +4,7 @@ Tags: booking, reservations, accommodation, payments, saas
 Requires at least: 5.8
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.2.15
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,13 @@ This plugin connects to the following external services:
 
 == Changelog ==
 
+= 1.3.0 =
+* Added support for multiple notification and contact email addresses in Settings.
+* Added dedicated Mercado Pago email field, decoupling gateway payouts from notification emails.
+* Added manual occupant/passenger registration without prior reservations in Passenger Book (ideal for campsites, parcel rentals, and direct guests).
+* Fixed date modification panel display toggle in admin reservation modal.
+* Added passengers endpoint to administrative proxy whitelist.
+
 = 1.2.15 =
 * Added booking-specific passenger records (BookingGuest) to support Argentina's Ley 18.828 passenger book requirements.
 * Added admin occupant management in the reservation modal.
@@ -111,6 +118,9 @@ This plugin connects to the following external services:
 * Responsive layout improvements for accommodation cards.
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+* Adds manual passenger registration for campsites/parcels, multiple notification emails, dedicated Mercado Pago email setting, and reservation modal UI fixes.
 
 = 1.2.15 =
 * Adds passenger/occupant registration, pre-check-in, and passenger book reporting to comply with local lodging regulations.

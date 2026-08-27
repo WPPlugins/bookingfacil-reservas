@@ -235,3 +235,106 @@
 .wp-booking-pb-small {
     font-size: 11px;
 }
+
+.wp-booking-pb-add-btn {
+    background: #0284c7 !important;
+    border-color: #0284c7 !important;
+    color: #ffffff !important;
+    font-weight: 600;
+    padding: 6px 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.wp-booking-pb-add-btn:hover {
+    background: #0369a1 !important;
+    border-color: #0369a1 !important;
+}
+
+.wp-booking-pb-manual-badge {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+    margin-left: 4px;
+}
+
+.wp-booking-pb-th-actions {
+    text-align: center;
+    width: 90px;
+}
+
+.wp-booking-pb-cell-actions {
+    text-align: center;
+    white-space: nowrap;
+}
+
+.wp-booking-pb-btn-action {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #d4d4d8;
+    padding: 4px 7px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.2s;
+}
+
+.wp-booking-pb-btn-action:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+.wp-booking-pb-btn-delete:hover {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: #ef4444;
+    color: #f87171;
+}
+
+/* Modal Styles */
+.wp-booking-pb-modal-card {
+    max-width: 800px !important;
+    width: 95% !important;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.wp-booking-pb-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 12px;
+}
+
+.wp-booking-pb-form-minor-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.wp-booking-checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.wp-booking-mt-10 {
+    margin-top: 10px;
+}
+
+.wp-booking-modal-actions-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 15px;
+}

@@ -183,7 +183,8 @@ function booking_facil_render_unavailable_message( $admin_note = '' ) {
 
     $message = sprintf( 'Hola, me interesa consultar disponibilidad y tarifas en %s.', sanitize_text_field( $property_name ) );
     $whatsapp_url = $whatsapp_number ? 'https://wa.me/' . $whatsapp_number . '?text=' . rawurlencode( $message ) : '';
-    $email_url    = $contact_email ? 'mailto:' . $contact_email . '?subject=' . rawurlencode( 'Consulta de disponibilidad' ) : '';
+    $clean_mailto = preg_replace( '/\s+/', '', (string) $contact_email );
+    $email_url    = $clean_mailto ? 'mailto:' . $clean_mailto . '?subject=' . rawurlencode( 'Consulta de disponibilidad' ) : '';
 
     $html = '<div class="wp-booking-unavailable">';
     $html .= '<div class="wp-booking-unavailable__icon">🔒</div>';

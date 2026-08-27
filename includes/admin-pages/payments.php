@@ -17,7 +17,7 @@ function booking_facil_render_payments_page()
 
     $saved_api_key = booking_facil_get_api_key();
     $api_data = booking_facil_check_api_status($saved_api_key, true);
-    $owner_contact_email = (!empty($api_data['contact_email'])) ? $api_data['contact_email'] : booking_facil_get_contact_email();
+    $owner_mp_email = (!empty($api_data['mp_email'])) ? $api_data['mp_email'] : booking_facil_get_mp_email();
     ?>
     <div class="wrap wp-booking-admin-wrap wp-booking-saas-container"> 
          <h1 class="wp-booking-admin-title">💳 <?php esc_html_e( 'Métodos de Pago', 'bookingfacil-reservas' ); ?></h1>
@@ -220,17 +220,19 @@ function booking_facil_render_payments_page()
 
                                 <div id="wp-booking-mp-oauth-section" class="wbf-style-07c308b0">
                                     <div id="wp-booking-mp-oauth-disconnected" class="wbf-style-224b51a7">
-                                        <button type="button" id="wp-booking-mp-connect-btn" class="button button-primary wbf-style-e163c751" data-contact-email="<?php echo esc_attr( $owner_contact_email ); ?>">
-                                              🔗 <?php esc_html_e( 'Conectar con Mercado Pago', 'bookingfacil-reservas' ); ?>
+                                        <button type="button" id="wp-booking-mp-connect-btn" class="button button-primary wbf-style-e163c751" data-mp-email="<?php echo esc_attr( $owner_mp_email ); ?>">
+                                               🔗 <?php esc_html_e( 'Conectar con Mercado Pago', 'bookingfacil-reservas' ); ?>
                                         </button>
                                         
                                         <div class="wbf-own-notice wbf-mp-contact-notice" id="wp-booking-mp-contact-email-notice">
+                                            <?php if ( ! empty( $owner_mp_email ) ) : ?>
                                             <p>
-                                                <?php esc_html_e( 'Al conectar con Mercado Pago se usará el e-mail de contacto registrado en tu licencia:', 'bookingfacil-reservas' ); ?>
-                                                <strong id="wp-booking-mp-contact-email-display"><?php echo esc_html( $owner_contact_email ); ?></strong>
+                                                <?php esc_html_e( 'E-mail de Mercado Pago registrado:', 'bookingfacil-reservas' ); ?>
+                                                <strong id="wp-booking-mp-contact-email-display"><?php echo esc_html( $owner_mp_email ); ?></strong>
                                             </p>
+                                            <?php endif; ?>
                                             <p>
-                                                <?php esc_html_e( 'Si ese no es el e-mail de tu cuenta de Mercado Pago, actualizalo en Configuración antes de continuar.', 'bookingfacil-reservas' ); ?>
+                                                <?php esc_html_e( 'Al conectar con Mercado Pago se autorizará a Booking Fácil para cobrar en tu cuenta. Podés configurar o cambiar el e-mail en Configuración.', 'bookingfacil-reservas' ); ?>
                                                 <a href="<?php echo esc_url( admin_url( 'admin.php?page=booking-config' ) ); ?>"><?php esc_html_e( 'Ir a Configuración', 'bookingfacil-reservas' ); ?></a>.
                                             </p>
                                         </div>

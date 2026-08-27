@@ -25,8 +25,178 @@ document.addEventListener('DOMContentLoaded', function () {
   const statMinors = document.getElementById('wp-booking-pb-stat-minors');
   const statBookings = document.getElementById('wp-booking-pb-stat-bookings');
 
-  let currentPassengersData = [];
-  let currentEstablishment = null;
+  const modal = document.getElementById('wp-booking-pb-modal');
+  const modalForm = document.getElementById('wp-booking-pb-modal-form');
+  const modalTitle = document.getElementById('wp-booking-pb-modal-title');
+  const addBtn = document.getElementById('wp-booking-pb-add-btn');
+  const modalCloseBtn = document.getElementById('wp-booking-pb-modal-close');
+  const modalCancelBtn = document.getElementById('wp-booking-pb-modal-cancel');
+  const isMinorCheckbox = document.getElementById('wp-booking-pb-is-minor');
+  const relationshipGroup = document.getElementById('wp-booking-pb-relationship-group');
+
+  function openCreateModal() {
+    if (!modal) return;
+    if (modalForm) modalForm.reset();
+    const idInput = document.getElementById('wp-booking-pb-id');
+    if (idInput) idInput.value = '';
+    if (modalTitle) modalTitle.innerHTML = '➕ Asentar Pasajero en Libro Oficial';
+
+    const checkinInput = document.getElementById('wp-booking-pb-checkin');
+    if (checkinInput) {
+      checkinInput.value = new Date().toISOString().split('T')[0];
+    }
+    const countryInput = document.getElementById('wp-booking-pb-country');
+    if (countryInput) countryInput.value = 'Argentina';
+    const nationalityInput = document.getElementById('wp-booking-pb-nationality');
+    if (nationalityInput) nationalityInput.value = 'Argentina';
+
+    if (relationshipGroup) relationshipGroup.style.display = 'none';
+
+    modal.style.display = 'flex';
+  }
+
+  function openEditModal(p) {
+    if (!modal || !p) return;
+    if (modalForm) modalForm.reset();
+    if (modalTitle) modalTitle.innerHTML = '✏️ Editar Pasajero del Libro Oficial';
+
+    const idInput = document.getElementById('wp-booking-pb-id');
+    if (idInput) idInput.value = p.id || '';
+
+    const fullnameInput = document.getElementById('wp-booking-pb-fullname');
+    if (fullnameInput) fullnameInput.value = p.full_name || '';
+
+    const unitInput = document.getElementById('wp-booking-pb-unit-name');
+    if (unitInput) unitInput.value = p.unit_name || '';
+
+    const checkinInput = document.getElementById('wp-booking-pb-checkin');
+    if (checkinInput) checkinInput.value = p.checkin_date || (p.checkin_at ? p.checkin_at.substring(0, 10) : '');
+
+    const checkoutInput = document.getElementById('wp-booking-pb-checkout');
+    if (checkoutInput) checkoutInput.value = p.checkout_date || (p.checkout_at ? p.checkout_at.substring(0, 10) : '');
+
+    const doctypeInput = document.getElementById('wp-booking-pb-doctype');
+    if (doctypeInput) doctypeInput.value = p.document_type || 'DNI';
+
+    const docnumInput = document.getElementById('wp-booking-pb-docnumber');
+    if (docnumInput) docnumInput.value = p.document_number || '';
+
+    const natInput = document.getElementById('wp-booking-pb-nationality');
+    if (natInput) natInput.value = p.nationality || 'Argentina';
+
+    const addrInput = document.getElementById('wp-booking-pb-address');
+    if (addrInput) addrInput.value = p.residence_address || '';
+
+    const cityInput = document.getElementById('wp-booking-pb-city');
+    if (cityInput) cityInput.value = p.residence_city || '';
+
+    const countryInput = document.getElementById('wp-booking-pb-country');
+    if (countryInput) countryInput.value = p.residence_country || 'Argentina';
+
+    const originInput = document.getElementById('wp-booking-pb-origin');
+    if (originInput) originInput.value = p.origin_city || '';
+
+    const destInput = document.getElementById('wp-booking-pb-destination');
+    if (destInput) destInput.value = p.destination_city || '';
+
+    const minorInput = document.getElementById('wp-booking-pb-is-minor');
+    if (minorInput) minorInput.checked = !!p.is_minor;
+
+    const relInput = document.getElementById('wp-booking-pb-relationship');
+    if (relInput) relInput.value = p.relationship || '';
+
+    if (relationshipGroup) {
+      relationshipGroup.style.display = p.is_minor ? 'block' : 'none';
+    }
+
+    const notesInput = document.getElementById('wp-booking-pb-notes');
+    if (notesInput) notesInput.value = p.notes || '';
+
+    modal.style.display = 'flex';
+  }
+
+  function closeModal() {
+    if (modal) {
+      modal.style.display = 'none';
+      if (modalForm) modalForm.reset();
+      const idInput = document.getElementById('wp-booking-pb-id');
+      if (idInput) idInput.value = '';
+    }
+  }
+
+  if (isMinorCheckbox) {
+    isMinorCheckbox.addEventListener('change', function () {
+      if (relationshipGroup) {
+        relationshipGroup.style.display = this.checked ? 'block' : 'none';
+      }
+    });
+  }
+
+  if (modalForm) {
+    modalForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const submitBtn = document.getElementById('wp-booking-pb-modal-submit');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Guardando...';
+      }
+
+      const passengerId = document.getElementById('wp-booking-pb-id')?.value;
+      const isEdit = !!passengerId;
+
+      const payload = {
+        full_name: document.getElementById('wp-booking-pb-fullname')?.value || '',
+        unit_name: document.getElementById('wp-booking-pb-unit-name')?.value || '',
+        checkin_at: document.getElementById('wp-booking-pb-checkin')?.value || '',
+        checkout_at: document.getElementById('wp-booking-pb-checkout')?.value || null,
+        document_type: document.getElementById('wp-booking-pb-doctype')?.value || 'DNI',
+        document_number: document.getElementById('wp-booking-pb-docnumber')?.value || '',
+        nationality: document.getElementById('wp-booking-pb-nationality')?.value || 'Argentina',
+        residence_address: document.getElementById('wp-booking-pb-address')?.value || '',
+        residence_city: document.getElementById('wp-booking-pb-city')?.value || '',
+        residence_country: document.getElementById('wp-booking-pb-country')?.value || 'Argentina',
+        origin_city: document.getElementById('wp-booking-pb-origin')?.value || '',
+        destination_city: document.getElementById('wp-booking-pb-destination')?.value || '',
+        is_minor: document.getElementById('wp-booking-pb-is-minor')?.checked || false,
+        relationship: document.getElementById('wp-booking-pb-relationship')?.value || '',
+        notes: document.getElementById('wp-booking-pb-notes')?.value || '',
+      };
+
+      const endpoint = isEdit ? `passengers/${passengerId}` : 'passengers';
+      const method = isEdit ? 'PUT' : 'POST';
+
+      bookingFacilAdminFetch(endpoint, method, payload).then(res => {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '💾 Guardar en Libro';
+        }
+        if (res && (res.success === true || res.data?.success === true)) {
+          closeModal();
+          loadPassengerBook();
+        } else {
+          const errMsg = res.message || res.data?.message || 'No se pudo guardar el pasajero.';
+          console.error('[BookingFacil] Error al guardar pasajero:', res);
+          alert('Error: ' + errMsg);
+        }
+      }).catch(err => {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '💾 Guardar en Libro';
+        }
+        console.error('[BookingFacil] Error de red al guardar pasajero:', err);
+        alert('Error de conexión con el servidor.');
+      });
+    });
+  }
+
+  if (addBtn) addBtn.addEventListener('click', openCreateModal);
+  if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeModal);
+  if (modalCancelBtn) modalCancelBtn.addEventListener('click', closeModal);
+  if (modal) {
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) closeModal();
+    });
+  }
 
   function setDatePreset(range) {
     const now = new Date();
@@ -101,7 +271,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!tbody) return;
 
     if (!passengers || passengers.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="10" class="wp-booking-pb-no-data">
+      tbody.innerHTML = `<tr><td colspan="11" class="wp-booking-pb-no-data">
         <em>No se encontraron registros de pasajeros para el rango y filtros seleccionados.</em>
       </td></tr>`;
       return;
@@ -114,14 +284,25 @@ document.addEventListener('DOMContentLoaded', function () {
       const docBadge = `${escapeHtml(p.document_type || 'DNI')} <strong>${escapeHtml(p.document_number || '-')}</strong>`;
       const addressText = [p.residence_address, p.residence_city, p.residence_country].filter(Boolean).map(escapeHtml).join(', ') || '-';
       const procDestText = `${escapeHtml(p.origin_city || 'S/D')} ➔ ${escapeHtml(p.destination_city || 'S/D')}`;
+      const manualBadge = p.is_manual ? '<span class="wp-booking-pb-manual-badge">Manual</span>' : (p.is_primary ? '<span class="wp-booking-pb-primary-badge">Titular</span>' : '');
+
+      let actionsHtml = '-';
+      if (p.is_manual && p.id) {
+        actionsHtml = `
+          <button type="button" class="wp-booking-pb-btn-action wp-booking-pb-btn-edit" data-id="${p.id}" title="Editar Pasajero">✏️</button>
+          <button type="button" class="wp-booking-pb-btn-action wp-booking-pb-btn-delete" data-id="${p.id}" title="Eliminar Pasajero">🗑️</button>
+        `;
+      } else if (p.booking_id) {
+        actionsHtml = `<span style="color: #71717a; font-size: 10px;">Reserva #${p.booking_id}</span>`;
+      }
 
       return `<tr class="wp-booking-pb-row">
         <td class="wp-booking-pb-cell-nowrap"><strong>${inDate}</strong></td>
-        <td class="wp-booking-pb-cell-nowrap">${outDate}</td>
+        <td class="wp-booking-pb-cell-nowrap">${outDate || '-'}</td>
         <td class="wp-booking-pb-cell"><strong class="wp-booking-pb-unit">${escapeHtml(p.unit_name)}</strong></td>
         <td class="wp-booking-pb-cell">
           <strong>${escapeHtml(p.full_name)}</strong>
-          ${p.is_primary ? '<span class="wp-booking-pb-primary-badge">Titular</span>' : ''}
+          ${manualBadge}
         </td>
         <td class="wp-booking-pb-cell-nowrap">${docBadge}</td>
         <td class="wp-booking-pb-cell">${escapeHtml(p.nationality || 'Argentina')}</td>
@@ -129,8 +310,37 @@ document.addEventListener('DOMContentLoaded', function () {
         <td class="wp-booking-pb-cell"><span class="wp-booking-pb-small">${procDestText}</span></td>
         <td class="wp-booking-pb-cell">${minorBadge}</td>
         <td class="wp-booking-pb-cell wp-booking-pb-cell-note">${escapeHtml(p.notes || '-')}</td>
+        <td class="wp-booking-pb-cell-actions">${actionsHtml}</td>
       </tr>`;
     }).join('');
+  }
+
+  if (tbody) {
+    tbody.addEventListener('click', function (e) {
+      const editBtn = e.target.closest('.wp-booking-pb-btn-edit');
+      if (editBtn) {
+        const id = editBtn.getAttribute('data-id');
+        const p = currentPassengersData.find(item => String(item.id) === String(id));
+        if (p) openEditModal(p);
+        return;
+      }
+
+      const deleteBtn = e.target.closest('.wp-booking-pb-btn-delete');
+      if (deleteBtn) {
+        const id = deleteBtn.getAttribute('data-id');
+        if (confirm('¿Desea eliminar este registro del Libro de Pasajeros?')) {
+          bookingFacilAdminFetch(`passengers/${id}`, 'DELETE').then(res => {
+            if (res.success) {
+              loadPassengerBook();
+            } else {
+              alert('Error: ' + (res.message || 'No se pudo eliminar el registro.'));
+            }
+          }).catch(err => {
+            alert('Error de conexión con el servidor.');
+          });
+        }
+      }
+    });
   }
 
   function printOfficialPassengerBook() {

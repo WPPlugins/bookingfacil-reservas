@@ -55,9 +55,9 @@ document.addEventListener('DOMContentLoaded', function () {
         mpConnectBtn.textContent = 'Redirigiendo...';
 
         // Usar el proxy para obtener la URL de conexión
-        const contactEmail = mpConnectBtn.dataset.contactEmail || '';
+        const mpEmail = mpConnectBtn.dataset.mpEmail || mpConnectBtn.dataset.contactEmail || '';
         bookingFacilAdminFetch('mp/oauth/connect', 'GET', {
-          contact_email: contactEmail
+          mp_email: mpEmail
         }).then(data => {
           if (data.success && data.authUrl) {
             window.location.href = data.authUrl;

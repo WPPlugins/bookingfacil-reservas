@@ -283,8 +283,14 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function hideStayDateEditPanel() {
-    if (datesEditBox) datesEditBox.style.display = 'none';
-    if (datesViewBox) datesViewBox.style.display = 'block';
+    if (datesEditBox) {
+      datesEditBox.style.display = 'none';
+      datesEditBox.classList.add('wp-booking-hidden');
+    }
+    if (datesViewBox) {
+      datesViewBox.style.display = 'block';
+      datesViewBox.classList.remove('wp-booking-hidden');
+    }
     const changePreview = document.getElementById('wp-booking-change-preview');
     if (changePreview) {
       changePreview.style.display = 'none';
@@ -293,8 +299,14 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function showStayDateEditPanel() {
-    if (datesViewBox) datesViewBox.style.display = 'none';
-    if (datesEditBox) datesEditBox.style.display = 'block';
+    if (datesViewBox) {
+      datesViewBox.style.display = 'none';
+      datesViewBox.classList.add('wp-booking-hidden');
+    }
+    if (datesEditBox) {
+      datesEditBox.style.display = 'block';
+      datesEditBox.classList.remove('wp-booking-hidden');
+    }
     const bookingId = document.getElementById('wp-booking-assign-booking-id').value;
     if (bookingId) simulateBookingChange(bookingId);
   }

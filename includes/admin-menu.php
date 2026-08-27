@@ -490,6 +490,7 @@ function booking_facil_reset_license_handler()
         'booking_facil_api_key',
         'booking_facil_email',
         'booking_facil_contact_email',
+        'booking_facil_mp_email',
     );
 
     foreach ($options_to_delete as $option) {

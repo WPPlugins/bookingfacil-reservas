@@ -85,6 +85,7 @@ function booking_facil_proxy_handler()
         'mp/oauth/connect',
         'mp/test',
         'guests',
+        'passengers',
         'passenger-book',
         'housekeeping',
         'owner/payments',

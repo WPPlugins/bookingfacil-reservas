@@ -56,14 +56,40 @@ function booking_facil_set_email($email)
 
 function booking_facil_get_contact_email()
 {
-    // Email de contacto para notificaciones y comunicación con huéspedes.
-    // Puede ser diferente del email de licencia.
+    // Email(s) de contacto para notificaciones y comunicación con huéspedes.
+    // Puede contener uno o varios correos separados por comas.
     return get_option('booking_facil_contact_email', get_option('admin_email'));
 }
 
-function booking_facil_set_contact_email($email)
+function booking_facil_set_contact_email($emails)
 {
-    update_option('booking_facil_contact_email', sanitize_email($email));
+    if (is_array($emails)) {
+        $raw_list = $emails;
+    } else {
+        $raw_list = preg_split('/[\r\n,;]+/', (string) $emails);
+    }
+    $clean_emails = array();
+    foreach ($raw_list as $e) {
+        $sanitized = sanitize_email(trim($e));
+        if (is_email($sanitized)) {
+            $clean_emails[] = $sanitized;
+        }
+    }
+    $value_to_save = !empty($clean_emails) ? implode(', ', array_unique($clean_emails)) : '';
+    update_option('booking_facil_contact_email', $value_to_save);
+}
+
+function booking_facil_get_mp_email()
+{
+    // Email oficial de la cuenta receptora de Mercado Pago.
+    // Opcional, independiente del email de contacto y del de la licencia.
+    return get_option('booking_facil_mp_email', '');
+}
+
+function booking_facil_set_mp_email($email)
+{
+    $sanitized = sanitize_email($email);
+    update_option('booking_facil_mp_email', $sanitized);
 }
 
 function booking_facil_set_api_key($api_key)

@@ -30,11 +30,17 @@ function booking_facil_render_config_page()
         if (!wp_verify_nonce($config_nonce, 'booking_facil_save_config_action')) {
             $config_notices .= '<div class="notice notice-error wbf-own-notice"><p>' . esc_html__('Error de seguridad al procesar los datos.', 'bookingfacil-reservas') . '</p></div>';
         } else {
-            $contact_email = isset($_POST['booking_facil_contact_email']) ? sanitize_email(wp_unslash($_POST['booking_facil_contact_email'])) : '';
+            $raw_contact_email = isset($_POST['booking_facil_contact_email']) ? sanitize_textarea_field(wp_unslash($_POST['booking_facil_contact_email'])) : '';
+            booking_facil_set_contact_email($raw_contact_email);
+            $contact_email = booking_facil_get_contact_email();
+
+            $mp_email = isset($_POST['booking_facil_mp_email']) ? sanitize_email(wp_unslash($_POST['booking_facil_mp_email'])) : '';
+            booking_facil_set_mp_email($mp_email);
+
             $whatsapp_number = isset($_POST['booking_facil_whatsapp_number']) ? sanitize_text_field(wp_unslash($_POST['booking_facil_whatsapp_number'])) : '';
 
-            // El email de contacto es independiente del email de licencia. El email de licencia
-            // se mantiene inmutable para garantizar la validación de la API key.
+            // El email de contacto y de Mercado Pago son independientes del email de licencia.
+            // El email de licencia se mantiene inmutable para garantizar la validación de la API key.
             $license_email = booking_facil_get_email();
 
             // Ficha del Portal Airbnb
@@ -149,6 +155,7 @@ function booking_facil_render_config_page()
                             'image' => !empty($property_image) ? $property_image : null,
                             'phone' => $whatsapp_number,
                             'contactEmail' => $contact_email,
+                            'mpEmail' => $mp_email,
                             'contactPhone' => $whatsapp_number
                         );
 
@@ -242,6 +249,8 @@ function booking_facil_render_config_page()
 
     $owner_contact_email = (!empty($api_data['contact_email'])) ? $api_data['contact_email'] : booking_facil_get_contact_email();
     $contact_email = $owner_contact_email;
+    $owner_mp_email = (!empty($api_data['mp_email'])) ? $api_data['mp_email'] : booking_facil_get_mp_email();
+    $mp_email = $owner_mp_email;
     $whatsapp_number = get_option('booking_facil_whatsapp_number', '');
 
     // Opciones del Portal Multi-booking
@@ -344,11 +353,26 @@ function booking_facil_render_config_page()
                                 <label for="booking_facil_contact_email"><?php esc_html_e( 'E-mail de Contacto y Notificaciones', 'bookingfacil-reservas' ); ?></label>
                             </th>
                             <td>
-                                <input name="booking_facil_contact_email" type="email"
-                                    id="booking_facil_contact_email" value="<?php echo esc_attr($contact_email); ?>"
-                                    class="regular-text" required />
+                                <textarea name="booking_facil_contact_email"
+                                    id="booking_facil_contact_email"
+                                    rows="3"
+                                    class="large-text"
+                                    placeholder="<?php esc_attr_e( 'reservas@alojamiento.com, recepcion@alojamiento.com, administracion@alojamiento.com', 'bookingfacil-reservas' ); ?>" required><?php echo esc_textarea($contact_email); ?></textarea>
                                 <p class="description">
-                                    <?php esc_html_e( 'Dirección de correo electrónico oficial donde recibirás las notificaciones de nuevas reservas y consultas de huéspedes. Puede ser diferente del email de la licencia.', 'bookingfacil-reservas' ); ?>
+                                    <?php esc_html_e( 'Dirección(es) de correo electrónico oficial donde recibirás las notificaciones de nuevas reservas y consultas de huéspedes. Podés ingresar múltiples direcciones separadas por comas o saltos de línea. Puede ser diferente del email de la licencia.', 'bookingfacil-reservas' ); ?>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row">
+                                <label for="booking_facil_mp_email"><?php esc_html_e( 'E-mail de cuenta Mercado Pago', 'bookingfacil-reservas' ); ?></label>
+                            </th>
+                            <td>
+                                <input name="booking_facil_mp_email" type="email"
+                                    id="booking_facil_mp_email" value="<?php echo esc_attr($mp_email); ?>"
+                                    class="regular-text" placeholder="<?php esc_attr_e( 'ej: pagos@tudominio.com', 'bookingfacil-reservas' ); ?>" />
+                                <p class="description">
+                                    <?php esc_html_e( 'Dirección de correo electrónico asociada a tu cuenta de Mercado Pago donde recibirás los cobros. Puede ser distinta al email de notificaciones y al de la licencia.', 'bookingfacil-reservas' ); ?>
                                 </p>
                             </td>
                         </tr>

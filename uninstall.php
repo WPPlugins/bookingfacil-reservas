@@ -20,6 +20,7 @@ $options_to_delete = array(
     'booking_facil_api_key',
     'booking_facil_email',
     'booking_facil_contact_email',
+    'booking_facil_mp_email',
     'booking_facil_install_uuid',
     'booking_facil_services_list',
     'booking_facil_whatsapp_number',

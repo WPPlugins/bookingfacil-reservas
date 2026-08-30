@@ -27,6 +27,16 @@ function booking_facil_add_admin_menu()
         'booking_facil_render_units_page'
     );
 
+    // Submenú: Asistente de Puesta en Marcha (Wizard)
+    add_submenu_page(
+        'bookingfacil-reservas',
+        __('Asistente de Puesta en Marcha', 'bookingfacil-reservas'),
+        __('🚀 Asistente', 'bookingfacil-reservas'),
+        'manage_options',
+        'booking-wizard',
+        'booking_facil_render_wizard_page'
+    );
+
     // Submenú 2: Tarifas y Disponibilidad
     add_submenu_page(
         'bookingfacil-reservas',
@@ -194,8 +204,8 @@ function booking_facil_admin_assets($hook)
         return;
     }
 
-    // Forzar recarga de assets admin cuando cambian, sin alterar la versión del plugin.
-    $admin_asset_ver = BOOKING_FACIL_VERSION . '.' . filemtime(BOOKING_FACIL_PATH . 'assets/js/admin/admin-common.js');
+    // Versión de assets admin vinculada a la versión del plugin
+    $admin_asset_ver = BOOKING_FACIL_VERSION;
 
     // Cargar librería multimedia nativa de WordPress
     wp_enqueue_media();
@@ -273,6 +283,13 @@ function booking_facil_admin_assets($hook)
             array('booking-facil-admin-common-style'),
             $admin_asset_ver
         );
+    } elseif (strpos($hook, 'booking-wizard') !== false) {
+        wp_enqueue_style(
+            'booking-facil-admin-wizard-style',
+            BOOKING_FACIL_URL . 'assets/css/admin/admin-wizard.css',
+            array('booking-facil-admin-common-style'),
+            $admin_asset_ver
+        );
     }
 
     // Flatpickr JS y su traducción en Español (lunes primer día de la semana)
@@ -345,6 +362,7 @@ function booking_facil_admin_assets($hook)
         'site_url' => home_url('/'),
         'proxy_nonce' => wp_create_nonce('booking_facil_proxy_nonce'),
         'mp_test_nonce' => wp_create_nonce('booking_facil_mp_test_nonce'),
+        'wizard_nonce' => wp_create_nonce('booking_facil_wizard_nonce'),
         'save_global_services_nonce' => wp_create_nonce('booking_facil_save_global_services_nonce'),
         'save_api_key_nonce' => wp_create_nonce('booking_facil_save_api_key_nonce'),
         'reset_license_nonce' => wp_create_nonce('booking_facil_reset_license'),
@@ -373,6 +391,9 @@ function booking_facil_admin_assets($hook)
     } elseif (strpos($hook, 'booking-integration') !== false) {
         $screen_script = 'assets/js/admin/admin-integration.js';
         $screen_handle = 'booking-facil-admin-integration';
+    } elseif (strpos($hook, 'booking-wizard') !== false) {
+        $screen_script = 'assets/js/admin/admin-wizard.js';
+        $screen_handle = 'booking-facil-admin-wizard';
     } elseif (strpos($hook, 'booking-reservations') !== false) {
         $screen_script = 'assets/js/admin/admin-reservations.js';
         $screen_handle = 'booking-facil-admin-reservations';
@@ -545,5 +566,157 @@ function booking_facil_activate_key_redirect()
     exit;
 }
 add_action('admin_post_booking_facil_activate', 'booking_facil_activate_key_redirect');
+
+/**
+ * Handler AJAX para verificar el estado de diagnóstico local del Asistente (Wizard).
+ */
+function booking_facil_wizard_check_status_handler()
+{
+    if (!current_user_can('manage_options')) {
+        wp_send_json_error(array('message' => 'No autorizado'), 403);
+    }
+
+    check_ajax_referer('booking_facil_wizard_nonce', 'nonce');
+
+    // 1. Datos de la propiedad locales
+    $property_data = array(
+        'name'        => get_option('booking_facil_property_name', ''),
+        'description' => get_option('booking_facil_property_description', ''),
+        'address'     => get_option('booking_facil_address', ''),
+        'city'        => get_option('booking_facil_city', ''),
+        'state'       => get_option('booking_facil_state', ''),
+        'phone'       => get_option('booking_facil_whatsapp_number', ''),
+        'email'       => booking_facil_get_contact_email(),
+        'image'       => get_option('booking_facil_property_image', '')
+    );
+
+    // 2. Detección de páginas con shortcode de reservas (Gutenberg, Classic y Elementor)
+    global $wpdb;
+    $pages_found = array();
+    $booking_page_url = '';
+    $has_booking_page = false;
+    $found_ids = array();
+
+    // A. Búsqueda en post_content estándar
+    $sql_content = "SELECT ID, post_title FROM {$wpdb->posts} 
+                    WHERE post_status = 'publish' 
+                    AND post_type IN ('page', 'post') 
+                    AND (post_content LIKE %s OR post_content LIKE %s)
+                    LIMIT 20";
+    $results_content = $wpdb->get_results(
+        $wpdb->prepare($sql_content, '%[booking_facil%', '%booking_facil_%')
+    );
+
+    if (!empty($results_content)) {
+        foreach ($results_content as $r) {
+            $found_ids[(int)$r->ID] = $r->post_title;
+        }
+    }
+
+    // B. Búsqueda en Elementor (_elementor_data)
+    $sql_meta = "SELECT p.ID, p.post_title FROM {$wpdb->posts} p
+                 INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id
+                 WHERE p.post_status = 'publish' 
+                 AND p.post_type IN ('page', 'post')
+                 AND pm.meta_key = '_elementor_data'
+                 AND pm.meta_value LIKE %s
+                 LIMIT 20";
+    $results_meta = $wpdb->get_results(
+        $wpdb->prepare($sql_meta, '%booking_facil%')
+    );
+
+    if (!empty($results_meta)) {
+        foreach ($results_meta as $r) {
+            $found_ids[(int)$r->ID] = $r->post_title;
+        }
+    }
+
+    // C. Verificar si la Front Page (página de inicio) tiene el shortcode
+    $front_page_id = (int) get_option('page_on_front');
+    if ($front_page_id && isset($found_ids[$front_page_id])) {
+        $has_booking_page = true;
+        $booking_page_url = home_url('/');
+        $pages_found[] = array(
+            'id'    => $front_page_id,
+            'title' => !empty($found_ids[$front_page_id]) ? $found_ids[$front_page_id] . ' (' . __('Inicio', 'bookingfacil-reservas') . ')' : __('Página de Inicio (Home)', 'bookingfacil-reservas'),
+            'url'   => $booking_page_url,
+        );
+        unset($found_ids[$front_page_id]);
+    }
+
+    foreach ($found_ids as $pid => $ptitle) {
+        $has_booking_page = true;
+        $url = get_permalink($pid);
+        if (empty($booking_page_url)) {
+            $booking_page_url = $url;
+        }
+        $pages_found[] = array(
+            'id'    => $pid,
+            'title' => !empty($ptitle) ? $ptitle : __('Página de Reservas', 'bookingfacil-reservas'),
+            'url'   => $url,
+        );
+    }
+
+    wp_send_json_success(array(
+        'property' => $property_data,
+        'pages'    => array(
+            'hasBookingPage' => $has_booking_page,
+            'bookingPageUrl' => $booking_page_url,
+            'pagesFound'     => $pages_found,
+        )
+    ));
+}
+add_action('wp_ajax_booking_facil_wizard_check_status', 'booking_facil_wizard_check_status_handler');
+
+/**
+ * Handler AJAX para crear automáticamente una página con el shortcode de reservas en 1 clic.
+ */
+function booking_facil_wizard_create_page_handler()
+{
+    if (!current_user_can('manage_options')) {
+        wp_send_json_error(array('message' => 'No autorizado'), 403);
+    }
+
+    check_ajax_referer('booking_facil_wizard_nonce', 'nonce');
+
+    // Verificar si ya existe alguna página con el shortcode
+    $existing = get_posts(array(
+        'post_type'      => 'page',
+        'post_status'    => 'publish',
+        'posts_per_page' => 5,
+        's'              => 'booking_facil_search',
+    ));
+
+    foreach ($existing as $ep) {
+        if (has_shortcode($ep->post_content, 'booking_facil_search') || strpos($ep->post_content, '[booking_facil_search]') !== false) {
+            wp_send_json_success(array(
+                'page_id' => $ep->ID,
+                'url'     => get_permalink($ep->ID),
+                'message' => __('Ya existía una página de reservas publicada.', 'bookingfacil-reservas')
+            ));
+            return;
+        }
+    }
+
+    // Crear la nueva página
+    $new_page_id = wp_insert_post(array(
+        'post_title'   => __('Reservas Online', 'bookingfacil-reservas'),
+        'post_content' => "<!-- wp:paragraph -->\n<p>" . esc_html__('Buscá disponibilidad y reservá tu estadía en pocos pasos:', 'bookingfacil-reservas') . "</p>\n<!-- /wp:paragraph -->\n\n[booking_facil_search]",
+        'post_status'  => 'publish',
+        'post_type'    => 'page',
+    ));
+
+    if (is_wp_error($new_page_id) || !$new_page_id) {
+        wp_send_json_error(array('message' => __('Error al crear la página en WordPress.', 'bookingfacil-reservas')));
+        return;
+    }
+
+    wp_send_json_success(array(
+        'page_id' => $new_page_id,
+        'url'     => get_permalink($new_page_id),
+        'message' => __('Página de Reservas creada y publicada exitosamente.', 'bookingfacil-reservas')
+    ));
+}
+add_action('wp_ajax_booking_facil_wizard_create_page', 'booking_facil_wizard_create_page_handler');
 
 

@@ -4,7 +4,7 @@ Tags: booking, reservations, accommodation, payments, saas
 Requires at least: 5.8
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,12 @@ This plugin connects to the following external services:
 
 == Changelog ==
 
+= 1.3.1 =
+* Setup Wizard improvements: full-width layout, automated diagnostic cards, Elementor/Front-Page shortcode detection, and per-unit rate breakdown.
+* Rates and Availability: auto-load first unit on entry and enhanced selector with visual indicators for active, expired, and missing rates.
+* License management: improved plan selection and checkout flow for coupon and trial accounts.
+* Added escapeHtml helpers across admin scripts for enhanced UI security.
+
 = 1.3.0 =
 * Added support for multiple notification and contact email addresses in Settings.
 * Added dedicated Mercado Pago email field, decoupling gateway payouts from notification emails.
@@ -118,6 +124,9 @@ This plugin connects to the following external services:
 * Responsive layout improvements for accommodation cards.
 
 == Upgrade Notice ==
+
+= 1.3.1 =
+* Enhances Setup Wizard diagnostics, unit-level rate status detection (active vs. expired), Elementor page builder shortcode detection, and admin UI improvements.
 
 = 1.3.0 =
 * Adds manual passenger registration for campsites/parcels, multiple notification emails, dedicated Mercado Pago email setting, and reservation modal UI fixes.

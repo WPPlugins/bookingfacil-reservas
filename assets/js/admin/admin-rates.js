@@ -35,19 +35,124 @@ document.addEventListener('DOMContentLoaded', function () {
   let ratesLoadedUnits = [];
   let currentUnitPriceOccupancyEnabled = false;
 
-  // Cargar si estamos en la vista de tarifas
-  if (document.getElementById('wp-booking-rates-unit-select')) {
-    loadRatesTab();
+
+  const statusBanner = document.getElementById('wp-booking-rates-unit-status-banner');
+
+  function evaluateUnitRatesStatus(unit) {
+    try {
+      if (!unit) {
+        return {
+          status: 'none',
+          label: 'Unidad',
+          bannerType: 'status-none',
+          bannerHtml: '<span>⚠️</span> <div>Unidad no identificada.</div>'
+        };
+      }
+      const today = new Date().toISOString().split('T')[0];
+      const rates = Array.isArray(unit.rates) ? unit.rates : [];
+      const basePrice = parseFloat(unit.base_price || unit.basePrice || unit.price || 0);
+
+      const activeRates = rates.filter(r => {
+        if (!r) return false;
+        const end = r.endDate ? String(r.endDate).split('T')[0] : '';
+        const price = parseFloat(r.price || 0);
+        return (end >= today || !end) && price > 0;
+      });
+
+      const pastRates = rates.filter(r => {
+        if (!r || !r.endDate) return false;
+        const end = String(r.endDate).split('T')[0];
+        return end < today;
+      });
+
+      if (activeRates.length > 0) {
+        return {
+          status: 'active',
+          label: `🟢 ${unit.name} (Vigente · ${activeRates.length} regla/s)`,
+          bannerType: 'status-active',
+          bannerHtml: `<span>✅</span> <div><strong>Tarifas Vigentes:</strong> Esta unidad cuenta con <strong>${activeRates.length} regla(s) de tarifa</strong> cubriendo fechas presentes y futuras. Los huéspedes podrán cotizar y reservar en línea.</div>`
+        };
+      } else if (pastRates.length > 0 && basePrice <= 0) {
+        return {
+          status: 'expired',
+          label: `🔴 ${unit.name} (⚠️ Tarifas vencidas en el pasado)`,
+          bannerType: 'status-expired',
+          bannerHtml: `<span>⚠️</span> <div><strong>Tarifas Vencidas en el Pasado:</strong> Todas las tarifas cargadas para esta unidad (${pastRates.length}) corresponden a fechas ya caducadas y no tiene un precio base configurado. <strong>Los huéspedes no podrán reservar esta unidad en el buscador.</strong> Añadí un nuevo rango de fechas o definí un precio base.</div>`
+        };
+      } else if (pastRates.length > 0 && basePrice > 0) {
+        return {
+          status: 'base_fallback',
+          label: `🟡 ${unit.name} (Tarifas vencidas · Usa precio base $${new Intl.NumberFormat('es-AR').format(basePrice)})`,
+          bannerType: 'status-none',
+          bannerHtml: `<span>💡</span> <div><strong>Tarifas temporales expiradas:</strong> Las reglas de fecha han caducado, pero la unidad utilizará su <strong>precio base de $${new Intl.NumberFormat('es-AR').format(basePrice)} ARS</strong> por noche para cotizar en el buscador.</div>`
+        };
+      } else if (basePrice > 0) {
+        return {
+          status: 'base_only',
+          label: `🟢 ${unit.name} (Precio base $${new Intl.NumberFormat('es-AR').format(basePrice)})`,
+          bannerType: 'status-active',
+          bannerHtml: `<span>✅</span> <div><strong>Precio Base Activo:</strong> La unidad se cotiza a <strong>$${new Intl.NumberFormat('es-AR').format(basePrice)} ARS/noche</strong>. Podés añadir tarifas de temporada por fecha si necesitás precios diferenciados.</div>`
+        };
+      } else {
+        return {
+          status: 'none',
+          label: `🟡 ${unit.name} (⚠️ Sin tarifas configuradas)`,
+          bannerType: 'status-none',
+          bannerHtml: `<span>⚠️</span> <div><strong>Unidad Sin Tarifas:</strong> Esta unidad no tiene tarifas por fecha ni precio base asignado. Hacé clic en <strong>"＋ Definir Tarifa por Fecha"</strong> para cargar precios y habilitar su reserva.</div>`
+        };
+      }
+    } catch (err) {
+      console.error('[BookingFacil Rates] Error en evaluateUnitRatesStatus:', err);
+      return {
+        status: 'none',
+        label: unit?.name || 'Unidad',
+        bannerType: 'status-none',
+        bannerHtml: `<span>⚠️</span> <div>${escapeHtml(unit?.name || 'Unidad')}</div>`
+      };
+    }
   }
+
+  function updateUnitBanner(unitId) {
+    if (!statusBanner) return;
+    if (!unitId) {
+      statusBanner.style.display = 'none';
+      return;
+    }
+    const unitObj = ratesLoadedUnits.find(u => u.id == unitId);
+    if (!unitObj) {
+      statusBanner.style.display = 'none';
+      return;
+    }
+    const info = evaluateUnitRatesStatus(unitObj);
+    statusBanner.className = info.bannerType;
+    statusBanner.innerHTML = info.bannerHtml;
+    statusBanner.style.display = 'flex';
+  }
+
+  function refreshUnitsSelectLabels() {
+    if (!ratesUnitSelect) return;
+    Array.from(ratesUnitSelect.options).forEach(opt => {
+      const u = ratesLoadedUnits.find(unit => unit.id == opt.value);
+      if (u) {
+        const info = evaluateUnitRatesStatus(u);
+        opt.textContent = info.label;
+      }
+    });
+  }
+
   function loadRatesTab() {
     if (!ratesUnitSelect) return;
     ratesUnitSelect.innerHTML = '<option value="">Cargando unidades...</option>';
     if (addRateBtn) addRateBtn.style.display = 'none';
     if (cloneRatesBtn) cloneRatesBtn.style.display = 'none';
-    if (ratesTableBody) ratesTableBody.innerHTML = '<tr><td colspan="7">Cargando...</td></tr>';
+    if (statusBanner) statusBanner.style.display = 'none';
+    if (ratesTableBody) ratesTableBody.innerHTML = '<tr><td colspan="7">Cargando... <span class="wp-booking-admin-spinner"></span></td></tr>';
+
     bookingFacilAdminFetch('properties', 'GET').then(data => {
-      if (!data.success) {
-        if (ratesTableBody) ratesTableBody.innerHTML = '<tr><td colspan="7">' + escapeHtml(data.message || 'Error al conectar con el servidor. Reintenta más tarde.') + '</td></tr>';
+      if (!data || !data.success) {
+        const msg = (data && data.message) ? data.message : 'Error al conectar con el servidor. Reintenta más tarde.';
+        ratesUnitSelect.innerHTML = '<option value="">Error al cargar unidades</option>';
+        if (ratesTableBody) ratesTableBody.innerHTML = '<tr><td colspan="7">' + escapeHtml(msg) + '</td></tr>';
         return;
       }
       if (!data.properties || data.properties.length === 0) {
@@ -57,18 +162,48 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       const property = data.properties[0];
       ratesLoadedUnits = property.units || [];
-      ratesUnitSelect.innerHTML = '<option value="">Seleccione una unidad...</option>';
+
+      if (ratesLoadedUnits.length === 0) {
+        ratesUnitSelect.innerHTML = '<option value="">No hay unidades configuradas</option>';
+        if (ratesTableBody) ratesTableBody.innerHTML = '<tr><td colspan="7">No tienes unidades habitacionales creadas.</td></tr>';
+        return;
+      }
+
+      ratesUnitSelect.innerHTML = '';
       ratesLoadedUnits.forEach(u => {
+        const info = evaluateUnitRatesStatus(u);
         const opt = document.createElement('option');
         opt.value = u.id;
-        opt.textContent = u.name;
+        opt.textContent = info.label;
         ratesUnitSelect.appendChild(opt);
       });
-      if (ratesTableBody) ratesTableBody.innerHTML = '<tr><td colspan="7">Seleccione una unidad habitacional para ver sus tarifas temporales.</td></tr>';
+
+      // Seleccionar automáticamente la unidad objetivo o la primera
+      const urlParams = new URLSearchParams(window.location.search);
+      const targetUnitId = urlParams.get('unit_id');
+      let selectedId = null;
+
+      if (targetUnitId && ratesLoadedUnits.some(u => u.id == targetUnitId)) {
+        selectedId = targetUnitId;
+      } else if (ratesLoadedUnits.length > 0) {
+        selectedId = ratesLoadedUnits[0].id;
+      }
+
+      if (selectedId) {
+        ratesUnitSelect.value = selectedId;
+        const unitObj = ratesLoadedUnits.find(u => u.id == selectedId);
+        currentUnitPriceOccupancyEnabled = unitObj ? !!unitObj.price_occupancy_enabled : false;
+        if (addRateBtn) addRateBtn.style.display = 'inline-block';
+        if (cloneRatesBtn) cloneRatesBtn.style.display = 'inline-block';
+        updateUnitBanner(selectedId);
+        loadRatesForUnit(selectedId);
+      }
     }).catch(err => {
-      if (ratesTableBody) ratesTableBody.innerHTML = `<tr><td colspan="7" class="wbf-style-6af87cde">Error: ${err.message}</td></tr>`;
+      ratesUnitSelect.innerHTML = '<option value="">Error de conexión</option>';
+      if (ratesTableBody) ratesTableBody.innerHTML = `<tr><td colspan="7" class="wbf-style-6af87cde">Error: ${escapeHtml(err.message || 'Desconocido')}</td></tr>`;
     });
   }
+
   if (ratesUnitSelect) {
     ratesUnitSelect.addEventListener('change', function () {
       const unitId = this.value;
@@ -76,6 +211,7 @@ document.addEventListener('DOMContentLoaded', function () {
         currentUnitPriceOccupancyEnabled = false;
         if (addRateBtn) addRateBtn.style.display = 'none';
         if (cloneRatesBtn) cloneRatesBtn.style.display = 'none';
+        if (statusBanner) statusBanner.style.display = 'none';
         if (ratesTableBody) ratesTableBody.innerHTML = '<tr><td colspan="7">Seleccione una unidad habitacional para ver sus tarifas temporales.</td></tr>';
         return;
       }
@@ -83,8 +219,14 @@ document.addEventListener('DOMContentLoaded', function () {
       currentUnitPriceOccupancyEnabled = unitObj ? !!unitObj.price_occupancy_enabled : false;
       if (addRateBtn) addRateBtn.style.display = 'inline-block';
       if (cloneRatesBtn) cloneRatesBtn.style.display = 'inline-block';
+      updateUnitBanner(unitId);
       loadRatesForUnit(unitId);
     });
+  }
+
+  // Cargar si estamos en la vista de tarifas (después de definir todas las funciones)
+  if (ratesUnitSelect) {
+    loadRatesTab();
   }
   function setupRateInventoryLimit() {
     const unitId = ratesUnitSelect.value;
@@ -110,8 +252,15 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!ratesTableBody) return;
     ratesTableBody.innerHTML = '<tr><td colspan="7">Cargando tarifas... <span class="wp-booking-admin-spinner"></span></td></tr>';
     bookingFacilAdminFetch(`units/${unitId}/rates`, 'GET').then(data => {
+      const unitObj = ratesLoadedUnits.find(u => u.id == unitId);
+      if (unitObj) {
+        unitObj.rates = (data && data.rates) ? data.rates : [];
+        refreshUnitsSelectLabels();
+        updateUnitBanner(unitId);
+      }
+
       if (!data.success || !data.rates || data.rates.length === 0) {
-        ratesTableBody.innerHTML = '<tr><td colspan="7">No hay tarifas especiales cargadas para este período. Se usará el precio base por defecto.</td></tr>';
+        ratesTableBody.innerHTML = '<tr><td colspan="7">No hay tarifas especiales cargadas para esta unidad. Se usará el precio base por defecto.</td></tr>';
         return;
       }
       ratesTableBody.innerHTML = '';

@@ -458,11 +458,13 @@ function bookingFacilInitLicenseModule() {
     let selectedPlan = null;
     let billingCycle = 'monthly';
     let currentLimits = null;
+    let hasPreapproval = false;
     bookingFacilAdminFetch('validate-key', 'POST').then(validateData => {
       if (!validateData.success) throw new Error(validateData.message || 'API Key no válida.');
       currentLimits = validateData.limits;
       currentPlan = validateData.plan;
       currentBillingCycle = validateData.billing_cycle === 'annual' ? 'annual' : 'monthly';
+      hasPreapproval = !!validateData.mp_preapproval_id;
       billingCycle = currentBillingCycle;
       updateBillingCycleUI();
       return bookingFacilAdminFetch('plans', 'GET');
@@ -486,12 +488,14 @@ function bookingFacilInitLicenseModule() {
       if (!plansContainer) return;
       plansContainer.innerHTML = '';
       const currentPlanObj = plansList.find(p => p.name.toLowerCase() === currentPlan.toLowerCase());
-      const currentPrice = currentPlanObj ? Number(currentBillingCycle === 'annual' ? currentPlanObj.annualPrice || currentPlanObj.price * 12 : currentPlanObj.price) : 0;
+      const currentPrice = (currentPlanObj && hasPreapproval) ? Number(currentBillingCycle === 'annual' ? currentPlanObj.annualPrice || currentPlanObj.price * 12 : currentPlanObj.price) : 0;
       plansList.forEach(plan => {
         const card = document.createElement('div');
         card.className = 'wp-booking-saas-plan-card';
         card.dataset.planId = plan.id;
-        const isCurrent = plan.name.toLowerCase() === currentPlan.toLowerCase() && billingCycle === currentBillingCycle;
+        const isExactPlanCycle = plan.name.toLowerCase() === currentPlan.toLowerCase() && billingCycle === currentBillingCycle;
+        const isCurrentActiveWithPayment = isExactPlanCycle && hasPreapproval;
+        const isCurrentOnPromo = isExactPlanCycle && !hasPreapproval;
         const priceValue = billingCycle === 'annual' ? plan.annualPrice || plan.price * 12 : plan.price;
         const priceFormatted = new Intl.NumberFormat('es-AR', {
           style: 'currency',
@@ -499,8 +503,8 @@ function bookingFacilInitLicenseModule() {
           maximumFractionDigits: 0
         }).format(priceValue);
         const period = billingCycle === 'annual' ? '/año' : '/mes';
-        const isDowngrade = Number(priceValue) < currentPrice;
-        const isUpgrade = Number(priceValue) > currentPrice;
+        const isDowngrade = hasPreapproval && Number(priceValue) < currentPrice;
+        const isUpgrade = !hasPreapproval || Number(priceValue) >= currentPrice;
         const discountBadge = billingCycle === 'annual' && plan.annualDiscount ? `<div class="wbf-style-92d2fa0f">Ahorrá ${plan.annualDiscount}%</div>` : '';
         let isBlocked = false;
         let blockReason = '';
@@ -519,12 +523,20 @@ function bookingFacilInitLicenseModule() {
           card.style.opacity = '0.5';
           card.style.cursor = 'not-allowed';
         }
+
+        let currentBadge = '';
+        if (isCurrentActiveWithPayment) {
+          currentBadge = '<span class="wp-booking-saas-plan-badge current wbf-style-12af7ab6">Plan Actual (Activo)</span>';
+        } else if (isCurrentOnPromo) {
+          currentBadge = '<span class="wp-booking-saas-plan-badge promo wbf-style-12af7ab6" style="background:#7c3aed;color:#ffffff;">Plan en Prueba / Cupón</span>';
+        }
+
         card.innerHTML = `
                     <div class="wp-booking-saas-plan-header">
                         <h3 class="wp-booking-saas-plan-name">
                             Plan ${plan.name}
-                            ${isCurrent ? '<span class="wp-booking-saas-plan-badge current wbf-style-12af7ab6">Plan Actual</span>' : ''}
-                            <span class="wp-booking-saas-plan-badge selected-badge wbf-style-42b3f27d">Seleccionado</span>
+                            ${currentBadge}
+                            <span class="wp-booking-saas-plan-badge selected-badge" style="display: none;">Seleccionado</span>
                         </h3>
                         <div class="wp-booking-saas-plan-price-box">
                             <span class="wp-booking-saas-plan-price">${priceFormatted}</span>
@@ -548,11 +560,11 @@ function bookingFacilInitLicenseModule() {
                         ` : ''}
                     </div>
                 `;
-        if (!isCurrent && !isBlocked) {
+        if (!isCurrentActiveWithPayment && !isBlocked) {
           card.addEventListener('click', () => {
             selectChangePlan(plan.id, isUpgrade);
           });
-        } else if (isCurrent) {
+        } else if (isCurrentActiveWithPayment) {
           card.style.border = '2px solid #e7f4ec';
           card.style.cursor = 'default';
         }
@@ -578,7 +590,9 @@ function bookingFacilInitLicenseModule() {
       }
       if (isUpgrade) {
         if (paymentGroup) paymentGroup.style.display = 'block';
-        updateUpgradeButtonText();
+        if (confirmBtn) {
+          confirmBtn.textContent = `💳 Activar Suscripción a Plan ${selectedPlan.name} (${billingCycle === 'annual' ? 'Anual' : 'Mensual'})`;
+        }
       } else {
         if (paymentGroup) paymentGroup.style.display = 'none';
         if (confirmBtn) {
@@ -625,8 +639,9 @@ function bookingFacilInitLicenseModule() {
         feedbackContainer.className = '';
         feedbackContainer.innerHTML = '';
         const currentPlanObj = plans.find(p => p.name.toLowerCase() === currentPlan.toLowerCase());
-        const currentPrice = currentPlanObj ? Number(currentPlanObj.price) : 0;
-        const isUpgrade = Number(selectedPlan.price) > currentPrice;
+        const currentPrice = (currentPlanObj && hasPreapproval) ? Number(currentBillingCycle === 'annual' ? currentPlanObj.annualPrice || currentPlanObj.price * 12 : currentPlanObj.price) : 0;
+        const targetPrice = Number(billingCycle === 'annual' ? selectedPlan.annualPrice || selectedPlan.price * 12 : selectedPlan.price);
+        const isUpgrade = !hasPreapproval || targetPrice >= currentPrice;
         const selectedMethod = isUpgrade ? 'mercadopago' : undefined;
         const payload = {
           newPlanId: selectedPlan.id,

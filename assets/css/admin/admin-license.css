@@ -113,6 +113,14 @@
     line-height: 1.2;
 }
 
+.wp-booking-saas-plan-badge.selected-badge {
+    display: none !important;
+}
+
+.wp-booking-saas-plan-card.selected .wp-booking-saas-plan-badge.selected-badge {
+    display: inline-block !important;
+}
+
 .wp-booking-saas-plan-header {
     display: flex;
     justify-content: space-between;

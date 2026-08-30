@@ -11,6 +11,36 @@
     margin-bottom: 20px;
 }
 
+#wp-booking-rates-unit-status-banner {
+    margin: -5px 0 20px 0;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.3s ease;
+}
+
+#wp-booking-rates-unit-status-banner.status-active {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #6ee7b7;
+}
+
+#wp-booking-rates-unit-status-banner.status-expired {
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+}
+
+#wp-booking-rates-unit-status-banner.status-none {
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #fde68a;
+}
+
 .wp-booking-rates-selector {
     display: flex;
     align-items: center;

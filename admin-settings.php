@@ -26,6 +26,7 @@ require_once BOOKING_FACIL_PATH . 'includes/precheckin-template.php';
 
 // 3. Incluir las vistas/páginas del panel de administración
 require_once BOOKING_FACIL_PATH . 'includes/admin-pages/dashboard.php';
+require_once BOOKING_FACIL_PATH . 'includes/admin-pages/wizard.php';
 require_once BOOKING_FACIL_PATH . 'includes/admin-pages/units.php';
 require_once BOOKING_FACIL_PATH . 'includes/admin-pages/rates.php';
 require_once BOOKING_FACIL_PATH . 'includes/admin-pages/services.php';

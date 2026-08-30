@@ -1,0 +1,508 @@
+/**
+ * Estilos del Asistente de Configuración (Wizard) - Booking Fácil
+ * @package bookingfacil-reservas
+ */
+
+.wp-booking-wizard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.wp-booking-wizard-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0 0 6px 0;
+}
+
+.wp-booking-wizard-subtitle {
+    color: #a1a1aa;
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.5;
+}
+
+.wp-booking-wizard-refresh-btn {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    color: #e4e4e7 !important;
+    padding: 6px 14px !important;
+    border-radius: 6px !important;
+    font-size: 13px !important;
+    transition: all 0.2s ease;
+}
+
+.wp-booking-wizard-refresh-btn:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: rgba(255, 255, 255, 0.25) !important;
+    color: #ffffff !important;
+}
+
+/* Tarjeta Principal de Progreso */
+.wp-booking-wizard-progress-card {
+    background: #18181b;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 30px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    position: relative;
+    overflow: hidden;
+}
+
+.wp-booking-wizard-progress-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #00b4b9, #0284c7, #10b981);
+}
+
+.wp-booking-wizard-progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.wp-booking-wizard-progress-label {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #00b4b9;
+    margin-bottom: 4px;
+}
+
+.wp-booking-wizard-progress-status {
+    font-size: 20px;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0 0 6px 0;
+}
+
+.wp-booking-wizard-progress-desc {
+    color: #a1a1aa;
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.wp-booking-wizard-progress-circle {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: rgba(0, 180, 185, 0.1);
+    border: 2px solid #00b4b9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 15px rgba(0, 180, 185, 0.2);
+}
+
+.wp-booking-wizard-progress-percent {
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+/* Barra de Progreso */
+.wp-booking-wizard-progress-bar-bg {
+    width: 100%;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 16px;
+}
+
+.wp-booking-wizard-progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #00b4b9, #10b981);
+    border-radius: 999px;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Métricas Rápidas */
+.wp-booking-wizard-stats-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    flex-wrap: wrap;
+}
+
+.wp-booking-wizard-stat-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #d4d4d8;
+}
+
+.wp-booking-wizard-stat-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.wp-booking-dot-success {
+    background: #10b981;
+    box-shadow: 0 0 8px #10b981;
+}
+
+.wp-booking-dot-pending {
+    background: #f59e0b;
+    box-shadow: 0 0 8px #f59e0b;
+}
+
+.wp-booking-wizard-preview-link {
+    background: #00b4b9 !important;
+    border-color: #00b4b9 !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+}
+
+.wp-booking-wizard-preview-link:hover {
+    background: #009398 !important;
+    border-color: #009398 !important;
+}
+
+/* Títulos de Sección */
+.wp-booking-wizard-section-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 30px 0 4px 0;
+}
+
+.wp-booking-wizard-section-subtitle {
+    color: #a1a1aa;
+    font-size: 13px;
+    margin: 0 0 18px 0;
+}
+
+/* Checklist de Pasos */
+.wp-booking-wizard-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 35px;
+}
+
+.wp-booking-wizard-card {
+    background: #18181b;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    transition: all 0.2s ease;
+}
+
+.wp-booking-wizard-card:hover {
+    border-color: rgba(255, 255, 255, 0.16);
+    background: #202024;
+}
+
+.wp-booking-wizard-card.wp-booking-step-completed {
+    border-left: 4px solid #10b981;
+}
+
+.wp-booking-wizard-card.wp-booking-step-pending {
+    border-left: 4px solid #f59e0b;
+}
+
+.wp-booking-wizard-card.wp-booking-step-error {
+    border-left: 4px solid #ef4444;
+}
+
+.wp-booking-wizard-card-icon {
+    flex-shrink: 0;
+}
+
+.wp-booking-wizard-icon-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.wp-booking-wizard-card-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.wp-booking-wizard-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+}
+
+.wp-booking-wizard-card-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0;
+}
+
+.wp-booking-wizard-card-desc {
+    font-size: 13px;
+    color: #a1a1aa;
+    margin: 0 0 4px 0;
+    line-height: 1.4;
+}
+
+.wp-booking-wizard-card-feedback {
+    font-size: 12px;
+    font-weight: 500;
+    margin-top: 4px;
+}
+
+.wp-booking-wizard-feedback-success {
+    color: #34d399;
+}
+
+.wp-booking-wizard-feedback-warning {
+    color: #fbbf24;
+}
+
+.wp-booking-wizard-feedback-error {
+    color: #f87171;
+}
+
+/* Badges */
+.wp-booking-wizard-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.wp-booking-badge-checking {
+    background: rgba(255, 255, 255, 0.08);
+    color: #a1a1aa;
+}
+
+.wp-booking-badge-completed {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.wp-booking-badge-promo {
+    background: rgba(168, 85, 247, 0.18);
+    color: #c084fc;
+    border: 1px solid rgba(168, 85, 247, 0.35);
+}
+
+.wp-booking-badge-pending {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.wp-booking-badge-error {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.wp-booking-wizard-card-action {
+    flex-shrink: 0;
+}
+
+.wp-booking-wizard-card-action .button {
+    font-size: 12px !important;
+    padding: 4px 12px !important;
+}
+
+.wp-booking-wizard-integration-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.wp-booking-wizard-auto-create-page-btn {
+    background: #00b4b9 !important;
+    border-color: #00b4b9 !important;
+    color: #ffffff !important;
+}
+
+/* Módulos Avanzados */
+.wp-booking-wizard-advanced-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 14px;
+}
+
+.wp-booking-wizard-mini-card {
+    background: #18181b;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.wp-booking-wizard-mini-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.wp-booking-wizard-mini-icon {
+    font-size: 20px;
+}
+
+.wp-booking-wizard-mini-header h4 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.wp-booking-wizard-mini-card p {
+    font-size: 12px;
+    color: #a1a1aa;
+    margin: 0 0 14px 0;
+    line-height: 1.4;
+    flex: 1;
+}
+
+.wp-booking-wizard-mini-card .button {
+    align-self: flex-start;
+}
+
+/* Desglose de Tarifas por Unidad en Wizard */
+.wp-booking-wizard-rates-breakdown {
+    margin-top: 14px;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.wp-booking-wizard-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    text-align: left;
+}
+
+.wp-booking-wizard-table th {
+    background: rgba(255, 255, 255, 0.03);
+    color: #a1a1aa;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: 0.5px;
+}
+
+.wp-booking-wizard-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    color: #e4e4e7;
+    vertical-align: middle;
+}
+
+.wp-booking-wizard-table tr:last-child td {
+    border-bottom: none;
+}
+
+.wp-booking-wizard-table tr:hover td {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.wp-booking-wizard-unit-name {
+    font-weight: 600;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.wp-booking-wizard-unit-status-ready {
+    color: #34d399;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.wp-booking-wizard-unit-status-pending {
+    color: #fbbf24;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.wp-booking-wizard-mini-btn {
+    padding: 3px 8px !important;
+    font-size: 11px !important;
+    border-radius: 4px !important;
+    text-decoration: none !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    color: #00b4b9 !important;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.wp-booking-wizard-mini-btn:hover {
+    background: #00b4b9 !important;
+    color: #09090b !important;
+    border-color: #00b4b9 !important;
+}
+
+@media (max-width: 782px) {
+    .wp-booking-wizard-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .wp-booking-wizard-card-action {
+        width: 100%;
+        margin-top: 10px;
+    }
+    .wp-booking-wizard-card-action .button {
+        width: 100%;
+        text-align: center;
+    }
+    .wp-booking-wizard-progress-top {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .wp-booking-wizard-table th:nth-child(2),
+    .wp-booking-wizard-table td:nth-child(2) {
+        display: none;
+    }
+}

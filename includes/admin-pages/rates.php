@@ -47,6 +47,9 @@ function booking_facil_render_rates_page()
                 </div>
             </div>
 
+            <!-- Banner de Alerta / Estado de Tarifas de la Unidad -->
+            <div id="wp-booking-rates-unit-status-banner" style="display:none;"></div>
+
             <table class="wp-booking-admin-table widefat striped wbf-style-8ecca844">
                 <thead>
                     <tr>

@@ -887,3 +887,75 @@
     font-size: 11px;
     color: #71717a;
 }
+
+/* === Bloques temáticos del formulario de ocupantes === */
+.wp-booking-occ-section-box {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    transition: border-color 0.2s;
+}
+
+.wp-booking-occ-section-box:hover {
+    border-color: rgba(0, 180, 185, 0.3);
+}
+
+.wp-booking-occ-section-title {
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+}
+
+.wp-booking-occ-section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #00f2fe;
+    background: rgba(0, 242, 254, 0.08);
+    border: 1px solid rgba(0, 242, 254, 0.2);
+    padding: 3px 9px;
+    border-radius: 6px;
+}
+
+/* Grid de 2 columnas para el formulario de ocupantes */
+.wp-booking-occ-row-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: start;
+}
+
+/* Fila inline de tipo doc + número */
+.wp-booking-occ-doc-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.wp-booking-occ-doctype-select {
+    width: 110px !important;
+    min-width: 110px !important;
+    flex-shrink: 0 !important;
+}
+
+.wp-booking-occ-doc-row input {
+    flex: 1;
+}
+
+@media (max-width: 600px) {
+    .wp-booking-occ-row-2col {
+        grid-template-columns: 1fr;
+    }
+    .wp-booking-occ-doc-row {
+        flex-direction: column;
+    }
+    .wp-booking-occ-doctype-select {
+        width: 100% !important;
+    }
+}

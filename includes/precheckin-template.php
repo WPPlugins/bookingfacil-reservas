@@ -556,6 +556,19 @@ function booking_facil_precheckin_template_redirect() {
                         </div>
                     </div>
 
+                    ${isPrimary ? `
+                    <div class="wbf-form-row">
+                        <div class="wbf-group">
+                            <label>Vehículo Marca / Modelo (Opcional)</label>
+                            <input type="text" value="${escapeHtml(occ.vehicleBrand || '')}" oninput="window.wbfUpdateField(${idx}, 'vehicleBrand', this.value)" placeholder="Ej: Toyota Hilux / VW Gol" />
+                        </div>
+                        <div class="wbf-group">
+                            <label>Vehículo Patente / Dominio (Opcional)</label>
+                            <input type="text" value="${escapeHtml(occ.vehiclePlate || '')}" oninput="window.wbfUpdateField(${idx}, 'vehiclePlate', this.value)" placeholder="Ej: AF 123 CD" />
+                        </div>
+                    </div>
+                    ` : ''}
+
                     <div class="wbf-form-row">
                         <div class="wbf-group">
                             <label>Lugar de Procedencia (De dónde viene)</label>

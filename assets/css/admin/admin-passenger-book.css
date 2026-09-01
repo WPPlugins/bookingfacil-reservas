@@ -294,38 +294,198 @@
     color: #f87171;
 }
 
-/* Modal Styles */
+/* Modal Styles - Planilla Organizada en Bloques */
 .wp-booking-pb-modal-card {
-    max-width: 800px !important;
+    max-width: 860px !important;
     width: 95% !important;
     max-height: 90vh;
     overflow-y: auto;
+    background: #18181b !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 12px !important;
+    padding: 24px 28px !important;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6) !important;
 }
 
-.wp-booking-pb-form-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 14px;
+.wp-booking-pb-modal-header {
+    margin-bottom: 8px;
+}
+
+.wp-booking-pb-modal-header h2 {
+    font-size: 20px !important;
+    font-weight: 800 !important;
+    color: #ffffff !important;
+    margin: 0 0 4px 0 !important;
+}
+
+.wp-booking-pb-modal-subtitle {
+    font-size: 13px !important;
+    color: #a1a1aa !important;
+    margin: 0 !important;
+}
+
+.wp-booking-pb-modal-divider {
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    margin: 14px 0 18px 0;
+}
+
+/* Bloques Temáticos */
+.wp-booking-pb-section-box {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+}
+
+.wp-booking-pb-section-box:hover {
+    border-color: rgba(0, 180, 185, 0.3);
+}
+
+.wp-booking-pb-section-title {
     margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+}
+
+.wp-booking-pb-section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #00f2fe;
+    background: rgba(0, 242, 254, 0.08);
+    border: 1px solid rgba(0, 242, 254, 0.2);
+    padding: 3px 10px;
+    border-radius: 6px;
+}
+
+/* Layout en 2 Columnas Parejas */
+.wp-booking-pb-row-2col {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 14px !important;
+    align-items: start !important;
+}
+
+.wp-booking-pb-doc-input-wrap {
+    display: flex !important;
+    gap: 8px !important;
+    align-items: center !important;
+}
+
+.wp-booking-pb-doctype-select {
+    width: 110px !important;
+    min-width: 110px !important;
+    flex-shrink: 0 !important;
+}
+
+.wp-booking-pb-inline-duo {
+    display: flex !important;
+    gap: 10px !important;
+    align-items: center !important;
+}
+
+.wp-booking-pb-duo-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex: 1 !important;
+}
+
+.wp-booking-pb-duo-label {
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    color: #a1a1aa !important;
+    white-space: nowrap !important;
+}
+
+@media (max-width: 680px) {
+    .wp-booking-pb-row-2col {
+        grid-template-columns: 1fr !important;
+    }
+    .wp-booking-pb-modal-card {
+        padding: 16px !important;
+    }
+}
+
+.wp-booking-pb-modal-card .wp-booking-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.wp-booking-pb-modal-card .wp-booking-form-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #e4e4e7;
+}
+
+.wp-booking-pb-modal-card input[type="text"],
+.wp-booking-pb-modal-card input[type="date"],
+.wp-booking-pb-modal-card input[type="number"],
+.wp-booking-pb-modal-card select,
+.wp-booking-pb-modal-card textarea {
+    background: #09090b !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    color: #fafafa !important;
+    border-radius: 6px !important;
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+    transition: all 0.2s ease !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.wp-booking-pb-modal-card select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    background-image: url('data:image/svg+xml;utf8,<svg fill="%2300b4b9" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>') !important;
+    background-repeat: no-repeat !important;
+    background-position: right 10px center !important;
+    background-size: 18px !important;
+    padding-right: 32px !important;
+    cursor: pointer !important;
+}
+
+.wp-booking-pb-modal-card select option {
+    background: #18181b !important;
+    color: #fafafa !important;
+}
+
+.wp-booking-pb-modal-card input:focus,
+.wp-booking-pb-modal-card select:focus,
+.wp-booking-pb-modal-card textarea:focus {
+    border-color: #00b4b9 !important;
+    box-shadow: 0 0 0 2px rgba(0, 180, 185, 0.25) !important;
+    outline: none !important;
 }
 
 .wp-booking-pb-form-minor-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 16px;
+    gap: 14px;
     align-items: center;
-    background: rgba(255, 255, 255, 0.03);
-    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.02);
+    padding: 10px 12px;
     border-radius: 6px;
-    border: 1px dashed rgba(255, 255, 255, 0.1);
+    border: 1px dashed rgba(255, 255, 255, 0.12);
 }
 
 .wp-booking-checkbox-label {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     cursor: pointer;
-    font-weight: 500;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fafafa;
 }
 
 .wp-booking-mt-10 {
@@ -334,7 +494,27 @@
 
 .wp-booking-modal-actions-row {
     display: flex;
-    gap: 10px;
+    gap: 12px;
     align-items: center;
-    margin-top: 15px;
+    justify-content: flex-start;
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wp-booking-pb-submit-btn {
+    background: #00b4b9 !important;
+    border-color: #00b4b9 !important;
+    color: #000 !important;
+    font-weight: 700 !important;
+    padding: 6px 20px !important;
+    border-radius: 6px !important;
+    box-shadow: 0 2px 8px rgba(0, 180, 185, 0.3) !important;
+    transition: all 0.2s !important;
+}
+
+.wp-booking-pb-submit-btn:hover {
+    background: #00969b !important;
+    border-color: #00969b !important;
+    color: #fff !important;
 }

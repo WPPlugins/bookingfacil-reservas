@@ -561,15 +561,19 @@ document.addEventListener('DOMContentLoaded', function () {
       const isTitular = g.isPrimary;
       const minorBadge = g.isMinor ? `<span class="wp-booking-occupant-minor-badge">👶 Menor (${escapeHtml(g.relationship || 'A cargo')})</span>` : `<span class="wp-booking-occupant-major-text">Mayor</span>`;
       const docBadge = `<span class="wp-booking-occupant-doc-text">${escapeHtml(g.documentType || 'DNI')}: <strong>${escapeHtml(g.documentNumber || '-')}</strong></span>`;
-      const locationText = [g.nationality || 'Argentina', g.residenceAddress || g.residenceCity].filter(Boolean).map(escapeHtml).join(' • ');
+      const locationParts = [g.residenceCity, g.residenceProvince, g.nationality || 'Argentina'].filter(Boolean).map(escapeHtml);
+      const locationText = locationParts.join(' • ');
+      const phoneLine = g.phone ? `<br><small>📞 ${escapeHtml(g.phone)}</small>` : '';
+      const vehicleLine = (g.vehicleBrand || g.vehiclePlate) ? `<br><small>🚗 ${escapeHtml(g.vehicleBrand || '')} ${g.vehiclePlate ? '(' + escapeHtml(g.vehiclePlate) + ')' : ''}</small>` : '';
 
       return `<tr>
         <td>
           <strong>${escapeHtml(g.fullName)}</strong>
           ${isTitular ? '<span class="wp-booking-occupant-titular-badge">Titular</span>' : ''}
+          ${phoneLine}
         </td>
         <td>${docBadge}</td>
-        <td><span class="wp-booking-occupant-location">${locationText}</span></td>
+        <td><span class="wp-booking-occupant-location">${locationText}</span>${vehicleLine}</td>
         <td>${minorBadge}</td>
         <td>
           <button type="button" class="button button-small wp-booking-edit-occ-btn" data-id="${g.id}" title="Editar">✏️</button>
@@ -608,12 +612,17 @@ document.addEventListener('DOMContentLoaded', function () {
     const formTitle = document.getElementById('wp-booking-occupant-form-title');
     const idInput = document.getElementById('wp-booking-occupant-id');
     const nameInput = document.getElementById('wp-booking-occ-name');
+    const phoneInput = document.getElementById('wp-booking-occ-phone');
     const docTypeInput = document.getElementById('wp-booking-occ-doctype');
     const docNumInput = document.getElementById('wp-booking-occ-docnum');
     const natInput = document.getElementById('wp-booking-occ-nationality');
     const addrInput = document.getElementById('wp-booking-occ-address');
+    const cityInput = document.getElementById('wp-booking-occ-city');
+    const provInput = document.getElementById('wp-booking-occ-province');
     const originInput = document.getElementById('wp-booking-occ-origin');
     const destInput = document.getElementById('wp-booking-occ-destination');
+    const vBrandInput = document.getElementById('wp-booking-occ-vehicle-brand');
+    const vPlateInput = document.getElementById('wp-booking-occ-vehicle-plate');
     const minorInput = document.getElementById('wp-booking-occ-is-minor');
     const relGroup = document.getElementById('wp-booking-occ-relationship-group');
     const relInput = document.getElementById('wp-booking-occ-relationship');
@@ -625,12 +634,17 @@ document.addEventListener('DOMContentLoaded', function () {
       if (formTitle) formTitle.textContent = '✏️ Editar Pasajero / Ocupante';
       if (idInput) idInput.value = occupant.id;
       if (nameInput) nameInput.value = occupant.fullName || '';
+      if (phoneInput) phoneInput.value = occupant.phone || '';
       if (docTypeInput) docTypeInput.value = occupant.documentType || 'DNI';
       if (docNumInput) docNumInput.value = occupant.documentNumber || '';
       if (natInput) natInput.value = occupant.nationality || 'Argentina';
       if (addrInput) addrInput.value = occupant.residenceAddress || '';
+      if (cityInput) cityInput.value = occupant.residenceCity || '';
+      if (provInput) provInput.value = occupant.residenceProvince || '';
       if (originInput) originInput.value = occupant.originCity || '';
       if (destInput) destInput.value = occupant.destinationCity || '';
+      if (vBrandInput) vBrandInput.value = occupant.vehicleBrand || '';
+      if (vPlateInput) vPlateInput.value = occupant.vehiclePlate || '';
       if (minorInput) minorInput.checked = !!occupant.isMinor;
       if (relGroup) relGroup.classList.toggle('is-visible', occupant.isMinor);
       if (relInput) relInput.value = occupant.relationship || '';
@@ -639,12 +653,17 @@ document.addEventListener('DOMContentLoaded', function () {
       if (formTitle) formTitle.textContent = '➕ Registrar Pasajero / Ocupante';
       if (idInput) idInput.value = '';
       if (nameInput) nameInput.value = '';
+      if (phoneInput) phoneInput.value = '';
       if (docTypeInput) docTypeInput.value = 'DNI';
       if (docNumInput) docNumInput.value = '';
       if (natInput) natInput.value = 'Argentina';
       if (addrInput) addrInput.value = '';
+      if (cityInput) cityInput.value = '';
+      if (provInput) provInput.value = '';
       if (originInput) originInput.value = '';
       if (destInput) destInput.value = '';
+      if (vBrandInput) vBrandInput.value = '';
+      if (vPlateInput) vPlateInput.value = '';
       if (minorInput) minorInput.checked = false;
       if (relGroup) relGroup.classList.remove('is-visible');
       if (relInput) relInput.value = '';
@@ -724,12 +743,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
       const payload = {
         fullName: document.getElementById('wp-booking-occ-name').value,
+        phone: (document.getElementById('wp-booking-occ-phone') || {}).value || '',
         documentType: document.getElementById('wp-booking-occ-doctype').value,
         documentNumber: document.getElementById('wp-booking-occ-docnum').value,
         nationality: document.getElementById('wp-booking-occ-nationality').value,
         residenceAddress: document.getElementById('wp-booking-occ-address').value,
+        residenceCity: (document.getElementById('wp-booking-occ-city') || {}).value || '',
+        residenceProvince: (document.getElementById('wp-booking-occ-province') || {}).value || '',
         originCity: document.getElementById('wp-booking-occ-origin').value,
         destinationCity: document.getElementById('wp-booking-occ-destination').value,
+        vehicleBrand: (document.getElementById('wp-booking-occ-vehicle-brand') || {}).value || '',
+        vehiclePlate: (document.getElementById('wp-booking-occ-vehicle-plate') || {}).value || '',
         isMinor: document.getElementById('wp-booking-occ-is-minor').checked,
         relationship: document.getElementById('wp-booking-occ-relationship').value,
         notes: document.getElementById('wp-booking-occ-notes').value

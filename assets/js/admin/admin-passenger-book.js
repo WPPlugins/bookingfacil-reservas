@@ -41,22 +41,46 @@ document.addEventListener('DOMContentLoaded', function () {
     if (idInput) idInput.value = '';
     if (modalTitle) modalTitle.innerHTML = '➕ Asentar Pasajero en Libro Oficial';
 
-    const checkinInput = document.getElementById('wp-booking-pb-checkin');
-    if (checkinInput) {
-      checkinInput.value = new Date().toISOString().split('T')[0];
-    }
+    // Usar bookingFacilSetDateValue para que Flatpickr muestre la fecha correctamente
+    var todayStr = new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0') + '-' + String(new Date().getDate()).padStart(2, '0');
+    bookingFacilSetDateValue('wp-booking-pb-checkin', todayStr);
+    bookingFacilSetDateValue('wp-booking-pb-checkout', '');
     const countryInput = document.getElementById('wp-booking-pb-country');
     if (countryInput) countryInput.value = 'Argentina';
     const nationalityInput = document.getElementById('wp-booking-pb-nationality');
     if (nationalityInput) nationalityInput.value = 'Argentina';
+    const adultsInput = document.getElementById('wp-booking-pb-adults-count');
+    if (adultsInput) adultsInput.value = '1';
+    const childrenInput = document.getElementById('wp-booking-pb-children-count');
+    if (childrenInput) childrenInput.value = '0';
 
     if (relationshipGroup) relationshipGroup.style.display = 'none';
 
     modal.style.display = 'flex';
   }
 
+  function safeDateToYMD(val) {
+    if (!val) return '';
+    // Extraer directamente YYYY-MM-DD del string sin crear Date (evita timezone)
+    var str = String(val);
+    var match = str.match(/(\d{4}-\d{2}-\d{2})/);
+    if (match) return match[1];
+    // Fallback: usar UTC para evitar desfase
+    try {
+      var d = new Date(val);
+      if (!isNaN(d.getTime())) {
+        var y = d.getUTCFullYear();
+        var m = String(d.getUTCMonth() + 1).padStart(2, '0');
+        var day = String(d.getUTCDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+    } catch (e) {}
+    return '';
+  }
+
   function openEditModal(p) {
     if (!modal || !p) return;
+    console.log('[BookingFacil] Abriendo edición de pasajero:', p);
     if (modalForm) modalForm.reset();
     if (modalTitle) modalTitle.innerHTML = '✏️ Editar Pasajero del Libro Oficial';
 
@@ -69,17 +93,21 @@ document.addEventListener('DOMContentLoaded', function () {
     const unitInput = document.getElementById('wp-booking-pb-unit-name');
     if (unitInput) unitInput.value = p.unit_name || '';
 
-    const checkinInput = document.getElementById('wp-booking-pb-checkin');
-    if (checkinInput) checkinInput.value = p.checkin_date || (p.checkin_at ? p.checkin_at.substring(0, 10) : '');
-
-    const checkoutInput = document.getElementById('wp-booking-pb-checkout');
-    if (checkoutInput) checkoutInput.value = p.checkout_date || (p.checkout_at ? p.checkout_at.substring(0, 10) : '');
+    // Usar bookingFacilSetDateValue para que Flatpickr muestre la fecha correctamente
+    var checkinVal = safeDateToYMD(p.checkin_date) || safeDateToYMD(p.checkin_at) || safeDateToYMD(p.checkin) || '';
+    var checkoutVal = safeDateToYMD(p.checkout_date) || safeDateToYMD(p.checkout_at) || safeDateToYMD(p.checkout) || '';
+    console.log('[BookingFacil] Fechas a setear:', checkinVal, checkoutVal);
+    bookingFacilSetDateValue('wp-booking-pb-checkin', checkinVal);
+    bookingFacilSetDateValue('wp-booking-pb-checkout', checkoutVal);
 
     const doctypeInput = document.getElementById('wp-booking-pb-doctype');
     if (doctypeInput) doctypeInput.value = p.document_type || 'DNI';
 
     const docnumInput = document.getElementById('wp-booking-pb-docnumber');
     if (docnumInput) docnumInput.value = p.document_number || '';
+
+    const phoneInput = document.getElementById('wp-booking-pb-phone');
+    if (phoneInput) phoneInput.value = p.phone || '';
 
     const natInput = document.getElementById('wp-booking-pb-nationality');
     if (natInput) natInput.value = p.nationality || 'Argentina';
@@ -90,8 +118,23 @@ document.addEventListener('DOMContentLoaded', function () {
     const cityInput = document.getElementById('wp-booking-pb-city');
     if (cityInput) cityInput.value = p.residence_city || '';
 
+    const provInput = document.getElementById('wp-booking-pb-province');
+    if (provInput) provInput.value = p.residence_province || '';
+
     const countryInput = document.getElementById('wp-booking-pb-country');
     if (countryInput) countryInput.value = p.residence_country || 'Argentina';
+
+    const vBrandInput = document.getElementById('wp-booking-pb-vehicle-brand');
+    if (vBrandInput) vBrandInput.value = p.vehicle_brand || '';
+
+    const vPlateInput = document.getElementById('wp-booking-pb-vehicle-plate');
+    if (vPlateInput) vPlateInput.value = p.vehicle_plate || '';
+
+    const adultsInput = document.getElementById('wp-booking-pb-adults-count');
+    if (adultsInput) adultsInput.value = (p.adults_count !== null && p.adults_count !== undefined) ? p.adults_count : 1;
+
+    const childrenInput = document.getElementById('wp-booking-pb-children-count');
+    if (childrenInput) childrenInput.value = (p.children_count !== null && p.children_count !== undefined) ? p.children_count : 0;
 
     const originInput = document.getElementById('wp-booking-pb-origin');
     if (originInput) originInput.value = p.origin_city || '';
@@ -151,10 +194,16 @@ document.addEventListener('DOMContentLoaded', function () {
         checkout_at: document.getElementById('wp-booking-pb-checkout')?.value || null,
         document_type: document.getElementById('wp-booking-pb-doctype')?.value || 'DNI',
         document_number: document.getElementById('wp-booking-pb-docnumber')?.value || '',
+        phone: document.getElementById('wp-booking-pb-phone')?.value || '',
         nationality: document.getElementById('wp-booking-pb-nationality')?.value || 'Argentina',
         residence_address: document.getElementById('wp-booking-pb-address')?.value || '',
         residence_city: document.getElementById('wp-booking-pb-city')?.value || '',
+        residence_province: document.getElementById('wp-booking-pb-province')?.value || '',
         residence_country: document.getElementById('wp-booking-pb-country')?.value || 'Argentina',
+        vehicle_brand: document.getElementById('wp-booking-pb-vehicle-brand')?.value || '',
+        vehicle_plate: document.getElementById('wp-booking-pb-vehicle-plate')?.value || '',
+        adults_count: parseInt(document.getElementById('wp-booking-pb-adults-count')?.value || '1', 10),
+        children_count: parseInt(document.getElementById('wp-booking-pb-children-count')?.value || '0', 10),
         origin_city: document.getElementById('wp-booking-pb-origin')?.value || '',
         destination_city: document.getElementById('wp-booking-pb-destination')?.value || '',
         is_minor: document.getElementById('wp-booking-pb-is-minor')?.checked || false,
@@ -238,7 +287,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function loadPassengerBook() {
     if (!tbody) return;
 
-    tbody.innerHTML = '<tr><td colspan="10" class="wp-booking-pb-loading">Consultando registros... <span class="wp-booking-admin-spinner"></span></td></tr>';
+    tbody.innerHTML = '<tr><td colspan="12" class="wp-booking-pb-loading">Consultando registros... <span class="wp-booking-admin-spinner"></span></td></tr>';
 
     const params = {
       date_from: dateFromInput ? dateFromInput.value : '',
@@ -249,7 +298,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     bookingFacilAdminFetch('passenger-book', 'GET', params).then(res => {
       if (!res.success) {
-        tbody.innerHTML = `<tr><td colspan="10" class="wp-booking-pb-error">Error: ${escapeHtml(res.message || 'No se pudo cargar el libro.')}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="12" class="wp-booking-pb-error">Error: ${escapeHtml(res.message || 'No se pudo cargar el libro.')}</td></tr>`;
         return;
       }
 
@@ -263,7 +312,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       renderPassengerTable(currentPassengersData);
     }).catch(err => {
-      tbody.innerHTML = `<tr><td colspan="10" class="wp-booking-pb-error">Error de conexión con el servidor.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="12" class="wp-booking-pb-error">Error de conexión con el servidor.</td></tr>`;
     });
   }
 
@@ -271,7 +320,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!tbody) return;
 
     if (!passengers || passengers.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="11" class="wp-booking-pb-no-data">
+      tbody.innerHTML = `<tr><td colspan="12" class="wp-booking-pb-no-data">
         <em>No se encontraron registros de pasajeros para el rango y filtros seleccionados.</em>
       </td></tr>`;
       return;
@@ -280,9 +329,36 @@ document.addEventListener('DOMContentLoaded', function () {
     tbody.innerHTML = passengers.map(p => {
       const inDate = bookingFacilFormatDate ? bookingFacilFormatDate(p.checkin_date) : p.checkin_date;
       const outDate = bookingFacilFormatDate ? bookingFacilFormatDate(p.checkout_date) : p.checkout_date;
-      const minorBadge = p.is_minor ? `<span class="wp-booking-pb-minor-badge">👶 Menor (${escapeHtml(p.relationship || 'A cargo')})</span>` : '<span class="wp-booking-pb-mayor">Mayor</span>';
+      
+      let ocupantesBadge = '';
+      if (p.is_minor) {
+        ocupantesBadge = `<span class="wp-booking-pb-minor-badge">👶 Menor (${escapeHtml(p.relationship || 'A cargo')})</span>`;
+      } else {
+        const ad = p.adults_count || 1;
+        const ch = p.children_count || 0;
+        if (ad > 1 || ch > 0) {
+          ocupantesBadge = `<span class="wp-booking-pb-mayor" style="font-weight:700;">👥 ${ad} May. / ${ch} Men.</span>`;
+        } else {
+          ocupantesBadge = '<span class="wp-booking-pb-mayor">Mayor</span>';
+        }
+      }
+
       const docBadge = `${escapeHtml(p.document_type || 'DNI')} <strong>${escapeHtml(p.document_number || '-')}</strong>`;
-      const addressText = [p.residence_address, p.residence_city, p.residence_country].filter(Boolean).map(escapeHtml).join(', ') || '-';
+      
+      const phoneText = p.phone ? `<a href="tel:${escapeHtml(p.phone)}" style="color:#008080; text-decoration:none; font-weight:600;">📞 ${escapeHtml(p.phone)}</a>` : '<span style="color:#a1a1aa;">-</span>';
+      
+      let vehicleBadge = '<span style="color:#a1a1aa;">-</span>';
+      if (p.vehicle_brand || p.vehicle_plate) {
+        vehicleBadge = `
+          <div style="font-size:11px; line-height:1.2;">
+            ${p.vehicle_brand ? `<span style="font-weight:600; color:#18181b;">🚗 ${escapeHtml(p.vehicle_brand)}</span><br>` : ''}
+            ${p.vehicle_plate ? `<span style="background:#e4e4e7; color:#18181b; padding:1px 5px; border-radius:3px; font-family:monospace; font-weight:700; font-size:10px; border:1px solid #d4d4d8;">${escapeHtml(p.vehicle_plate)}</span>` : ''}
+          </div>
+        `;
+      }
+
+      const addressParts = [p.residence_address, p.residence_city, p.residence_province, p.residence_country].filter(Boolean);
+      const addressText = addressParts.map(escapeHtml).join(', ') || '-';
       const procDestText = `${escapeHtml(p.origin_city || 'S/D')} ➔ ${escapeHtml(p.destination_city || 'S/D')}`;
       const manualBadge = p.is_manual ? '<span class="wp-booking-pb-manual-badge">Manual</span>' : (p.is_primary ? '<span class="wp-booking-pb-primary-badge">Titular</span>' : '');
 
@@ -305,10 +381,11 @@ document.addEventListener('DOMContentLoaded', function () {
           ${manualBadge}
         </td>
         <td class="wp-booking-pb-cell-nowrap">${docBadge}</td>
-        <td class="wp-booking-pb-cell">${escapeHtml(p.nationality || 'Argentina')}</td>
+        <td class="wp-booking-pb-cell">${phoneText}</td>
+        <td class="wp-booking-pb-cell">${vehicleBadge}</td>
         <td class="wp-booking-pb-cell"><span class="wp-booking-pb-address">${addressText}</span></td>
         <td class="wp-booking-pb-cell"><span class="wp-booking-pb-small">${procDestText}</span></td>
-        <td class="wp-booking-pb-cell">${minorBadge}</td>
+        <td class="wp-booking-pb-cell">${ocupantesBadge}</td>
         <td class="wp-booking-pb-cell wp-booking-pb-cell-note">${escapeHtml(p.notes || '-')}</td>
         <td class="wp-booking-pb-cell-actions">${actionsHtml}</td>
       </tr>`;
@@ -363,8 +440,16 @@ document.addEventListener('DOMContentLoaded', function () {
     const rowsHtml = currentPassengersData.map((p, idx) => {
       const inDate = bookingFacilFormatDate ? bookingFacilFormatDate(p.checkin_date) : p.checkin_date;
       const outDate = bookingFacilFormatDate ? bookingFacilFormatDate(p.checkout_date) : p.checkout_date;
-      const addressText = [p.residence_address, p.residence_city, p.residence_country].filter(Boolean).map(escapeHtml).join(', ') || '-';
-      const minorText = p.is_minor ? `Menor (${p.relationship || 'A cargo'})` : 'Mayor';
+      const addressText = [p.residence_address, p.residence_city, p.residence_province, p.residence_country].filter(Boolean).map(escapeHtml).join(', ') || '-';
+      
+      let minorText = 'Mayor';
+      if (p.is_minor) {
+        minorText = `Menor (${p.relationship || 'A cargo'})`;
+      } else if ((p.adults_count || 1) > 1 || (p.children_count || 0) > 0) {
+        minorText = `${p.adults_count || 1} May. / ${p.children_count || 0} Men.`;
+      }
+
+      const vehicleText = [p.vehicle_brand, p.vehicle_plate].filter(Boolean).map(escapeHtml).join(' - ') || '-';
 
       return `<tr>
         <td class="text-center">${idx + 1}</td>
@@ -373,7 +458,8 @@ document.addEventListener('DOMContentLoaded', function () {
         <td><strong>${escapeHtml(p.unit_name)}</strong></td>
         <td><strong>${escapeHtml(p.full_name)}</strong></td>
         <td>${escapeHtml(p.document_type || 'DNI')} ${escapeHtml(p.document_number || '-')}</td>
-        <td>${escapeHtml(p.nationality || 'Argentina')}</td>
+        <td>${escapeHtml(p.phone || '-')}</td>
+        <td>${vehicleText}</td>
         <td>${addressText}</td>
         <td>${escapeHtml(p.origin_city || '-')} / ${escapeHtml(p.destination_city || '-')}</td>
         <td>${minorText}</td>
@@ -390,15 +476,15 @@ document.addEventListener('DOMContentLoaded', function () {
     <style>
         @page {
             size: landscape;
-            margin: 12mm;
+            margin: 10mm;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             color: #111827;
             background: #fff;
-            padding: 15px;
-            font-size: 11px;
+            padding: 12px;
+            font-size: 10.5px;
             line-height: 1.3;
         }
         .header {
@@ -406,11 +492,11 @@ document.addEventListener('DOMContentLoaded', function () {
             justify-content: space-between;
             align-items: flex-start;
             border-bottom: 2px solid #000;
-            padding-bottom: 10px;
-            margin-bottom: 12px;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
         }
         .header h1 {
-            font-size: 18px;
+            font-size: 17px;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: -0.5px;
@@ -422,7 +508,7 @@ document.addEventListener('DOMContentLoaded', function () {
             margin-top: 2px;
         }
         .meta-legal {
-            font-size: 10px;
+            font-size: 9.5px;
             color: #4b5563;
             line-height: 1.4;
             text-align: right;
@@ -432,21 +518,21 @@ document.addEventListener('DOMContentLoaded', function () {
             border: 1px solid #d1d5db;
             padding: 6px 10px;
             border-radius: 4px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             display: flex;
             justify-content: space-between;
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 600;
         }
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 10px;
-            margin-bottom: 20px;
+            font-size: 9.5px;
+            margin-bottom: 16px;
         }
         th, td {
             border: 1px solid #9ca3af;
-            padding: 5px 6px;
+            padding: 4px 5px;
             text-align: left;
             vertical-align: middle;
         }
@@ -454,57 +540,60 @@ document.addEventListener('DOMContentLoaded', function () {
             background-color: #e5e7eb;
             font-weight: 700;
             text-transform: uppercase;
-            font-size: 9px;
+            font-size: 8.5px;
         }
         .text-center { text-align: center; }
         .signatures {
             display: flex;
             justify-content: space-between;
-            margin-top: 40px;
+            margin-top: 30px;
             page-break-inside: avoid;
         }
         .sign-box {
-            width: 250px;
+            width: 240px;
             border-top: 1px solid #000;
             text-align: center;
-            padding-top: 6px;
-            font-size: 10px;
+            padding-top: 5px;
+            font-size: 9.5px;
             color: #374151;
         }
         .footer-legal {
-            margin-top: 25px;
-            font-size: 8.5px;
+            margin-top: 20px;
+            font-size: 8px;
             color: #6b7280;
             border-top: 1px dashed #d1d5db;
-            padding-top: 6px;
+            padding-top: 5px;
             display: flex;
             justify-content: space-between;
         }
         .wp-booking-pb-p-address {
-            font-size: 10px;
+            font-size: 9.5px;
             color: #4b5563;
             margin-top: 2px;
         }
         .wp-booking-pb-p-col-num {
-            width: 24px;
+            width: 22px;
         }
         .wp-booking-pb-p-col-date {
-            width: 65px;
+            width: 60px;
         }
         .wp-booking-pb-p-col-unit {
-            width: 90px;
+            width: 80px;
         }
         .wp-booking-pb-p-col-doc {
-            width: 100px;
+            width: 85px;
         }
-        .wp-booking-pb-p-col-nat {
-            width: 75px;
+        .wp-booking-pb-p-col-phone {
+            width: 80px;
+        }
+        .wp-booking-pb-p-col-veh {
+            width: 90px;
         }
         .wp-booking-pb-p-col-proc {
-            width: 110px;
+            width: 90px;
         }
         .wp-booking-pb-p-col-minor {
-            width: 85px;
+            width: 75px;
         }
     </style>
 </head>
@@ -536,13 +625,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 <th class="text-center wp-booking-pb-p-col-num">#</th>
                 <th class="wp-booking-pb-p-col-date">Ingreso</th>
                 <th class="wp-booking-pb-p-col-date">Egreso</th>
-                <th class="wp-booking-pb-p-col-unit">Unidad / Hab.</th>
+                <th class="wp-booking-pb-p-col-unit">Unidad / Parc.</th>
                 <th>Nombre y Apellido Completo</th>
                 <th class="wp-booking-pb-p-col-doc">Documento</th>
-                <th class="wp-booking-pb-p-col-nat">Nacionalidad</th>
-                <th>Domicilio Real / Ciudad</th>
-                <th class="wp-booking-pb-p-col-proc">Procedencia / Destino</th>
-                <th class="wp-booking-pb-p-col-minor">Menor / Vínculo</th>
+                <th class="wp-booking-pb-p-col-phone">Teléfono</th>
+                <th class="wp-booking-pb-p-col-veh">Vehículo</th>
+                <th>Domicilio Real / Prov.</th>
+                <th class="wp-booking-pb-p-col-proc">Proced. / Destino</th>
+                <th class="wp-booking-pb-p-col-minor">Ocupantes</th>
                 <th>Observaciones</th>
             </tr>
         </thead>
@@ -583,22 +673,27 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     const headers = [
-      'Ingreso',
-      'Egreso',
-      'Unidad / Habitacion',
-      'Nombre y Apellido',
+      'Fecha Ingreso',
+      'Fecha Egreso',
+      'Habitacion / Parcela / Unidad',
+      'Nombre Completo',
       'Tipo Documento',
-      'Numero Documento',
+      'Numero DNI / Documento',
+      'Telefono',
+      'Vehiculo Marca / Modelo',
+      'Vehiculo Patente / Dominio',
+      'Cantidad Mayores',
+      'Cantidad Menores',
+      'Domicilio',
+      'Localidad',
+      'Provincia',
+      'Pais',
       'Nacionalidad',
-      'Domicilio Real',
-      'Ciudad Residencia',
-      'Pais Residencia',
       'Procedencia',
       'Destino Posterior',
       'Es Menor',
       'Vinculo / Tutor',
       'Titular Reserva',
-      'Telefono Titular',
       'Email Titular',
       'Observaciones'
     ];
@@ -616,16 +711,21 @@ document.addEventListener('DOMContentLoaded', function () {
       escapeCsv(p.full_name),
       escapeCsv(p.document_type),
       escapeCsv(p.document_number),
-      escapeCsv(p.nationality),
+      escapeCsv(p.phone),
+      escapeCsv(p.vehicle_brand),
+      escapeCsv(p.vehicle_plate),
+      escapeCsv(p.adults_count !== null && p.adults_count !== undefined ? p.adults_count : (p.is_minor ? 0 : 1)),
+      escapeCsv(p.children_count !== null && p.children_count !== undefined ? p.children_count : (p.is_minor ? 1 : 0)),
       escapeCsv(p.residence_address),
       escapeCsv(p.residence_city),
+      escapeCsv(p.residence_province),
       escapeCsv(p.residence_country),
+      escapeCsv(p.nationality),
       escapeCsv(p.origin_city),
       escapeCsv(p.destination_city),
       escapeCsv(p.is_minor ? 'SI' : 'NO'),
       escapeCsv(p.relationship || ''),
       escapeCsv(p.titular_name),
-      escapeCsv(p.titular_phone),
       escapeCsv(p.titular_email),
       escapeCsv(p.notes || '')
     ].join(';'));

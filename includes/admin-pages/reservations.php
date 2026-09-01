@@ -545,63 +545,110 @@ function booking_facil_render_reservations_page()
                             <form id="wp-booking-occupant-form" class="wp-booking-occupant-form">
                                 <input type="hidden" id="wp-booking-occupant-id" value="" />
 
-                                <div class="wp-booking-occupant-form-group">
-                                    <label for="wp-booking-occ-name"><?php esc_html_e( 'Nombre y Apellido *', 'bookingfacil-reservas' ); ?></label>
-                                    <input type="text" id="wp-booking-occ-name" required class="wbf-style-f3a06284" />
+                                <!-- BLOQUE 1: Datos Personales -->
+                                <div class="wp-booking-occ-section-box">
+                                    <div class="wp-booking-occ-section-title">
+                                        <span class="wp-booking-occ-section-badge">👤 <?php esc_html_e( 'Datos Personales', 'bookingfacil-reservas' ); ?></span>
+                                    </div>
+                                    <div class="wp-booking-occ-row-2col">
+                                        <div class="wp-booking-occupant-form-group">
+                                            <label for="wp-booking-occ-name"><?php esc_html_e( 'Nombre y Apellido *', 'bookingfacil-reservas' ); ?></label>
+                                            <input type="text" id="wp-booking-occ-name" required class="wbf-style-f3a06284" />
+                                        </div>
+                                        <div class="wp-booking-occupant-form-group">
+                                            <label for="wp-booking-occ-phone"><?php esc_html_e( 'Teléfono de Contacto', 'bookingfacil-reservas' ); ?></label>
+                                            <input type="text" id="wp-booking-occ-phone" placeholder="<?php esc_attr_e( 'Ej: +54 9 351 1234567', 'bookingfacil-reservas' ); ?>" class="wbf-style-f3a06284" />
+                                        </div>
+                                    </div>
+                                    <div class="wp-booking-occ-row-2col">
+                                        <div class="wp-booking-occupant-form-group">
+                                            <label for="wp-booking-occ-nationality"><?php esc_html_e( 'Nacionalidad', 'bookingfacil-reservas' ); ?></label>
+                                            <input type="text" id="wp-booking-occ-nationality" value="Argentina" class="wbf-style-f3a06284" />
+                                        </div>
+                                        <div class="wp-booking-occupant-form-group">
+                                            <label><?php esc_html_e( 'Documento *', 'bookingfacil-reservas' ); ?></label>
+                                            <div class="wp-booking-occ-doc-row">
+                                                <select id="wp-booking-occ-doctype" class="wbf-style-c6b797aa wp-booking-occ-doctype-select">
+                                                    <option value="DNI">DNI</option>
+                                                    <option value="PASAPORTE">Pasaporte</option>
+                                                    <option value="CEDULA">Cédula</option>
+                                                    <option value="LC">LC</option>
+                                                    <option value="LE">LE</option>
+                                                    <option value="OTRO">Otro</option>
+                                                </select>
+                                                <input type="text" id="wp-booking-occ-docnum" required placeholder="Nº" class="wbf-style-f3a06284" />
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
 
-                                <div class="wp-booking-occupant-form-group">
-                                    <label for="wp-booking-occ-doctype"><?php esc_html_e( 'Tipo de Documento *', 'bookingfacil-reservas' ); ?></label>
-                                    <select id="wp-booking-occ-doctype" class="wbf-style-c6b797aa">
-                                        <option value="DNI">DNI</option>
-                                        <option value="PASAPORTE">Pasaporte</option>
-                                        <option value="CEDULA">Cédula</option>
-                                        <option value="LC">LC</option>
-                                        <option value="LE">LE</option>
-                                        <option value="OTRO">Otro</option>
-                                    </select>
+                                <!-- BLOQUE 2: Domicilio -->
+                                <div class="wp-booking-occ-section-box">
+                                    <div class="wp-booking-occ-section-title">
+                                        <span class="wp-booking-occ-section-badge">🏠 <?php esc_html_e( 'Domicilio', 'bookingfacil-reservas' ); ?></span>
+                                    </div>
+                                    <div class="wp-booking-occupant-form-group" style="margin-bottom:10px;">
+                                        <label for="wp-booking-occ-address"><?php esc_html_e( 'Domicilio Real (Calle y Altura)', 'bookingfacil-reservas' ); ?></label>
+                                        <input type="text" id="wp-booking-occ-address" placeholder="<?php esc_attr_e( 'Ej: Av. Santa Fe 1234', 'bookingfacil-reservas' ); ?>" class="wbf-style-f3a06284" />
+                                    </div>
+                                    <div class="wp-booking-occ-row-2col">
+                                        <div class="wp-booking-occupant-form-group">
+                                            <label for="wp-booking-occ-city"><?php esc_html_e( 'Ciudad / Localidad', 'bookingfacil-reservas' ); ?></label>
+                                            <input type="text" id="wp-booking-occ-city" placeholder="<?php esc_attr_e( 'Ej: Río Cuarto', 'bookingfacil-reservas' ); ?>" class="wbf-style-f3a06284" />
+                                        </div>
+                                        <div class="wp-booking-occupant-form-group">
+                                            <label for="wp-booking-occ-province"><?php esc_html_e( 'Provincia', 'bookingfacil-reservas' ); ?></label>
+                                            <input type="text" id="wp-booking-occ-province" placeholder="<?php esc_attr_e( 'Ej: Córdoba', 'bookingfacil-reservas' ); ?>" class="wbf-style-f3a06284" />
+                                        </div>
+                                    </div>
                                 </div>
 
-                                <div class="wp-booking-occupant-form-group">
-                                    <label for="wp-booking-occ-docnum"><?php esc_html_e( 'Nº de Documento *', 'bookingfacil-reservas' ); ?></label>
-                                    <input type="text" id="wp-booking-occ-docnum" required class="wbf-style-f3a06284" />
+                                <!-- BLOQUE 3: Tránsito y Vehículo -->
+                                <div class="wp-booking-occ-section-box">
+                                    <div class="wp-booking-occ-section-title">
+                                        <span class="wp-booking-occ-section-badge">🚗 <?php esc_html_e( 'Tránsito y Vehículo', 'bookingfacil-reservas' ); ?></span>
+                                    </div>
+                                    <div class="wp-booking-occ-row-2col">
+                                        <div class="wp-booking-occupant-form-group">
+                                            <label for="wp-booking-occ-origin"><?php esc_html_e( 'Procedencia (De dónde viene)', 'bookingfacil-reservas' ); ?></label>
+                                            <input type="text" id="wp-booking-occ-origin" placeholder="<?php esc_attr_e( 'Ej: Córdoba', 'bookingfacil-reservas' ); ?>" class="wbf-style-f3a06284" />
+                                        </div>
+                                        <div class="wp-booking-occupant-form-group">
+                                            <label for="wp-booking-occ-destination"><?php esc_html_e( 'Destino Posterior', 'bookingfacil-reservas' ); ?></label>
+                                            <input type="text" id="wp-booking-occ-destination" placeholder="<?php esc_attr_e( 'Ej: Bariloche o Domicilio', 'bookingfacil-reservas' ); ?>" class="wbf-style-f3a06284" />
+                                        </div>
+                                    </div>
+                                    <div class="wp-booking-occ-row-2col" style="margin-top:10px;">
+                                        <div class="wp-booking-occupant-form-group">
+                                            <label for="wp-booking-occ-vehicle-brand"><?php esc_html_e( 'Vehículo Marca / Modelo', 'bookingfacil-reservas' ); ?></label>
+                                            <input type="text" id="wp-booking-occ-vehicle-brand" placeholder="<?php esc_attr_e( 'Ej: Toyota Hilux', 'bookingfacil-reservas' ); ?>" class="wbf-style-f3a06284" />
+                                        </div>
+                                        <div class="wp-booking-occupant-form-group">
+                                            <label for="wp-booking-occ-vehicle-plate"><?php esc_html_e( 'Patente / Dominio', 'bookingfacil-reservas' ); ?></label>
+                                            <input type="text" id="wp-booking-occ-vehicle-plate" placeholder="<?php esc_attr_e( 'Ej: AF 123 CD', 'bookingfacil-reservas' ); ?>" class="wbf-style-f3a06284" />
+                                        </div>
+                                    </div>
                                 </div>
 
-                                <div class="wp-booking-occupant-form-group">
-                                    <label for="wp-booking-occ-nationality"><?php esc_html_e( 'Nacionalidad *', 'bookingfacil-reservas' ); ?></label>
-                                    <input type="text" id="wp-booking-occ-nationality" value="Argentina" class="wbf-style-f3a06284" />
-                                </div>
-
-                                <div class="wp-booking-occupant-form-group">
-                                    <label for="wp-booking-occ-address"><?php esc_html_e( 'Domicilio Real (Calle, Altura, Ciudad)', 'bookingfacil-reservas' ); ?></label>
-                                    <input type="text" id="wp-booking-occ-address" placeholder="<?php esc_attr_e( 'Ej: Av. Santa Fe 1234, CABA', 'bookingfacil-reservas' ); ?>" class="wbf-style-f3a06284" />
-                                </div>
-
-                                <div class="wp-booking-occupant-form-group">
-                                    <label for="wp-booking-occ-origin"><?php esc_html_e( 'Procedencia (De dónde viene)', 'bookingfacil-reservas' ); ?></label>
-                                    <input type="text" id="wp-booking-occ-origin" placeholder="<?php esc_attr_e( 'Ej: Córdoba', 'bookingfacil-reservas' ); ?>" class="wbf-style-f3a06284" />
-                                </div>
-
-                                <div class="wp-booking-occupant-form-group">
-                                    <label for="wp-booking-occ-destination"><?php esc_html_e( 'Destino Posterior (Hacia dónde sigue)', 'bookingfacil-reservas' ); ?></label>
-                                    <input type="text" id="wp-booking-occ-destination" placeholder="<?php esc_attr_e( 'Ej: Bariloche o Domicilio', 'bookingfacil-reservas' ); ?>" class="wbf-style-f3a06284" />
-                                </div>
-
-                                <div class="wp-booking-occupant-form-group">
-                                    <label for="wp-booking-occ-is-minor" class="wp-booking-occupant-checkbox">
-                                        <input type="checkbox" id="wp-booking-occ-is-minor" />
-                                        <?php esc_html_e( '¿Es menor de edad? (Ley 26.061)', 'bookingfacil-reservas' ); ?>
-                                    </label>
-                                </div>
-
-                                <div class="wp-booking-occupant-form-group" id="wp-booking-occ-relationship-group">
-                                    <label for="wp-booking-occ-relationship"><?php esc_html_e( 'Vínculo / Adulto Responsable *', 'bookingfacil-reservas' ); ?></label>
-                                    <input type="text" id="wp-booking-occ-relationship" placeholder="<?php esc_attr_e( 'Ej: Hijo / Tutor a cargo', 'bookingfacil-reservas' ); ?>" class="wbf-style-f3a06284" />
-                                </div>
-
-                                <div class="wp-booking-occupant-form-group">
-                                    <label for="wp-booking-occ-notes"><?php esc_html_e( 'Observaciones / Notas', 'bookingfacil-reservas' ); ?></label>
-                                    <textarea id="wp-booking-occ-notes" rows="5" class="wbf-style-2c952b56 wp-booking-occupant-textarea"></textarea>
+                                <!-- BLOQUE 4: Menores y Observaciones -->
+                                <div class="wp-booking-occ-section-box">
+                                    <div class="wp-booking-occ-section-title">
+                                        <span class="wp-booking-occ-section-badge">📋 <?php esc_html_e( 'Otros Datos', 'bookingfacil-reservas' ); ?></span>
+                                    </div>
+                                    <div class="wp-booking-occupant-form-group">
+                                        <label for="wp-booking-occ-is-minor" class="wp-booking-occupant-checkbox">
+                                            <input type="checkbox" id="wp-booking-occ-is-minor" />
+                                            <?php esc_html_e( '¿Es menor de edad? (Ley 26.061)', 'bookingfacil-reservas' ); ?>
+                                        </label>
+                                    </div>
+                                    <div class="wp-booking-occupant-form-group" id="wp-booking-occ-relationship-group">
+                                        <label for="wp-booking-occ-relationship"><?php esc_html_e( 'Vínculo / Adulto Responsable *', 'bookingfacil-reservas' ); ?></label>
+                                        <input type="text" id="wp-booking-occ-relationship" placeholder="<?php esc_attr_e( 'Ej: Hijo / Tutor a cargo', 'bookingfacil-reservas' ); ?>" class="wbf-style-f3a06284" />
+                                    </div>
+                                    <div class="wp-booking-occupant-form-group">
+                                        <label for="wp-booking-occ-notes"><?php esc_html_e( 'Observaciones / Notas', 'bookingfacil-reservas' ); ?></label>
+                                        <textarea id="wp-booking-occ-notes" rows="3" class="wbf-style-2c952b56 wp-booking-occupant-textarea"></textarea>
+                                    </div>
                                 </div>
 
                                 <div class="wp-booking-occupant-form-actions">

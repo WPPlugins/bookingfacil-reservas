@@ -4,7 +4,7 @@ Tags: booking, reservations, accommodation, payments, saas
 Requires at least: 5.8
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,13 @@ This plugin connects to the following external services:
 
 == Changelog ==
 
+= 1.3.2 =
+* Passenger Book and Transit Sheets: redesigned manual and edit modal into 5 themed blocks with a structured 2-column layout (Stay/Accommodation, Passenger info, Residence address, Vehicle & Transit, Minors & Observations).
+* Added comprehensive transit and lodging fields: direct contact phone, city/locality, province, vehicle brand/model, vehicle plate/domain, and adult/child group counts.
+* Fixed date picker and timezone handling (UTC offset shift) when loading, formatting, and editing check-in / check-out dates with Flatpickr.
+* Booking Occupants Management: reorganized the internal occupants form in reservation management into 4 themed blocks with 2 columns, adding vehicle and contact phone badges in the occupants table.
+* Enriched public pre-check-in, PDF official passenger book export (landscape A4), and CSV/Excel exports with the new vehicle, transit, and contact data.
+
 = 1.3.1 =
 * Setup Wizard improvements: full-width layout, automated diagnostic cards, Elementor/Front-Page shortcode detection, and per-unit rate breakdown.
 * Rates and Availability: auto-load first unit on entry and enhanced selector with visual indicators for active, expired, and missing rates.
@@ -124,6 +131,9 @@ This plugin connects to the following external services:
 * Responsive layout improvements for accommodation cards.
 
 == Upgrade Notice ==
+
+= 1.3.2 =
+* Major UI and data enhancement for the Passenger Book (Ley 18.828) and Booking Occupants: 5 themed blocks, vehicle brand/plate tracking, contact phones, provinces, and timezone date handling fixes.
 
 = 1.3.1 =
 * Enhances Setup Wizard diagnostics, unit-level rate status detection (active vs. expired), Elementor page builder shortcode detection, and admin UI improvements.

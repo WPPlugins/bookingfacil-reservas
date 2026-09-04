@@ -718,10 +718,10 @@ function booking_facil_render_search_shortcode( $atts ) {
                         <!-- Rango de Precios -->
                         <div class="wp-booking-filter-group">
                             <label class="wbf-style-55a52f7b"><?php esc_html_e( 'Precio por noche (ARS)', 'bookingfacil-reservas' ); ?></label>
-                            <div class="wbf-style-c6235d4d">
-                                <input type="number" id="filter_price_min" placeholder="<?php esc_attr_e( 'Min', 'bookingfacil-reservas' ); ?>" class="wp-booking-price-input" />
-                                <span class="wbf-style-2cd4800b">—</span>
-                                <input type="number" id="filter_price_max" placeholder="<?php esc_attr_e( 'Max', 'bookingfacil-reservas' ); ?>" class="wp-booking-price-input" />
+                            <div class="wbf-style-c6235d4d" style="display: flex !important; width: 100% !important; max-width: 100% !important; gap: 12px !important; align-items: center !important; box-sizing: border-box !important;">
+                                <input type="number" id="filter_price_min" placeholder="<?php esc_attr_e( 'Min', 'bookingfacil-reservas' ); ?>" class="wp-booking-price-input" style="flex: 1 1 0% !important; width: 100% !important; min-width: 0 !important; text-align: center !important; height: 44px !important; box-sizing: border-box !important;" />
+                                <span class="wbf-style-2cd4800b" style="flex-shrink: 0 !important; font-weight: bold !important;">—</span>
+                                <input type="number" id="filter_price_max" placeholder="<?php esc_attr_e( 'Max', 'bookingfacil-reservas' ); ?>" class="wp-booking-price-input" style="flex: 1 1 0% !important; width: 100% !important; min-width: 0 !important; text-align: center !important; height: 44px !important; box-sizing: border-box !important;" />
                             </div>
                         </div>
 

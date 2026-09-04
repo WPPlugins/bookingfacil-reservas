@@ -2,9 +2,9 @@
 Contributors: pabloaronnabookingfacil
 Tags: booking, reservations, accommodation, payments, saas
 Requires at least: 5.8
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,13 @@ This plugin connects to the following external services:
 
 == Changelog ==
 
+= 1.3.3 =
+* Elementor Search Widget: optimized mobile layout with centered search icon and single-line title.
+* Elementor Search Widget: full-width search submit button on mobile devices for improved touch accessibility.
+* Advanced Filters: price range inputs (Min and Max) now seamlessly share 100% of available container width.
+* Pre-Check-in Online: fixed CSS display conflict to ensure the public passenger registration form renders immediately upon loading.
+* Pre-Check-in Online: automatic assignment of booking check-in and check-out dates to guest passenger records.
+
 = 1.3.2 =
 * Passenger Book and Transit Sheets: redesigned manual and edit modal into 5 themed blocks with a structured 2-column layout (Stay/Accommodation, Passenger info, Residence address, Vehicle & Transit, Minors & Observations).
 * Added comprehensive transit and lodging fields: direct contact phone, city/locality, province, vehicle brand/model, vehicle plate/domain, and adult/child group counts.
@@ -131,6 +138,9 @@ This plugin connects to the following external services:
 * Responsive layout improvements for accommodation cards.
 
 == Upgrade Notice ==
+
+= 1.3.3 =
+* Mobile responsiveness enhancements for the Elementor search widget, full-width search button, balanced price filter inputs, and pre-check-in display fix.
 
 = 1.3.2 =
 * Major UI and data enhancement for the Passenger Book (Ley 18.828) and Booking Occupants: 5 themed blocks, vehicle brand/plate tracking, contact phones, provinces, and timezone date handling fixes.

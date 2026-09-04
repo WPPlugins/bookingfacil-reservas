@@ -288,7 +288,7 @@ function booking_facil_precheckin_template_redirect() {
             padding: 40px;
         }
         .wbf-hidden {
-            display: none !important;
+            display: none;
         }
         .wbf-muted-text {
             color: var(--text-muted);
@@ -350,7 +350,7 @@ function booking_facil_precheckin_template_redirect() {
             <p class="wbf-muted-text"><?php esc_html_e( 'Cargando información de tu reserva...', 'bookingfacil-reservas' ); ?></p>
         </div>
 
-        <div id="wbf-main-form-card" class="wbf-card wbf-hidden">
+        <div id="wbf-main-form-card" class="wbf-card" style="display: none;">
             <div class="wbf-res-summary">
                 <div class="wbf-summary-item">
                     <span><?php esc_html_e( 'Alojamiento', 'bookingfacil-reservas' ); ?></span>
@@ -390,13 +390,13 @@ function booking_facil_precheckin_template_redirect() {
             </form>
         </div>
 
-        <div id="wbf-success-view" class="wbf-card wbf-success-view">
+        <div id="wbf-success-view" class="wbf-card wbf-success-view" style="display: none;">
             <div class="wbf-success-icon">🎉</div>
             <h2 class="wbf-success-title"><?php esc_html_e( '¡Pre-Check-in Completado con Éxito!', 'bookingfacil-reservas' ); ?></h2>
             <p class="wbf-success-text">
                 <?php esc_html_e( 'Los datos de todos los ocupantes han sido registrados correctamente en el Libro de Pasajeros. A tu llegada, solo necesitarás presentar tus documentos para ingresar sin demoras.', 'bookingfacil-reservas' ); ?>
             </p>
-            <div id="wbf-instructions-box" class="wbf-instructions-box wbf-hidden">
+            <div id="wbf-instructions-box" class="wbf-instructions-box" style="display: none;">
                 <strong class="wbf-instructions-title">📍 <?php esc_html_e( 'Instrucciones de Llegada:', 'bookingfacil-reservas' ); ?></strong>
                 <p id="wbf-instructions-text"></p>
             </div>
@@ -420,6 +420,8 @@ function booking_facil_precheckin_template_redirect() {
             const loadingCard = document.getElementById('wbf-loading-card');
             const mainCard = document.getElementById('wbf-main-form-card');
 
+            console.log('[Booking Fácil Pre-Checkin] Consultando pre-checkin con token:', token);
+
             fetch(ajaxUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -432,13 +434,18 @@ function booking_facil_precheckin_template_redirect() {
             })
             .then(res => res.json())
             .then(data => {
+                console.log('[Booking Fácil Pre-Checkin] Respuesta del servidor:', data);
                 if (!data.success || !data.booking) {
+                    console.error('[Booking Fácil Pre-Checkin] No se encontró la reserva o token vencido:', data);
                     loadingCard.innerHTML = '<p class="wbf-error-text">' + escapeHtml(data.message || 'El enlace de pre-check-in no es válido o ha expirado.') + '</p>';
                     return;
                 }
 
                 const b = data.booking;
                 loadingCard.style.display = 'none';
+                loadingCard.classList.add('wbf-hidden');
+
+                mainCard.classList.remove('wbf-hidden');
                 mainCard.style.display = 'block';
 
                 document.getElementById('wbf-prop-name').textContent = b.property_name || 'Registro de Pasajeros';
@@ -451,6 +458,7 @@ function booking_facil_precheckin_template_redirect() {
                     const instBox = document.getElementById('wbf-instructions-box');
                     const instText = document.getElementById('wbf-instructions-text');
                     instText.textContent = b.checkin_instructions;
+                    instBox.classList.remove('wbf-hidden');
                     instBox.style.display = 'block';
                 }
 
@@ -503,6 +511,7 @@ function booking_facil_precheckin_template_redirect() {
                 renderOccupantCards();
             })
             .catch(err => {
+                console.error('[Booking Fácil Pre-Checkin] Error al conectar con el servidor:', err);
                 loadingCard.innerHTML = '<p class="wbf-error-text">Error al conectar con el servidor.</p>';
             });
         }
@@ -606,7 +615,13 @@ function booking_facil_precheckin_template_redirect() {
                 occupants[idx].isMinor = isMinor;
                 const relGroup = document.getElementById(`wbf-rel-group-${idx}`);
                 if (relGroup) {
-                    relGroup.style.display = isMinor ? 'flex' : 'none';
+                    if (isMinor) {
+                        relGroup.classList.remove('wbf-hidden');
+                        relGroup.style.display = 'flex';
+                    } else {
+                        relGroup.classList.add('wbf-hidden');
+                        relGroup.style.display = 'none';
+                    }
                     const inp = relGroup.querySelector('input');
                     if (inp) inp.required = isMinor;
                 }
@@ -659,6 +674,8 @@ function booking_facil_precheckin_template_redirect() {
             submitBtn.disabled = true;
             submitBtn.innerHTML = `Guardando datos... <span class="wbf-spinner"></span>`;
 
+            console.log('[Booking Fácil Pre-Checkin] Enviando pasajeros:', occupants);
+
             fetch(ajaxUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -674,10 +691,16 @@ function booking_facil_precheckin_template_redirect() {
             .then(data => {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalText;
+                console.log('[Booking Fácil Pre-Checkin] Respuesta del guardado:', data);
 
                 if (data.success) {
-                    document.getElementById('wbf-main-form-card').style.display = 'none';
-                    document.getElementById('wbf-success-view').style.display = 'block';
+                    const mainCard = document.getElementById('wbf-main-form-card');
+                    mainCard.classList.add('wbf-hidden');
+                    mainCard.style.display = 'none';
+
+                    const successView = document.getElementById('wbf-success-view');
+                    successView.classList.remove('wbf-hidden');
+                    successView.style.display = 'block';
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                 } else {
                     feedback.className = 'wbf-feedback error';
@@ -685,6 +708,7 @@ function booking_facil_precheckin_template_redirect() {
                 }
             })
             .catch(err => {
+                console.error('[Booking Fácil Pre-Checkin] Error de conexión al guardar:', err);
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalText;
                 feedback.className = 'wbf-feedback error';

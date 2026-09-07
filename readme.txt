@@ -4,7 +4,7 @@ Tags: booking, reservations, accommodation, payments, saas
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.3
+Stable tag: 1.3.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,10 @@ This plugin connects to the following external services:
 
 == Changelog ==
 
+= 1.3.4 =
+* Elementor Search Widget: added brand color controls for search title, magnifying glass icon, field labels, search button (normal and hover), and advanced filters button (normal and hover).
+* Elementor Search Widget: added interactive backdrop-filter blur slider to dynamically control container glassmorphism blur depth.
+
 = 1.3.3 =
 * Elementor Search Widget: optimized mobile layout with centered search icon and single-line title.
 * Elementor Search Widget: full-width search submit button on mobile devices for improved touch accessibility.
@@ -138,6 +142,9 @@ This plugin connects to the following external services:
 * Responsive layout improvements for accommodation cards.
 
 == Upgrade Notice ==
+
+= 1.3.4 =
+* Adds brand color customization controls and interactive backdrop blur slider to the Elementor search widget.
 
 = 1.3.3 =
 * Mobile responsiveness enhancements for the Elementor search widget, full-width search button, balanced price filter inputs, and pre-check-in display fix.

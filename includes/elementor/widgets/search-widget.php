@@ -60,7 +60,7 @@ class Booking_Facil_Search_Widget extends \Elementor\Widget_Base
         $this->start_controls_section(
             'style_section',
             array(
-                'label' => __('Estilo', 'bookingfacil-reservas'),
+                'label' => __('Fondo y Contenedor', 'bookingfacil-reservas'),
                 'tab'   => \Elementor\Controls_Manager::TAB_STYLE,
             )
         );
@@ -99,6 +99,29 @@ class Booking_Facil_Search_Widget extends \Elementor\Widget_Base
         );
 
         $this->add_control(
+            'search_card_blur',
+            array(
+                'label'      => __('Desenfoque de fondo (Blur)', 'bookingfacil-reservas'),
+                'type'       => \Elementor\Controls_Manager::SLIDER,
+                'size_units' => array('px'),
+                'range'      => array(
+                    'px' => array(
+                        'min'  => 0,
+                        'max'  => 50,
+                        'step' => 1,
+                    ),
+                ),
+                'default'    => array(
+                    'unit' => 'px',
+                    'size' => 16,
+                ),
+                'selectors'  => array(
+                    '{{WRAPPER}} .wp-booking-search-card' => 'backdrop-filter: blur({{SIZE}}{{UNIT}}) !important; -webkit-backdrop-filter: blur({{SIZE}}{{UNIT}}) !important;',
+                ),
+            )
+        );
+
+        $this->add_control(
             'search_floating',
             array(
                 'label'       => __('Efecto flotante', 'bookingfacil-reservas'),
@@ -109,6 +132,258 @@ class Booking_Facil_Search_Widget extends \Elementor\Widget_Base
                 'default'     => 'no',
             )
         );
+
+        $this->end_controls_section();
+
+        // ----------------------------------------------------
+        // Sección: Título e Icono
+        // ----------------------------------------------------
+        $this->start_controls_section(
+            'section_style_title',
+            array(
+                'label' => __('Título e Icono', 'bookingfacil-reservas'),
+                'tab'   => \Elementor\Controls_Manager::TAB_STYLE,
+            )
+        );
+
+        $this->add_control(
+            'search_title_color',
+            array(
+                'label'     => __('Color del título', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} .wp-booking-search-card h3' => 'color: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->add_control(
+            'search_title_icon_color',
+            array(
+                'label'     => __('Color de la lupa', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} .wp-booking-search-card h3 .wp-booking-title-svg' => 'color: {{VALUE}} !important; stroke: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->end_controls_section();
+
+        // ----------------------------------------------------
+        // Sección: Etiquetas (Labels)
+        // ----------------------------------------------------
+        $this->start_controls_section(
+            'section_style_labels',
+            array(
+                'label' => __('Etiquetas de Campos', 'bookingfacil-reservas'),
+                'tab'   => \Elementor\Controls_Manager::TAB_STYLE,
+            )
+        );
+
+        $this->add_control(
+            'search_labels_color',
+            array(
+                'label'     => __('Color de las etiquetas', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} .wp-booking-search-field label, {{WRAPPER}} .wp-booking-search-card label' => 'color: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->end_controls_section();
+
+        // ----------------------------------------------------
+        // Sección: Botón Buscar
+        // ----------------------------------------------------
+        $this->start_controls_section(
+            'section_style_search_btn',
+            array(
+                'label' => __('Botón Buscar', 'bookingfacil-reservas'),
+                'tab'   => \Elementor\Controls_Manager::TAB_STYLE,
+            )
+        );
+
+        $this->start_controls_tabs('tabs_search_btn_style');
+
+        $this->start_controls_tab(
+            'tab_search_btn_normal',
+            array(
+                'label' => __('Normal', 'bookingfacil-reservas'),
+            )
+        );
+
+        $this->add_control(
+            'search_btn_bg_color',
+            array(
+                'label'     => __('Color de fondo', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} .wp-booking-search-field.btn-field button.wp-booking-btn-book, {{WRAPPER}} .wp-booking-btn-book' => 'background: {{VALUE}} !important; background-color: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->add_control(
+            'search_btn_text_color',
+            array(
+                'label'     => __('Color de texto e icono', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} .wp-booking-search-field.btn-field button.wp-booking-btn-book, {{WRAPPER}} .wp-booking-btn-book, {{WRAPPER}} .wp-booking-btn-search-svg' => 'color: {{VALUE}} !important; stroke: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->end_controls_tab();
+
+        $this->start_controls_tab(
+            'tab_search_btn_hover',
+            array(
+                'label' => __('Al pasar el cursor', 'bookingfacil-reservas'),
+            )
+        );
+
+        $this->add_control(
+            'search_btn_hover_bg_color',
+            array(
+                'label'     => __('Color de fondo (Hover)', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} .wp-booking-search-field.btn-field button.wp-booking-btn-book:hover, {{WRAPPER}} .wp-booking-btn-book:hover' => 'background: {{VALUE}} !important; background-color: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->add_control(
+            'search_btn_hover_text_color',
+            array(
+                'label'     => __('Color de texto e icono (Hover)', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} .wp-booking-search-field.btn-field button.wp-booking-btn-book:hover, {{WRAPPER}} .wp-booking-btn-book:hover, {{WRAPPER}} .wp-booking-btn-book:hover .wp-booking-btn-search-svg' => 'color: {{VALUE}} !important; stroke: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->end_controls_tab();
+
+        $this->end_controls_tabs();
+
+        $this->end_controls_section();
+
+        // ----------------------------------------------------
+        // Sección: Botón Filtros Avanzados
+        // ----------------------------------------------------
+        $this->start_controls_section(
+            'section_style_filters_btn',
+            array(
+                'label' => __('Botón Filtros Avanzados', 'bookingfacil-reservas'),
+                'tab'   => \Elementor\Controls_Manager::TAB_STYLE,
+            )
+        );
+
+        $this->start_controls_tabs('tabs_filters_btn_style');
+
+        $this->start_controls_tab(
+            'tab_filters_btn_normal',
+            array(
+                'label' => __('Normal', 'bookingfacil-reservas'),
+            )
+        );
+
+        $this->add_control(
+            'search_filters_btn_text_color',
+            array(
+                'label'     => __('Color de texto', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} .wp-booking-btn-toggle-filters, {{WRAPPER}} #wp-booking-toggle-advanced-filters' => 'color: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->add_control(
+            'search_filters_btn_bg_color',
+            array(
+                'label'     => __('Color de fondo', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} .wp-booking-btn-toggle-filters, {{WRAPPER}} #wp-booking-toggle-advanced-filters' => 'background-color: {{VALUE}} !important; background: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->add_control(
+            'search_filters_btn_border_color',
+            array(
+                'label'     => __('Color del borde', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} .wp-booking-btn-toggle-filters, {{WRAPPER}} #wp-booking-toggle-advanced-filters' => 'border-color: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->end_controls_tab();
+
+        $this->start_controls_tab(
+            'tab_filters_btn_hover',
+            array(
+                'label' => __('Al pasar el cursor', 'bookingfacil-reservas'),
+            )
+        );
+
+        $this->add_control(
+            'search_filters_btn_hover_text_color',
+            array(
+                'label'     => __('Color de texto (Hover)', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} .wp-booking-btn-toggle-filters:hover, {{WRAPPER}} #wp-booking-toggle-advanced-filters:hover' => 'color: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->add_control(
+            'search_filters_btn_hover_bg_color',
+            array(
+                'label'     => __('Color de fondo (Hover)', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} .wp-booking-btn-toggle-filters:hover, {{WRAPPER}} #wp-booking-toggle-advanced-filters:hover' => 'background-color: {{VALUE}} !important; background: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->add_control(
+            'search_filters_btn_hover_border_color',
+            array(
+                'label'     => __('Color del borde (Hover)', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} .wp-booking-btn-toggle-filters:hover, {{WRAPPER}} #wp-booking-toggle-advanced-filters:hover' => 'border-color: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->end_controls_tab();
+
+        $this->end_controls_tabs();
 
         $this->end_controls_section();
     }

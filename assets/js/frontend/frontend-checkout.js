@@ -187,8 +187,23 @@
       const totalPrice = urlParams.get('total_price') || '0';
       const paymentMethod = urlParams.get('payment_method') || 'destino';
       const container = document.querySelector('.wp-booking-container');
-      if (!container) return;
       const priceFormatted = f.formatMoney(Number(totalPrice));
+
+      // Disparar evento de conversión final purchase en dataLayer (Página de Gracias)
+      try {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({
+          event: 'purchase',
+          ecommerce: {
+            transaction_id: String(bookingId),
+            value: Number(totalPrice) || 0,
+            currency: 'ARS',
+            payment_type: paymentMethod
+          }
+        });
+      } catch (e) {}
+
+      if (!container) return;
       let paymentText = 'Pago en Destino (Al ingresar)';
       if (paymentMethod === 'mercadopago' || paymentMethod === 'mercadopago_total') {
         paymentText = 'Tarjeta / Mercado Pago (Pago 100% Online)';

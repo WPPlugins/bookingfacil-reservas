@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BookingFacil Reservations for Accommodations
  * Description: Accept online guest reservations for your accommodations and manage rates, availability, payments, and confirmations from WordPress.
- * Version:     1.3.4
+ * Version:     1.3.5
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author:      BookingFacil
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Definir constantes del plugin
-define( 'BOOKING_FACIL_VERSION', '1.3.4' );
+define( 'BOOKING_FACIL_VERSION', '1.3.5' );
 define( 'BOOKING_FACIL_PATH', plugin_dir_path( __FILE__ ) );
 define( 'BOOKING_FACIL_URL', plugin_dir_url( __FILE__ ) );
 
@@ -147,6 +147,48 @@ function booking_facil_log( $message ) {
         error_log( $message );
     }
 }
+
+/**
+ * Inyectar contenedor de Google Tag Manager en el frontend si se configuró un ID
+ */
+function booking_facil_inject_gtm_head() {
+    if ( is_admin() ) {
+        return;
+    }
+    if ( function_exists( 'booking_facil_get_gtm_id' ) ) {
+        $gtm_id = booking_facil_get_gtm_id();
+        if ( ! empty( $gtm_id ) ) {
+            ?>
+<!-- Google Tag Manager (Booking Fácil) -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','<?php echo esc_js( $gtm_id ); ?>');</script>
+<!-- End Google Tag Manager -->
+            <?php
+        }
+    }
+}
+add_action( 'wp_head', 'booking_facil_inject_gtm_head', 1 );
+
+function booking_facil_inject_gtm_body() {
+    if ( is_admin() ) {
+        return;
+    }
+    if ( function_exists( 'booking_facil_get_gtm_id' ) ) {
+        $gtm_id = booking_facil_get_gtm_id();
+        if ( ! empty( $gtm_id ) ) {
+            ?>
+<!-- Google Tag Manager (noscript) (Booking Fácil) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=<?php echo esc_attr( $gtm_id ); ?>"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+            <?php
+        }
+    }
+}
+add_action( 'wp_body_open', 'booking_facil_inject_gtm_body', 1 );
 
 // Hooks de activación/desactivación/desinstalación para telemetría
 register_activation_hook( __FILE__, 'booking_facil_activate_plugin' );

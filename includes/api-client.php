@@ -97,6 +97,29 @@ function booking_facil_set_api_key($api_key)
     update_option('booking_facil_api_key', booking_facil_encrypt_key($api_key));
 }
 
+function booking_facil_get_gtm_id()
+{
+    return get_option('booking_facil_gtm_id', '');
+}
+
+function booking_facil_set_gtm_id($gtm_id)
+{
+    $raw = trim((string) $gtm_id);
+    if (empty($raw)) {
+        update_option('booking_facil_gtm_id', '');
+        return;
+    }
+    // Si el usuario ingresó o pegó el script con GTM-XXXXXXX o G-XXXXXXX
+    if (preg_match('/(GTM-[A-Za-z0-9]+)/i', $raw, $matches)) {
+        $clean = strtoupper($matches[1]);
+    } elseif (preg_match('/(G-[A-Za-z0-9]+)/i', $raw, $matches)) {
+        $clean = strtoupper($matches[1]);
+    } else {
+        $clean = strtoupper(preg_replace('/[^A-Za-z0-9\-_]/', '', $raw));
+    }
+    update_option('booking_facil_gtm_id', $clean);
+}
+
 // H9: Migración automática - re-encriptar keys legacy en plaintext
 function booking_facil_migrate_api_key_encryption()
 {

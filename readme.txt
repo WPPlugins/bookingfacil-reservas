@@ -4,7 +4,7 @@ Tags: booking, reservations, accommodation, payments, saas
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.4
+Stable tag: 1.3.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,12 @@ This plugin connects to the following external services:
 
 == Changelog ==
 
+= 1.3.5 =
+* Search Results & Catalog: converted search results and unit detail/checkout views into an elegant modal overlay, preventing background images and hero section layouts from stretching or clipping.
+* Responsive Accommodation Grid: redesigned the accommodation cards layout to display in 3 columns on wide screens, 2 columns on tablets, and 1 column on mobile devices.
+* Analytics & Conversion Funnel: native integration with Google Tag Manager (GTM) and Google Analytics 4 (GA4) eCommerce events via window.dataLayer (view_search_results, view_item, begin_checkout, purchase) to measure marketing funnels and ad ROI on Google Ads and Meta Pixel.
+* General Settings: added a dedicated Google Tag Manager (GTM) Container ID field with automatic script injection and clear guidance for non-technical users.
+
 = 1.3.4 =
 * Elementor Search Widget: added brand color controls for search title, magnifying glass icon, field labels, search button (normal and hover), and advanced filters button (normal and hover).
 * Elementor Search Widget: added interactive backdrop-filter blur slider to dynamically control container glassmorphism blur depth.
@@ -142,6 +148,9 @@ This plugin connects to the following external services:
 * Responsive layout improvements for accommodation cards.
 
 == Upgrade Notice ==
+
+= 1.3.5 =
+* Adds modal overlay for search results and checkout, 3-column responsive grid, and native Google Tag Manager / GA4 eCommerce dataLayer conversion tracking.
 
 = 1.3.4 =
 * Adds brand color customization controls and interactive backdrop blur slider to the Elementor search widget.

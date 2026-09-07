@@ -1,36 +1,111 @@
 /**
- * Estilos específicos para la Ficha de Detalle de Unidad Habitacional
+ * Estilos específicos para la Ficha de Detalle de Unidad Habitacional (Modal Overlay)
  */
 
-/* Entrada animada */
-@keyframes slideInUp {
+/* Bloqueo de scroll cuando el modal está abierto */
+body.wp-booking-modal-open {
+  overflow: hidden !important;
+}
+
+/* Modal Overlay Backdrop */
+#wp-booking-unit-detail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 999999;
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#wp-booking-unit-detail.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Contenedor emergente (Dialog) */
+.wp-booking-detail-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 1120px;
+  max-height: 90vh;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  animation: modalScaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalScaleIn {
   from {
     opacity: 0;
-    transform: translateY(30px);
+    transform: scale(0.96) translateY(12px);
   }
-
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: scale(1) translateY(0);
   }
 }
 
+/* Botón flotante cerrar en la esquina superior */
+.wp-booking-modal-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  font-size: 24px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #475569;
+  cursor: pointer;
+  z-index: 50;
+  transition: all 0.2s ease;
+  padding: 0;
+}
+
+.wp-booking-modal-close:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+  transform: scale(1.08);
+}
+
 .wp-booking-detail-view {
-  animation: slideInUp 0.4s ease-out;
-  margin-top: 10px;
+  margin-top: 0;
   background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
+  border: none;
+  border-radius: 0;
   padding: 30px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  box-shadow: none;
 }
 
 /* Barra de navegación superior de la ficha */
 .wp-booking-detail-nav {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 24px;
+  padding-right: 45px;
 }
 
 .wp-booking-btn-back {
@@ -424,11 +499,28 @@
   box-shadow: 0 0 0 3px rgba(0, 132, 137, 0.15);
 }
 
-/* Responsivo para la ficha de detalle */
+/* Responsivo para la ficha de detalle (Modal) */
 @media (max-width: 900px) {
+  #wp-booking-unit-detail {
+    padding: 10px;
+  }
+
+  .wp-booking-detail-dialog {
+    max-height: 94vh;
+    border-radius: 12px;
+  }
+
   .wp-booking-detail-view {
-    padding: 20px;
-    border-radius: 10px;
+    padding: 20px 16px;
+    border-radius: 0;
+  }
+
+  .wp-booking-modal-close {
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    font-size: 20px;
   }
 
   .wp-booking-detail-layout {

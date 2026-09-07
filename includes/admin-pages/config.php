@@ -39,6 +39,9 @@ function booking_facil_render_config_page()
 
             $whatsapp_number = isset($_POST['booking_facil_whatsapp_number']) ? sanitize_text_field(wp_unslash($_POST['booking_facil_whatsapp_number'])) : '';
 
+            $gtm_id = isset($_POST['booking_facil_gtm_id']) ? sanitize_text_field(wp_unslash($_POST['booking_facil_gtm_id'])) : '';
+            booking_facil_set_gtm_id($gtm_id);
+
             // El email de contacto y de Mercado Pago son independientes del email de licencia.
             // El email de licencia se mantiene inmutable para garantizar la validación de la API key.
             $license_email = booking_facil_get_email();
@@ -252,6 +255,7 @@ function booking_facil_render_config_page()
     $owner_mp_email = (!empty($api_data['mp_email'])) ? $api_data['mp_email'] : booking_facil_get_mp_email();
     $mp_email = $owner_mp_email;
     $whatsapp_number = get_option('booking_facil_whatsapp_number', '');
+    $gtm_id = booking_facil_get_gtm_id();
 
     // Opciones del Portal Multi-booking
     $property_name_saved = get_option('booking_facil_property_name', '');
@@ -613,6 +617,49 @@ function booking_facil_render_config_page()
                         <?php esc_html_e( 'Cambiar automáticamente a "Sucia" por Auditoría Nocturna (Cada noche a las 2:00 AM para habitaciones ocupadas)', 'bookingfacil-reservas' ); ?>
                     </label>
                 </div>
+            </div>
+
+            <!-- ANALÍTICA WEB Y EMBUDOS DE CONVERSIÓN (GTM / GA4 / META) -->
+            <div class="wp-booking-tab-content wbf-style-8e790b53">
+                <h2>📊 <?php esc_html_e( 'Medición y Embudos de Conversión (Google Tag Manager)', 'bookingfacil-reservas' ); ?></h2>
+                <p class="description">
+                    <?php esc_html_e( 'Mide cada paso de tus reservas (búsquedas, habitaciones vistas, inicios de reserva y reservas confirmadas) en Google Analytics 4, Meta Pixel (Facebook Ads), Google Ads y TikTok Ads.', 'bookingfacil-reservas' ); ?>
+                </p>
+                <br>
+
+                <table class="form-table" role="presentation">
+                    <tbody>
+                        <tr>
+                            <th scope="row">
+                                <label for="booking_facil_gtm_id"><?php esc_html_e( 'ID de Google Tag Manager', 'bookingfacil-reservas' ); ?></label>
+                            </th>
+                            <td>
+                                <input name="booking_facil_gtm_id" type="text"
+                                    id="booking_facil_gtm_id"
+                                    value="<?php echo esc_attr($gtm_id); ?>"
+                                    class="regular-text"
+                                    placeholder="GTM-XXXXXXX" />
+                                
+                                <div class="wp-booking-gtm-notice" style="margin-top: 14px; padding: 14px 18px; border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.3); border-left: 4px solid #f59e0b; background: rgba(245, 158, 11, 0.08); max-width: 720px; box-sizing: border-box;">
+                                    <div style="display: flex; align-items: flex-start; gap: 10px;">
+                                        <span style="font-size: 20px; line-height: 1; flex-shrink: 0; margin-top: 2px;">⚠️</span>
+                                        <div style="font-size: 13px; line-height: 1.5;">
+                                            <strong style="display: block; margin-bottom: 5px; font-size: 13.5px; color: #f59e0b;">
+                                                <?php esc_html_e( 'Nota importante sobre Google Tag Manager:', 'bookingfacil-reservas' ); ?>
+                                            </strong>
+                                            <p style="margin: 0 0 8px 0; opacity: 0.95;">
+                                                <?php esc_html_e( 'Si tu sitio web ya tiene activo algún plugin de Google Tag Manager (como Site Kit by Google, GTM4WP u otro), o tu programador ya pegó el código en la plantilla, NO es necesario completar este campo (déjalo vacío).', 'bookingfacil-reservas' ); ?>
+                                            </p>
+                                            <p style="margin: 0; opacity: 0.88; font-size: 12.5px;">
+                                                💡 <em><?php esc_html_e( 'Booking Fácil envía automáticamente todos los eventos del embudo de reservas (búsquedas, unidades vistas y compras confirmadas) al Tag Manager que ya tengas funcionando.', 'bookingfacil-reservas' ); ?></em>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
 
             <div class="wbf-style-194b571d">

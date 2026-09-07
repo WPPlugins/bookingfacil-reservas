@@ -5,10 +5,12 @@
 /* Grid de Tarjetas */
 .wp-booking-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 30px;
-  margin-top: 15px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 20px;
   min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 /* Layout: 1 unidad - card destacada que se adapta al ancho disponible */
@@ -117,31 +119,32 @@
   }
 }
 
-/* Layout: 2 unidades - dos cards grandes y centradas */
-.wp-booking-grid--2 {
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-  max-width: 900px;
-  margin: 0 auto;
-}
-
-.wp-booking-grid--2 .wp-booking-card-image {
-  height: 240px;
-}
-
-.wp-booking-grid--2 .wp-booking-card-content h3 {
-  font-size: 22px;
-}
-
-/* Layout: 3+ unidades - grid responsive y centrado */
+/* Layout: 2 unidades y 3+ unidades - 3 columnas en monitor ancho */
+.wp-booking-grid--2,
 .wp-booking-grid--many {
-  grid-template-columns: repeat(auto-fit, minmax(300px, 350px));
-  justify-content: center;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 100%;
+  margin: 0;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-  .wp-booking-grid--2 {
+/* Responsive: Tablet (2 columnas) */
+@media (max-width: 1024px) {
+  .wp-booking-grid,
+  .wp-booking-grid--2,
+  .wp-booking-grid--many {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    max-width: 100%;
+  }
+}
+
+/* Responsive: Móvil (1 columna) */
+@media (max-width: 767px) {
+  .wp-booking-grid,
+  .wp-booking-grid--2,
+  .wp-booking-grid--many {
     grid-template-columns: 1fr;
+    gap: 16px;
     max-width: 100%;
   }
 }
@@ -814,4 +817,92 @@ span.flatpickr-weekday {
   border: 1px solid rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+}
+
+/* ==========================================================================
+   Modal Overlay para Resultados de Disponibilidad (Opción 1)
+   ========================================================================== */
+#wp-booking-results-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 999998;
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#wp-booking-results-modal.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.wp-booking-results-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 1240px;
+  max-height: 90vh;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 32px 28px;
+  box-sizing: border-box;
+  animation: modalScaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.wp-booking-results-header {
+  position: relative;
+  margin-bottom: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e5e7eb;
+  padding-right: 50px;
+}
+
+.wp-booking-results-header h2 {
+  margin: 0 0 6px 0;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--wp-booking-text-dark, #111827);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wp-booking-results-subtitle {
+  font-size: 14px;
+  color: var(--wp-booking-text-light, #6b7280);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+  #wp-booking-results-modal {
+    padding: 10px;
+  }
+  .wp-booking-results-dialog {
+    max-height: 94vh;
+    padding: 20px 14px;
+    border-radius: 14px;
+  }
+  .wp-booking-results-header h2 {
+    font-size: 20px;
+  }
+  .wp-booking-results-subtitle {
+    font-size: 13px;
+  }
 }

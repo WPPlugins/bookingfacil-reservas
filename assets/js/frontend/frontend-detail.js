@@ -63,16 +63,18 @@
         </div>` : '';
       const videoHtml = unit.video_url ? `<a href="${f.escapeHtml(unit.video_url)}" target="_blank" rel="noopener noreferrer" class="wp-booking-video-link">🎥 Ver video de la unidad</a>` : '';
       const detailHtml = `
-      <div class="wp-booking-detail-view">
-        <div class="wp-booking-detail-nav">
-          <button type="button" class="wp-booking-btn-back" id="wp-booking-back-to-results">← Cambiar fechas / Ver resultados</button>
-          <span class="wbf-style-1c67d6f3">📍 Resultado de búsqueda para <strong>${checkinFmt}</strong> al <strong>${checkoutFmt}</strong> · ${nights} noche(s)</span>
-        </div>
+      <div class="wp-booking-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="wp-booking-detail-title">
+        <button type="button" class="wp-booking-modal-close" id="wp-booking-modal-close-btn" aria-label="Cerrar modal">&times;</button>
+        <div class="wp-booking-detail-view">
+          <div class="wp-booking-detail-nav">
+            <button type="button" class="wp-booking-btn-back" id="wp-booking-back-to-results">← Volver a resultados</button>
+            <span class="wbf-style-1c67d6f3">📍 Resultado de búsqueda para <strong>${checkinFmt}</strong> al <strong>${checkoutFmt}</strong> · ${nights} noche(s)</span>
+          </div>
 
-        <div class="wp-booking-detail-header">
-          <h2>${f.escapeHtml(unit.name)}</h2>
-          <div class="wp-booking-detail-capacity">👥 Capacidad: ${f.escapeHtml(unit.capacity.adults)} adultos, ${f.escapeHtml(unit.capacity.children)} niños</div>
-        </div>
+          <div class="wp-booking-detail-header">
+            <h2 id="wp-booking-detail-title">${f.escapeHtml(unit.name)}</h2>
+            <div class="wp-booking-detail-capacity">👥 Capacidad: ${f.escapeHtml(unit.capacity.adults)} adultos, ${f.escapeHtml(unit.capacity.children)} niños</div>
+          </div>
 
         <div class="wp-booking-detail-layout">
           <div class="wp-booking-detail-left">
@@ -177,18 +179,15 @@
           </div>
         </div>
       </div>
+      </div>
     `;
-      const searchWrapper = document.getElementById('wp-booking-search-wrapper');
-      const searchResultsDiv = document.getElementById('wp-booking-search-results');
-      if (!searchWrapper || !searchResultsDiv) return;
-      const searchCardEl = searchWrapper.querySelector('.wp-booking-search-card');
-      if (searchCardEl) searchCardEl.style.display = 'none';
-      searchResultsDiv.style.display = 'none';
       let detailContainer = document.getElementById('wp-booking-unit-detail');
       if (!detailContainer) {
         detailContainer = document.createElement('div');
         detailContainer.id = 'wp-booking-unit-detail';
-        searchWrapper.appendChild(detailContainer);
+        document.body.appendChild(detailContainer);
+      } else if (detailContainer.parentElement !== document.body) {
+        document.body.appendChild(detailContainer);
       }
       detailContainer.innerHTML = detailHtml;
       const mainGallery = detailContainer.querySelector('#wp-booking-gallery-main');
@@ -202,11 +201,43 @@
       detailContainer.querySelectorAll('.wp-booking-optional-section').forEach(el => {
         el.style.marginTop = el.dataset.mt;
       });
-      detailContainer.style.display = 'block';
-      detailContainer.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      });
+      detailContainer.style.display = 'flex';
+      void detailContainer.offsetHeight;
+      detailContainer.classList.add('is-active');
+      document.body.classList.add('wp-booking-modal-open');
+      const dialogEl = detailContainer.querySelector('.wp-booking-detail-dialog');
+      if (dialogEl) dialogEl.scrollTop = 0;
+
+      // Disparar eventos de comercio electrónico GA4 en dataLayer (Paso 2 y 3)
+      try {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({
+          event: 'view_item',
+          ecommerce: {
+            currency: 'ARS',
+            value: Number(unit.total_price) || 0,
+            items: [{
+              item_id: String(unit.id),
+              item_name: unit.name,
+              price: Number(unit.total_price) || 0,
+              quantity: 1
+            }]
+          }
+        });
+        window.dataLayer.push({
+          event: 'begin_checkout',
+          ecommerce: {
+            currency: 'ARS',
+            value: Number(unit.total_price) || 0,
+            items: [{
+              item_id: String(unit.id),
+              item_name: unit.name,
+              price: Number(unit.total_price) || 0,
+              quantity: 1
+            }]
+          }
+        });
+      } catch (e) {}
 
       // Inicializar el desafío invisible de Turnstile
       let turnstileWidgetId = null;
@@ -474,18 +505,48 @@
         qtyInputEl.addEventListener('input', debouncedRecalc);
         qtyInputEl.addEventListener('change', recalcPrice);
       }
+      function closeDetailModal(reopenResults = false) {
+        detailContainer.classList.remove('is-active');
+        setTimeout(() => {
+          detailContainer.style.display = 'none';
+        }, 300);
+
+        if (reopenResults) {
+          const resultsModal = document.getElementById('wp-booking-results-modal');
+          if (resultsModal && resultsModal.querySelector('.wp-booking-results-dialog')) {
+            resultsModal.style.display = 'flex';
+            void resultsModal.offsetHeight;
+            resultsModal.classList.add('is-active');
+            document.body.classList.add('wp-booking-modal-open');
+            return;
+          }
+        }
+        document.body.classList.remove('wp-booking-modal-open');
+      }
       const backBtn = document.getElementById('wp-booking-back-to-results');
       if (backBtn) {
         backBtn.addEventListener('click', function () {
-          detailContainer.style.display = 'none';
-          searchResultsDiv.style.display = 'grid';
-          if (searchCardEl) searchCardEl.style.display = 'block';
-          searchWrapper.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start'
-          });
+          closeDetailModal(true);
         });
       }
+      const modalCloseBtn = document.getElementById('wp-booking-modal-close-btn');
+      if (modalCloseBtn) {
+        modalCloseBtn.addEventListener('click', function () {
+          closeDetailModal(false);
+        });
+      }
+      detailContainer.addEventListener('click', function (e) {
+        if (e.target === detailContainer) {
+          closeDetailModal(false);
+        }
+      });
+      const handleEscKey = function (e) {
+        if (e.key === 'Escape' && detailContainer.classList.contains('is-active')) {
+          closeDetailModal(false);
+          document.removeEventListener('keydown', handleEscKey);
+        }
+      };
+      document.addEventListener('keydown', handleEscKey);
       const detailForm = document.getElementById('wp-booking-detail-booking-form');
       const detailMsg = document.getElementById('wp-booking-detail-msg');
       const detailSubmitBtn = document.getElementById('wp-booking-detail-submit');
@@ -539,6 +600,26 @@
               detailSubmitBtn.textContent = 'Procesando...';
             }
             f.bookingFacilFetch('bookings', 'POST', payload).then(data => {
+              // Disparar evento de conversión final purchase en dataLayer (Paso 4)
+              try {
+                window.dataLayer = window.dataLayer || [];
+                window.dataLayer.push({
+                  event: 'purchase',
+                  ecommerce: {
+                    transaction_id: String(data.booking_id),
+                    value: Number(data.total_price || unit.total_price || 0),
+                    currency: 'ARS',
+                    payment_type: paymentMethod,
+                    items: [{
+                      item_id: String(unit.id),
+                      item_name: unit.name,
+                      price: Number(data.total_price || unit.total_price || 0),
+                      quantity: Number(qtyVal) || 1
+                    }]
+                  }
+                });
+              } catch (e) {}
+
               const isMp = paymentMethod.indexOf('mercadopago') === 0;
               const isQr = paymentMethod === 'mercadopago_qr';
               if (isMp && data.payment_url) {

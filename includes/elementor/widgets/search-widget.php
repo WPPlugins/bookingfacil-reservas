@@ -386,6 +386,121 @@ class Booking_Facil_Search_Widget extends \Elementor\Widget_Base
         $this->end_controls_tabs();
 
         $this->end_controls_section();
+
+        // ----------------------------------------------------
+        // Sección: Panel de Filtros Avanzados (Desplegable)
+        // ----------------------------------------------------
+        $this->start_controls_section(
+            'section_style_advanced_filters_panel',
+            array(
+                'label' => __('Panel de Filtros (Desplegable)', 'bookingfacil-reservas'),
+                'tab'   => \Elementor\Controls_Manager::TAB_STYLE,
+            )
+        );
+
+        $this->add_control(
+            'advanced_filters_panel_bg_color',
+            array(
+                'label'     => __('Color de fondo del panel', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} #wp-booking-advanced-filters-panel, {{WRAPPER}} .wbf-style-ca15eb58' => 'background: {{VALUE}} !important; background-color: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->add_control(
+            'advanced_filters_panel_border_color',
+            array(
+                'label'     => __('Color del borde del panel', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} #wp-booking-advanced-filters-panel, {{WRAPPER}} .wbf-style-ca15eb58' => 'border-color: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->add_control(
+            'advanced_filters_titles_heading',
+            array(
+                'label'     => __('Títulos y Etiquetas', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::HEADING,
+                'separator' => 'before',
+            )
+        );
+
+        $this->add_control(
+            'advanced_filters_titles_color',
+            array(
+                'label'     => __('Color de títulos de sección', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} #wp-booking-advanced-filters-panel .wp-booking-filter-group > label, {{WRAPPER}} #wp-booking-advanced-filters-panel .wbf-style-55a52f7b, {{WRAPPER}} #wp-booking-advanced-filters-panel .wbf-style-cb69e5e8' => 'color: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->add_control(
+            'advanced_filters_amenity_text_color',
+            array(
+                'label'     => __('Color de amenidades y separador', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} #wp-booking-advanced-filters-panel .wbf-style-941d2292, {{WRAPPER}} #wp-booking-advanced-filters-panel .wbf-style-941d2292 span, {{WRAPPER}} #wp-booking-advanced-filters-panel .wbf-style-2cd4800b, {{WRAPPER}} #wp-booking-advanced-filters-panel .wp-booking-filter-service-checkbox + span' => 'color: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->add_control(
+            'advanced_filters_inputs_heading',
+            array(
+                'label'     => __('Campos de Precio Mín / Máx', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::HEADING,
+                'separator' => 'before',
+            )
+        );
+
+        $this->add_control(
+            'advanced_filters_input_bg_color',
+            array(
+                'label'     => __('Fondo de los campos', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} #wp-booking-advanced-filters-panel input.wp-booking-price-input, {{WRAPPER}} #wp-booking-advanced-filters-panel #filter_price_min, {{WRAPPER}} #wp-booking-advanced-filters-panel #filter_price_max' => 'background: {{VALUE}} !important; background-color: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->add_control(
+            'advanced_filters_input_text_color',
+            array(
+                'label'     => __('Color del texto', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} #wp-booking-advanced-filters-panel input.wp-booking-price-input, {{WRAPPER}} #wp-booking-advanced-filters-panel #filter_price_min, {{WRAPPER}} #wp-booking-advanced-filters-panel #filter_price_max' => 'color: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->add_control(
+            'advanced_filters_input_border_color',
+            array(
+                'label'     => __('Color del borde', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} #wp-booking-advanced-filters-panel input.wp-booking-price-input, {{WRAPPER}} #wp-booking-advanced-filters-panel #filter_price_min, {{WRAPPER}} #wp-booking-advanced-filters-panel #filter_price_max' => 'border-color: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->end_controls_section();
     }
 
     protected function render()

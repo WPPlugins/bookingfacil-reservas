@@ -885,11 +885,13 @@
 }
 
 .wbf-style-0b517b02 {
-    background: #eee;
-    height: 8px;
-    border-radius: 4px;
-    margin-top: 5px;
+    background: #27272a;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    height: 10px;
+    border-radius: 6px;
+    margin-top: 8px;
     overflow: hidden;
+    position: relative;
 }
 
 .wbf-style-0b5feda7 {
@@ -3202,10 +3204,11 @@
     text-align: center;
 }
 
-.wbf-style-cf2cf50e {
+.wbf-style-cf2cf50e,
+.form-table th.wbf-style-cf2cf50e {
     padding: 10px 0;
-    width: 120px;
-    color: #fff;
+    width: 140px;
+    color: #f4f4f5 !important;
     font-weight: 600;
 }
 
@@ -4165,12 +4168,9 @@
 }
 
 .wp-booking-ic-6bcd080c {
-    background: <?php echo $pct_rooms >=90 ? '#ef4444': 'var(--primary, #00b4b9)';
-    ?>;
-    width: <?php echo esc_attr($pct_rooms);
-    ?>%;
     height: 100%;
-    border-radius: 4px;
+    border-radius: 5px;
+    transition: width 0.4s ease;
 }
 
 .wp-booking-ic-7055eb68 {
@@ -4200,12 +4200,9 @@
 }
 
 .wp-booking-ic-8cb65d2d {
-    background: <?php echo $pct_units >=90 ? '#ef4444': 'var(--primary, #00b4b9)';
-    ?>;
-    width: <?php echo esc_attr($pct_units);
-    ?>%;
     height: 100%;
-    border-radius: 4px;
+    border-radius: 5px;
+    transition: width 0.4s ease;
 }
 
 .wp-booking-ic-8dc3f546 {

@@ -4,7 +4,7 @@ Tags: booking, reservations, accommodation, payments, saas
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.5
+Stable tag: 1.3.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,12 @@ This plugin connects to the following external services:
 
 == Changelog ==
 
+= 1.3.6 =
+* Elementor Search Widget: added dedicated "Advanced Filters Panel" style section to customize panel background color, border color, section headings, amenity labels, and price min/max input fields.
+* Advanced Filters Panel: updated default panel background to a subtle adaptive translucent glassmorphism effect to ensure white labels remain perfectly legible over dark and image backgrounds.
+* SaaS License Management: fixed low-contrast text visibility for "Connection" and "API Key" table labels under the admin dark theme.
+* SaaS License Management: fixed plan usage progress bars (Accommodation Unit Types and Physical Rooms/Cabins) by replacing invalid static CSS syntax with dynamic inline styles and dark track styling.
+
 = 1.3.5 =
 * Search Results & Catalog: converted search results and unit detail/checkout views into an elegant modal overlay, preventing background images and hero section layouts from stretching or clipping.
 * Responsive Accommodation Grid: redesigned the accommodation cards layout to display in 3 columns on wide screens, 2 columns on tablets, and 1 column on mobile devices.
@@ -148,6 +154,9 @@ This plugin connects to the following external services:
 * Responsive layout improvements for accommodation cards.
 
 == Upgrade Notice ==
+
+= 1.3.6 =
+* Adds advanced filter styling controls to Elementor and fixes dark theme contrast and progress bar rendering on the SaaS License admin page.
 
 = 1.3.5 =
 * Adds modal overlay for search results and checkout, 3-column responsive grid, and native Google Tag Manager / GA4 eCommerce dataLayer conversion tracking.

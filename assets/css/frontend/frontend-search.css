@@ -513,8 +513,8 @@
   text-align: center !important;
   font-size: 15px !important;
   border-radius: 8px !important;
-  background-color: #ffffff !important;
-  border: 1px solid #dcdcde !important;
+  background-color: #ffffff;
+  border: 1px solid #dcdcde;
   box-sizing: border-box !important;
   padding: 8px 12px !important;
 }
@@ -523,7 +523,7 @@
 #wp-booking-advanced-filters-panel .wbf-style-2cd4800b {
   flex-shrink: 0 !important;
   font-weight: 700 !important;
-  color: #8c8f94 !important;
+  color: #8c8f94;
   font-size: 16px !important;
   line-height: 1 !important;
 }

@@ -1453,9 +1453,11 @@
   display: none;
   margin-top: 20px;
   padding: 20px;
-  background: #f6f8fa;
-  border-radius: 8px;
-  border: 1px solid #dcdcde;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   animation: bookingFacilFadeIn 0.3s ease-out;
 }
 

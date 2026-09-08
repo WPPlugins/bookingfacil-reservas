@@ -147,7 +147,7 @@ function booking_facil_render_settings_page()
                     <table class="form-table wbf-style-07c308b0" role="presentation">
                         <tbody>
                             <tr>
-                                <th scope="row" class="wbf-style-cf2cf50e">
+                                <th scope="row" class="wbf-style-cf2cf50e" style="color: #f4f4f5 !important; font-weight: 600; width: 140px; vertical-align: middle;">
                                     <?php esc_html_e( 'Conexión:', 'bookingfacil-reservas' ); ?>
                                 </th>
                                 <td class="wbf-style-9d3ce28b">
@@ -155,7 +155,7 @@ function booking_facil_render_settings_page()
                                 </td>
                             </tr>
                             <tr>
-                                <th scope="row" class="wbf-style-cf2cf50e">
+                                <th scope="row" class="wbf-style-cf2cf50e" style="color: #f4f4f5 !important; font-weight: 600; width: 140px; vertical-align: middle;">
                                     <?php esc_html_e( 'API Key:', 'bookingfacil-reservas' ); ?>
                                 </th>
                                 <td class="wbf-style-70026aca">
@@ -178,6 +178,8 @@ function booking_facil_render_settings_page()
 
                         $pct_units = $max_units ? min(100, ($curr_units / $max_units) * 100) : 0;
                         $pct_rooms = $max_rooms ? min(100, ($curr_rooms / $max_rooms) * 100) : 0;
+                        $bar_color_units = ($pct_units >= 90) ? '#ef4444' : '#00b4b9';
+                        $bar_color_rooms = ($pct_rooms >= 90) ? '#ef4444' : '#00b4b9';
                         ?>
                         <div class="wbf-style-94db12af">
                             <h3 class="wbf-style-c071e5be">📊 <?php esc_html_e( 'Uso de Alojamiento por tu Plan:', 'bookingfacil-reservas' ); ?></h3>
@@ -190,8 +192,8 @@ function booking_facil_render_settings_page()
                                         <?php echo $max_units === null ? '∞ ' . esc_html__( 'Ilimitado', 'bookingfacil-reservas' ) : esc_html($max_units); ?></span>
                                 </div>
                                 <?php if ($max_units !== null): ?>
-                                    <div class="wbf-style-0b517b02">
-                                        <div class="wp-booking-ic-8cb65d2d">
+                                    <div class="wbf-style-0b517b02" style="background: #27272a !important; border: 1px solid rgba(255, 255, 255, 0.08) !important; height: 10px !important; border-radius: 6px !important; margin-top: 8px !important; overflow: hidden !important;">
+                                        <div class="wp-booking-ic-8cb65d2d" style="width: <?php echo esc_attr(round($pct_units)); ?>% !important; background: <?php echo esc_attr($bar_color_units); ?> !important; height: 100% !important; border-radius: 5px !important; transition: width 0.4s ease !important;">
                                         </div>
                                     </div>
                                 <?php endif; ?>
@@ -205,8 +207,8 @@ function booking_facil_render_settings_page()
                                         <?php echo $max_rooms === null ? '∞ ' . esc_html__( 'Ilimitado', 'bookingfacil-reservas' ) : esc_html($max_rooms); ?></span>
                                 </div>
                                 <?php if ($max_rooms !== null): ?>
-                                    <div class="wbf-style-0b517b02">
-                                        <div class="wp-booking-ic-6bcd080c">
+                                    <div class="wbf-style-0b517b02" style="background: #27272a !important; border: 1px solid rgba(255, 255, 255, 0.08) !important; height: 10px !important; border-radius: 6px !important; margin-top: 8px !important; overflow: hidden !important;">
+                                        <div class="wp-booking-ic-6bcd080c" style="width: <?php echo esc_attr(round($pct_rooms)); ?>% !important; background: <?php echo esc_attr($bar_color_rooms); ?> !important; height: 100% !important; border-radius: 5px !important; transition: width 0.4s ease !important;">
                                         </div>
                                     </div>
                                 <?php endif; ?>

@@ -4,7 +4,7 @@ Tags: booking, reservations, accommodation, payments, saas
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.9
+Stable tag: 1.3.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -70,8 +70,8 @@ This plugin connects to the following external services:
 
 == Screenshots ==
 
-1. Integrated availability search form.
-2. Accommodation unit view.
+1. Accommodation units dashboard.
+2. Rate calendar editor.
 3. Accommodation unit editor.
 4. Confirmed reservation.
 5. Booking calendar view.
@@ -80,6 +80,10 @@ This plugin connects to the following external services:
 8. Housekeeping control.
 
 == Changelog ==
+
+= 1.3.10 =
+* Public Search Form: dynamically inspects lodging units to only display amenities currently in use in advanced search filters, cleanly hiding catalog items not offered by any accommodation unit.
+* Public Search Form: restored responsive stepper buttons, SVG iconography, search submit styling, and centered advanced filters toggle pill.
 
 = 1.3.9 =
 * Services & Amenities Management: added fixed table column headers (Icon, Service / Amenity Name, Status / Action) for clear administrative guidance.
@@ -170,6 +174,9 @@ This plugin connects to the following external services:
 * Responsive layout improvements for accommodation cards.
 
 == Upgrade Notice ==
+
+= 1.3.10 =
+* Dynamic in-use amenity filtering for public search form and search form UI refinements.
 
 = 1.3.9 =
 * Adds structured column headers, searchable visual icon selector with 44 monochrome SVG amenities, and accommodation unit live card preview.

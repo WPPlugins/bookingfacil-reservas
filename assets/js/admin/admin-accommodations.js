@@ -138,9 +138,315 @@ document.addEventListener('DOMContentLoaded', function () {
         e.stopPropagation();
         selectedImages.splice(index, 1);
         updateImagesPreview();
+        if (typeof updateLiveCardPreview === 'function') updateLiveCardPreview();
       });
       div.appendChild(removeBtn);
       previewGrid.appendChild(div);
+    });
+    if (typeof updateLiveCardPreview === 'function') updateLiveCardPreview();
+  }
+
+  // =================================  // ==========================================
+  // ==========================================
+  // MAPA DE ICONOS SVG PARA AMENIDADES (MONOCROMÁTICOS B&W - 44 AMENITIES)
+  // ==========================================
+  const AMENITY_ICONS = {
+    // 1. Conectividad y Climatización
+    'wifi': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>',
+    'laptop': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"></path></svg>',
+    'wind': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"></path><path d="M9.6 4.6A2 2 0 1 1 11 8H2"></path><path d="M12.6 19.4A2 2 0 1 0 14 16H2"></path></svg>',
+    'flame': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>',
+    'fireplace': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16"></path><path d="M4 21V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14"></path><path d="M9 21v-6a3 3 0 0 1 6 0v6"></path><path d="M12 11a1.5 1.5 0 0 1 1.5 1.5c0 1-1.5 2.5-1.5 2.5s-1.5-1.5-1.5-2.5A1.5 1.5 0 0 1 12 11z"></path></svg>',
+    'fan': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.827 16.379a6.082 6.082 0 0 1-8.618-7.002l5.412 1.45a6.082 6.082 0 0 1 7.002-8.618l-1.45 5.412a6.082 6.082 0 0 1 8.618 7.002l-5.412-1.45a6.082 6.082 0 0 1-7.002 8.618l1.45-5.412Z"></path><circle cx="12" cy="12" r="2"></circle></svg>',
+    'shower-head': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 4 2.5 2.5"></path><path d="M13.5 6.5a4.95 4.95 0 0 0-7 7L11 18l7-7-4.5-4.5Z"></path><path d="m15 5 6-1-1 6"></path><path d="M4 10v.01"></path><path d="M7 13v.01"></path><path d="M10 16v.01"></path><path d="M13 19v.01"></path></svg>',
+    'zap': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>',
+
+    // 2. Exteriores y Recreación
+    'waves': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path></svg>',
+    'sun': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>',
+    'bath': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6 6.5 3.5a1.5 1.5 0 0 0-1-1C4.7 2.5 4 3.2 4 4v2"></path><path d="M4 12h16a1 1 0 0 1 1 1v3a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-3a1 1 0 0 1 1-1Z"></path><path d="M6 12V8a2 2 0 0 1 2-2h1"></path></svg>',
+    'grill': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c2.76 0 5-2.24 5-5H7c0 2.76 2.24 5 5 5z"></path><path d="M7 12v3a5 5 0 0 0 10 0v-3"></path><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>',
+    'fire': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3 4 4 4 8a6 6 0 0 1-12 0c0-4 3-5 4-8 1 2 2 3 4 0z"></path></svg>',
+    'trees': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10v.2A3 3 0 0 1 8.9 16v5"></path><path d="M14 14v.2a3 3 0 0 0 1.1 5.8H16"></path><path d="M4 18v3"></path><circle cx="8" cy="8" r="5"></circle><path d="M16 16a5 5 0 0 0 3-8.8A5 5 0 0 0 13 4"></path></svg>',
+    'mountain': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"></path></svg>',
+    'anchor': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="3"></circle><line x1="12" y1="22" x2="12" y2="8"></line><path d="M5 12H2a10 10 0 0 0 20 0h-3"></path></svg>',
+    'smile': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>',
+    'activity': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>',
+
+    // 3. Cocina y Gastronomía
+    'cooking-pot': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20"></path><path d="M20 12v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-6"></path><path d="M10 8h4"></path><path d="M12 2v2"></path><path d="m8 4 2 4"></path><path d="m16 4-2 4"></path></svg>',
+    'flame-single': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3"></circle></svg>',
+    'refrigerator': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"></path><path d="M3 10h18"></path><path d="M7 6v1"></path><path d="M7 14v3"></path></svg>',
+    'wine': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22h8"></path><path d="M7 10h10"></path><path d="M12 15v7"></path><path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"></path></svg>',
+    'microwave': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="15" x="2" y="4" rx="2"></rect><rect width="10" height="9" x="5" y="7" rx="1"></rect><path d="M18 8h.01"></path><path d="M18 12h.01"></path><path d="M18 16h.01"></path></svg>',
+    'coffee': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"></path><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path><line x1="6" x2="6" y1="2" y2="4"></line><line x1="10" x2="10" y1="2" y2="4"></line><line x1="14" x2="14" y1="2" y2="4"></line></svg>',
+    'utensils': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2v6a3 3 0 0 1-3 3 3 3 0 0 1-3-3V2"></path><path d="M15 11v11"></path><path d="M5 2v14a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2V2"></path><path d="M9 22V2"></path></svg>',
+    'sandwich': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"></path><path d="M3 11h18"></path></svg>',
+    'croissant': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.6 13.4 1.8 1.8a4 4 0 0 0 5.6 0l4.6-4.6a4 4 0 0 0 0-5.6l-1.8-1.8"></path><path d="m2 16 1.4-1.4"></path><path d="m22 8-1.4 1.4"></path></svg>',
+
+    // 4. Estacionamiento y Accesibilidad
+    'car': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="12" x="3" y="6" rx="2"></rect><circle cx="7" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle><path d="M5 14h14"></path></svg>',
+    'parking-circle': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9 17V7h4a3 3 0 0 1 0 6H9"></path></svg>',
+    'truck': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h4V5H2v12h3"></path><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"></path><circle cx="7.5" cy="17.5" r="2.5"></circle><circle cx="17.5" cy="17.5" r="2.5"></circle></svg>',
+    'plug-zap': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 2-2 2.5h3L12 7"></path><path d="M10 14v-3"></path><path d="M14 14v-3"></path><path d="M11 19c-1.7 0-3-1.3-3-3v-2h8v2c0 1.7-1.3 3-3 3Z"></path><path d="M12 19v3"></path></svg>',
+    'accessibility': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="4" r="1"></circle><path d="m18 19 1-7-6 1"></path><path d="m5 8 3-3 5.5 3-2.36 3.5"></path><path d="M4.24 14.5a5 5 0 0 0 6.88 6"></path><path d="M13.76 17.5a5 5 0 0 0-6.88-6"></path></svg>',
+    'home': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>',
+
+    // 5. Camping y Glamping
+    'tent': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 20-7-14-7 14h14z"></path><path d="m12 6 4 14"></path><path d="M7.5 17h9"></path></svg>',
+    'plug': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"></path><path d="M9 8V2"></path><path d="M15 8V2"></path><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"></path></svg>',
+    'faucet': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h10a4 4 0 0 1 4 4v4"></path><path d="M17 17h4"></path><path d="M10 9v4"></path><path d="M7 6h6"></path><path d="M10 6V3"></path></svg>',
+    'bath-shared': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16a1 1 0 0 1 1 1v3a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-3a1 1 0 0 1 1-1Z"></path><path d="M6 12V5a2 2 0 0 1 2-2h1"></path></svg>',
+    'shirt': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"></path></svg>',
+    'table': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"></path><path d="M4 6v12"></path><path d="M20 6v12"></path><path d="M2 14h20"></path></svg>',
+    'store': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"></path><path d="M2 7h20"></path></svg>',
+    'campfire': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 19-8-6"></path><path d="m6 19 8-6"></path><path d="M12 3a4 4 0 0 0-3 6.5C10 11 12 13 12 15c0-2 2-4 3-5.5A4 4 0 0 0 12 3z"></path></svg>',
+
+    // 6. Políticas, Bienestar y Seguridad
+    'paw': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="17" r="3"></circle><circle cx="6" cy="11" r="2"></circle><circle cx="18" cy="11" r="2"></circle><circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle></svg>',
+    'bed': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16"></path><path d="M2 8h18a2 2 0 0 1 2 2v10"></path><path d="M2 17h20"></path><path d="M6 8v9"></path></svg>',
+    'sparkles': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path></svg>',
+    'washing-machine': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h3"></path><path d="M17 6h.01"></path><rect width="18" height="20" x="3" y="2" rx="2"></rect><circle cx="12" cy="13" r="5"></circle><path d="M12 18a2.5 2.5 0 0 0 0-5 2.5 2.5 0 0 1 0-5"></path></svg>',
+    'shield-check': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>',
+    'lock': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>',
+    'tv': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="15" x="2" y="7" rx="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>',
+    'briefcase': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>',
+
+    // 7. Básicos y Extras
+    'bell': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>',
+    'bike': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="3.5"></circle><circle cx="5.5" cy="17.5" r="3.5"></circle><circle cx="15" cy="5" r="1"></circle><path d="M12 17.5V14l-3-3 4-3 2 3h2"></path></svg>',
+    'check': '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+  };
+
+  function getAmenityIcon(serviceName) {
+    if (!serviceName) return AMENITY_ICONS.check;
+    const globalServices = (window.bookingFacilConfig && window.bookingFacilConfig.global_services) || [];
+    const norm = serviceName.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    // 1. Buscar coincidencia exacta en configuración de servicios
+    const matched = globalServices.find(s => {
+      const sName = typeof s === 'object' && s !== null ? s.name : s;
+      return sName && sName.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") === norm;
+    });
+
+    if (matched && typeof matched === 'object' && matched.icon && AMENITY_ICONS[matched.icon]) {
+      return AMENITY_ICONS[matched.icon];
+    }
+
+    // 2. Fallback heurístico inteligente
+    if (norm.includes('fibra') || norm.includes('remoto') || norm.includes('oficina') || norm.includes('laptop')) return AMENITY_ICONS['laptop'];
+    if (norm.includes('wifi') || norm.includes('internet')) return AMENITY_ICONS['wifi'];
+    if (norm.includes('aire') || norm.includes('acondicionado') || norm.includes('clima')) return AMENITY_ICONS['wind'];
+    if (norm.includes('leña') || norm.includes('salamandra') || norm.includes('chimenea') || norm.includes('hogar')) return AMENITY_ICONS['fireplace'];
+    if (norm.includes('calefacc') || norm.includes('radiador') || norm.includes('estufa')) return AMENITY_ICONS['flame'];
+    if (norm.includes('ventilador')) return AMENITY_ICONS['fan'];
+    if (norm.includes('agua caliente') || norm.includes('termotanque') || norm.includes('caldera')) return AMENITY_ICONS['shower-head'];
+    if (norm.includes('generador') || norm.includes('electrogeno')) return AMENITY_ICONS['zap'];
+
+    if (norm.includes('climatizada')) return AMENITY_ICONS['sun'];
+    if (norm.includes('piscina') || norm.includes('pileta') || norm.includes('natatorio')) return AMENITY_ICONS['waves'];
+    if (norm.includes('jacuzzi') || norm.includes('hidromasaje')) return AMENITY_ICONS['bath'];
+    if (norm.includes('horno de barro') || norm.includes('asador criollo')) return AMENITY_ICONS['fire'];
+    if (norm.includes('parrilla') || norm.includes('asador') || norm.includes('barbacoa')) return AMENITY_ICONS['grill'];
+    if (norm.includes('jardin') || norm.includes('parque') || norm.includes('arbol')) return AMENITY_ICONS['trees'];
+    if (norm.includes('rio') || norm.includes('lago') || norm.includes('bajada') || norm.includes('costa') || norm.includes('playa')) return AMENITY_ICONS['anchor'];
+    if (norm.includes('vista') || norm.includes('sierra') || norm.includes('montana') || norm.includes('balcon') || norm.includes('terraza')) return AMENITY_ICONS['mountain'];
+    if (norm.includes('juego') || norm.includes('plaza') || norm.includes('hamaca')) return AMENITY_ICONS['smile'];
+    if (norm.includes('cancha') || norm.includes('futbol') || norm.includes('tenis') || norm.includes('padel') || norm.includes('deporte')) return AMENITY_ICONS['activity'];
+
+    if (norm.includes('cocina completa') || norm.includes('horno')) return AMENITY_ICONS['cooking-pot'];
+    if (norm.includes('anafe') || norm.includes('hornalla')) return AMENITY_ICONS['flame-single'];
+    if (norm.includes('frigobar') || norm.includes('minibar')) return AMENITY_ICONS['wine'];
+    if (norm.includes('heladera') || norm.includes('freezer')) return AMENITY_ICONS['refrigerator'];
+    if (norm.includes('microonda')) return AMENITY_ICONS['microwave'];
+    if (norm.includes('pava') || norm.includes('cafetera') || norm.includes('cafe')) return AMENITY_ICONS['coffee'];
+    if (norm.includes('vajilla') || norm.includes('cubierto') || norm.includes('olla')) return AMENITY_ICONS['utensils'];
+    if (norm.includes('tostador') || norm.includes('licuadora')) return AMENITY_ICONS['sandwich'];
+    if (norm.includes('desayuno')) return AMENITY_ICONS['croissant'];
+
+    if (norm.includes('techada') || norm.includes('cubierta') || norm.includes('cochera')) return AMENITY_ICONS['car'];
+    if (norm.includes('estacionamiento')) return AMENITY_ICONS['parking-circle'];
+    if (norm.includes('motorhome') || norm.includes('casilla') || norm.includes('lancha') || norm.includes('camion')) return AMENITY_ICONS['truck'];
+    if (norm.includes('electrico') || norm.includes('wallbox') || norm.includes('cargador')) return AMENITY_ICONS['plug-zap'];
+    if (norm.includes('movilidad') || norm.includes('reducida') || norm.includes('rampa') || norm.includes('accesib')) return AMENITY_ICONS['accessibility'];
+    if (norm.includes('planta baja') || norm.includes('sin escalera')) return AMENITY_ICONS['home'];
+
+    if (norm.includes('carpa') || norm.includes('camping') || norm.includes('glamping') || norm.includes('parcela')) return AMENITY_ICONS['tent'];
+    if (norm.includes('enchufe') || norm.includes('tomacorriente') || norm.includes('electricidad')) return AMENITY_ICONS['plug'];
+    if (norm.includes('canilla') || norm.includes('grifo')) return AMENITY_ICONS['faucet'];
+    if (norm.includes('compartido') || norm.includes('vestuario')) return AMENITY_ICONS['bath-shared'];
+    if (norm.includes('fogon') || norm.includes('fogata')) return AMENITY_ICONS['campfire'];
+    if (norm.includes('proveeduria') || norm.includes('kiosco') || norm.includes('almacen')) return AMENITY_ICONS['store'];
+    if (norm.includes('lavadero') || norm.includes('lavarropa')) return AMENITY_ICONS['washing-machine'];
+    if (norm.includes('mesa') || norm.includes('banco')) return AMENITY_ICONS['table'];
+
+    if (norm.includes('mascota') || norm.includes('pet') || norm.includes('perro') || norm.includes('gato')) return AMENITY_ICONS['paw'];
+    if (norm.includes('sabana') || norm.includes('toalla') || norm.includes('blanca') || norm.includes('ropa')) return AMENITY_ICONS['bed'];
+    if (norm.includes('limpieza') || norm.includes('mucama')) return AMENITY_ICONS['sparkles'];
+    if (norm.includes('seguridad') || norm.includes('vigilancia') || norm.includes('porton') || norm.includes('camara')) return AMENITY_ICONS['shield-check'];
+    if (norm.includes('caja fuerte') || norm.includes('caja de seguridad')) return AMENITY_ICONS['lock'];
+    if (norm.includes('tv') || norm.includes('smart') || norm.includes('cable') || norm.includes('streaming') || norm.includes('televis')) return AMENITY_ICONS['tv'];
+    if (norm.includes('escritorio') || norm.includes('trabajo')) return AMENITY_ICONS['briefcase'];
+
+    if (norm.includes('recepcion') || norm.includes('atencion') || norm.includes('conserje')) return AMENITY_ICONS['bell'];
+    if (norm.includes('bici')) return AMENITY_ICONS['bike'];
+
+    return AMENITY_ICONS.check;
+  }
+
+  // ==========================================
+  // VISTA PREVIA EN VIVO DE LA CARD (MOCKUP)
+  // ==========================================
+  function updateLiveCardPreview() {
+    const mockupEl = document.getElementById('wp-booking-card-mockup');
+    const tipsEl = document.getElementById('wp-booking-preview-tips');
+    if (!mockupEl) return;
+
+    const name = document.getElementById('wp-booking-prop-name')?.value?.trim() || 'Nombre de la Unidad';
+    const bedrooms = document.getElementById('wp-booking-prop-bedrooms')?.value;
+    const bathrooms = document.getElementById('wp-booking-prop-bathrooms')?.value;
+    const adults = parseInt(document.getElementById('wp-booking-prop-adults')?.value, 10) || 0;
+    const children = parseInt(document.getElementById('wp-booking-prop-children')?.value, 10) || 0;
+    const totalGuests = adults + children;
+    const highlight = document.getElementById('wp-booking-prop-highlight')?.value?.trim();
+
+    // Imagen principal y slider indicator
+    const hasImages = Array.isArray(selectedImages) && selectedImages.length > 0;
+    const mainImg = hasImages ? selectedImages[0] : '';
+    const photosCount = hasImages ? selectedImages.length : 0;
+
+    let mediaHtml = '';
+    if (hasImages) {
+      const dotsHtml = photosCount > 1
+        ? `<div class="wp-booking-mockup-dots">${selectedImages.slice(0, 5).map((_, i) => `<span class="wp-booking-mockup-dot ${i === 0 ? 'active' : ''}"></span>`).join('')}</div>`
+        : '';
+      const badgeHtml = photosCount > 1
+        ? `<div class="wp-booking-mockup-counter">📷 1/${photosCount}</div>`
+        : '';
+      mediaHtml = `
+        <div class="wp-booking-mockup-media" style="background-image: url('${mainImg}');">
+          ${badgeHtml}
+          ${dotsHtml}
+        </div>
+      `;
+    } else {
+      mediaHtml = `
+        <div class="wp-booking-mockup-media wp-booking-mockup-media--empty">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.4;margin-bottom:6px;"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>
+          <span>Sin fotos cargadas</span>
+        </div>
+      `;
+    }
+
+    // Fila de especificaciones (Dorms · Huéspedes · Baños)
+    const specs = [];
+    if (bedrooms && parseInt(bedrooms, 10) > 0) {
+      specs.push(`🛏️ ${bedrooms} dorm.`);
+    }
+    if (totalGuests > 0) {
+      specs.push(`👥 Hasta ${totalGuests} huéspedes`);
+    }
+    if (bathrooms && parseInt(bathrooms, 10) > 0) {
+      specs.push(`🚿 ${bathrooms} baño${parseInt(bathrooms, 10) > 1 ? 's' : ''}`);
+    }
+    const specsHtml = specs.length > 0
+      ? `<div class="wp-booking-mockup-specs">${specs.join(' · ')}</div>`
+      : `<div class="wp-booking-mockup-specs wp-booking-mockup-specs--placeholder">Capacidad y distribución</div>`;
+
+    // Amenidades destacadas
+    const allServices = typeof getServicesPayload === 'function' ? getServicesPayload() : [];
+    const starred = allServices.filter(s => s.featured);
+    const displayedServices = starred.length > 0 ? starred : allServices.slice(0, 4);
+    const top4 = displayedServices.slice(0, 4);
+    const remainingCount = displayedServices.length - 4;
+
+    let amenitiesHtml = '';
+    if (top4.length > 0) {
+      amenitiesHtml = `
+        <div class="wp-booking-mockup-amenities">
+          ${top4.map(s => `
+            <span class="wp-booking-mockup-amenity" title="${s.name}">
+              ${getAmenityIcon(s.name)}
+              <span class="wp-booking-mockup-amenity-name">${s.name}</span>
+            </span>
+          `).join('')}
+          ${remainingCount > 0 ? `<span class="wp-booking-mockup-amenity wp-booking-mockup-amenity--more">+${remainingCount}</span>` : ''}
+        </div>
+      `;
+    }
+
+    // Highlight diferencial
+    let highlightHtml = '';
+    if (highlight) {
+      highlightHtml = `
+        <div class="wp-booking-mockup-highlight">
+          <span class="wp-booking-mockup-highlight-icon">✨</span>
+          <span class="wp-booking-mockup-highlight-text">${escapeHtml(highlight)}</span>
+        </div>
+      `;
+    }
+
+    mockupEl.innerHTML = `
+      <div class="wp-booking-mockup-card">
+        ${mediaHtml}
+        <div class="wp-booking-mockup-body">
+          <h4 class="wp-booking-mockup-title">${escapeHtml(name)}</h4>
+          ${specsHtml}
+          ${highlightHtml}
+          ${amenitiesHtml}
+          <div class="wp-booking-mockup-footer">
+            <div class="wp-booking-mockup-price">
+              <span class="wp-booking-mockup-price-sub">Tarifa estimada</span>
+              <span class="wp-booking-mockup-price-val">$ -- / noche</span>
+            </div>
+            <div class="wp-booking-mockup-btn">Ver Disponibilidad ➔</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Consejos dinámicos de conversión
+    if (tipsEl) {
+      const tips = [];
+      if (photosCount === 0) {
+        tips.push('⚠️ <strong>Fotos:</strong> Sube al menos 3 a 5 fotos de buena calidad. Las unidades con fotos reservan hasta 4x más.');
+      } else if (photosCount < 3) {
+        tips.push('💡 <strong>Fotos:</strong> Tienes solo ' + photosCount + ' foto(s). Te recomendamos agregar más ángulos para generar confianza.');
+      }
+
+      if (!bedrooms) {
+        tips.push('💡 <strong>Dormitorios:</strong> Indica la cantidad de dormitorios para que los viajeros filtren con precisión.');
+      }
+
+      if (!highlight) {
+        tips.push('💡 <strong>Diferencial:</strong> Agrega un atributo único (ej: <em>"Vista al lago"</em>, <em>"Parrilla propia"</em>, <em>"Hidromasaje privado"</em>) para llamar la atención.');
+      }
+
+      if (starred.length === 0) {
+        tips.push('⭐ <strong>Servicios:</strong> Marca hasta 4 servicios con la estrella (⭐) para destacar sus iconos en la tarjeta.');
+      }
+
+      if (tips.length === 0) {
+        tipsEl.innerHTML = '<div class="wp-booking-tip-item wp-booking-tip-item--success">✨ ¡Felicidades! La tarjeta de esta unidad tiene todos los elementos clave para atraer reservas.</div>';
+      } else {
+        tipsEl.innerHTML = tips.map(t => `<div class="wp-booking-tip-item">${t}</div>`).join('');
+      }
+    }
+  }
+
+  // Listeners reactivos para el Mockup
+  ['wp-booking-prop-name', 'wp-booking-prop-bedrooms', 'wp-booking-prop-bathrooms', 'wp-booking-prop-adults', 'wp-booking-prop-children'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('input', updateLiveCardPreview);
+    }
+  });
+  const highlightInput = document.getElementById('wp-booking-prop-highlight');
+  if (highlightInput) {
+    highlightInput.addEventListener('input', function() {
+      const countEl = document.getElementById('wp-booking-prop-highlight-count');
+      if (countEl) countEl.textContent = `${this.value.length}/60`;
+      updateLiveCardPreview();
     });
   }
 
@@ -150,7 +456,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (addServiceFieldBtn && servicesContainer) {
     addServiceFieldBtn.addEventListener('click', function (e) {
       e.preventDefault();
-      addServiceRow('', 0, 'per_stay');
+      addServiceRow('', 0, 'per_stay', false);
     });
   }
   function toggleServicesHeader() {
@@ -159,16 +465,19 @@ document.addEventListener('DOMContentLoaded', function () {
     const count = servicesContainer.querySelectorAll('.wp-booking-service-field-row').length;
     header.style.display = count > 0 ? 'grid' : 'none';
   }
-  function addServiceRow(name = '', price = 0, chargeType = 'per_stay') {
+  function addServiceRow(name = '', price = 0, chargeType = 'per_stay', featured = false) {
     if (!servicesContainer) return;
     const globalServices = bookingFacilConfig.global_services || [];
     let optionsHtml = '';
+    let found = false;
     globalServices.forEach(s => {
-      const selected = s === name ? 'selected' : '';
-      optionsHtml += `<option value="${s}" ${selected}>${s}</option>`;
+      const sName = typeof s === 'object' && s !== null ? s.name : s;
+      const selected = sName === name ? 'selected' : '';
+      if (sName === name) found = true;
+      optionsHtml += `<option value="${escapeHtml(sName)}" ${selected}>${escapeHtml(sName)}</option>`;
     });
-    if (name && !globalServices.includes(name)) {
-      optionsHtml += `<option value="${name}" selected>${name}</option>`;
+    if (name && !found) {
+      optionsHtml += `<option value="${escapeHtml(name)}" selected>${escapeHtml(name)}</option>`;
     }
     const chargeTypes = [{
       value: 'per_stay',
@@ -189,7 +498,7 @@ document.addEventListener('DOMContentLoaded', function () {
       chargeTypeOptionsHtml += `<option value="${t.value}" ${selected}>${t.label}</option>`;
     });
     const row = document.createElement('div');
-    row.className = 'wp-booking-service-field-row';
+    row.className = 'wp-booking-service-field-row wp-booking-service-field-row--with-featured';
     row.innerHTML = `
             <select class="service-name-input" required>
                 ${optionsHtml}
@@ -201,14 +510,25 @@ document.addEventListener('DOMContentLoaded', function () {
                 <span class="wp-booking-price-input-symbol">$</span>
                 <input type="number" class="service-price-input" value="${price}" placeholder="0 = Incluido" min="0" required />
             </div>
+            <label class="wp-booking-service-featured-label" title="Marcar para mostrar icono en la tarjeta de búsqueda (máx. 4)">
+                <input type="checkbox" class="service-featured-input" ${featured ? 'checked' : ''} />
+                <span class="wp-booking-star-icon">⭐</span>
+            </label>
             <button type="button" class="button wp-booking-remove-service-field-btn wbf-style-50a86675">&times;</button>
         `;
     row.querySelector('.wp-booking-remove-service-field-btn').addEventListener('click', function () {
       row.remove();
       toggleServicesHeader();
+      if (typeof updateLiveCardPreview === 'function') updateLiveCardPreview();
+    });
+    row.querySelectorAll('input, select').forEach(el => {
+      el.addEventListener('change', () => {
+        if (typeof updateLiveCardPreview === 'function') updateLiveCardPreview();
+      });
     });
     servicesContainer.appendChild(row);
     toggleServicesHeader();
+    if (typeof updateLiveCardPreview === 'function') updateLiveCardPreview();
   }
   function getServicesPayload() {
     const services = [];
@@ -218,11 +538,13 @@ document.addEventListener('DOMContentLoaded', function () {
       const nameInput = row.querySelector('.service-name-input');
       const priceInput = row.querySelector('.service-price-input');
       const chargeTypeInput = row.querySelector('.service-charge-type-input');
+      const featuredInput = row.querySelector('.service-featured-input');
       if (nameInput && priceInput && chargeTypeInput) {
         services.push({
           name: nameInput.value.trim(),
           price: Number(priceInput.value) || 0,
-          chargeType: chargeTypeInput.value
+          chargeType: chargeTypeInput.value,
+          featured: featuredInput ? featuredInput.checked : false
         });
       }
     });
@@ -331,6 +653,16 @@ document.addEventListener('DOMContentLoaded', function () {
           toggleServicesHeader();
         }
 
+        // Resetear dormitorios, baños y diferencial
+        const bedroomsInput = document.getElementById('wp-booking-prop-bedrooms');
+        const bathroomsInput = document.getElementById('wp-booking-prop-bathrooms');
+        const highlightInput = document.getElementById('wp-booking-prop-highlight');
+        const highlightCount = document.getElementById('wp-booking-prop-highlight-count');
+        if (bedroomsInput) bedroomsInput.value = '';
+        if (bathroomsInput) bathroomsInput.value = '';
+        if (highlightInput) highlightInput.value = '';
+        if (highlightCount) highlightCount.textContent = '0/60';
+
         // Resetear tarifas por ocupación
         if (priceOccupancyEnabledCheckbox) {
           priceOccupancyEnabledCheckbox.checked = false;
@@ -354,6 +686,8 @@ document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('.wp-booking-checkin-day').forEach(cb => {
           cb.checked = true;
         });
+
+        if (typeof updateLiveCardPreview === 'function') updateLiveCardPreview();
       }
       if (modalProp) modalProp.style.display = 'flex';
     });
@@ -528,6 +862,22 @@ document.addEventListener('DOMContentLoaded', function () {
         if (isPausedCheckbox) {
           isPausedCheckbox.checked = Boolean(unit.is_paused);
         }
+
+        // Cargar dormitorios, baños y diferencial
+        const bedroomsInput = document.getElementById('wp-booking-prop-bedrooms');
+        const bathroomsInput = document.getElementById('wp-booking-prop-bathrooms');
+        const highlightInput = document.getElementById('wp-booking-prop-highlight');
+        const highlightCount = document.getElementById('wp-booking-prop-highlight-count');
+        if (bedroomsInput) {
+          bedroomsInput.value = unit.bedrooms !== undefined && unit.bedrooms !== null ? unit.bedrooms : '';
+        }
+        if (bathroomsInput) {
+          bathroomsInput.value = unit.bathrooms !== undefined && unit.bathrooms !== null ? unit.bathrooms : '';
+        }
+        const hlText = unit.highlight_feature || unit.highlightFeature || '';
+        if (highlightInput) highlightInput.value = hlText;
+        if (highlightCount) highlightCount.textContent = `${hlText.length}/60`;
+
         const inventoryInput = document.getElementById('wp-booking-prop-inventory');
         const limitHelp = document.getElementById('wp-booking-inventory-limit-help');
         const limits = bookingFacilConfig.limits;
@@ -553,9 +903,19 @@ document.addEventListener('DOMContentLoaded', function () {
         selectedImages = Array.isArray(unit.images) ? [...unit.images] : [];
         updateImagesPreview();
         if (servicesContainer) servicesContainer.innerHTML = '';
+        
+        let featServicesList = [];
+        const rawFeat = unit.featured_services || unit.featuredServices;
+        if (rawFeat) {
+          try {
+            featServicesList = typeof rawFeat === 'string' ? JSON.parse(rawFeat) : rawFeat;
+          } catch(e) {}
+        }
+
         if (unit.services && unit.services.length > 0) {
           unit.services.forEach(s => {
-            addServiceRow(s.name, s.price, s.chargeType || 'per_stay');
+            const isFeatured = Boolean(s.featured) || (Array.isArray(featServicesList) && featServicesList.includes(s.name));
+            addServiceRow(s.name, s.price, s.chargeType || 'per_stay', isFeatured);
           });
         }
 
@@ -598,6 +958,7 @@ document.addEventListener('DOMContentLoaded', function () {
           icalExportInput.value = getIcalUrl(tokenOrId);
         }
         document.getElementById('wp-booking-modal-title').textContent = 'Editar Unidad Habitacional';
+        if (typeof updateLiveCardPreview === 'function') updateLiveCardPreview();
         modalProp.style.display = 'flex';
       });
     });
@@ -647,7 +1008,11 @@ document.addEventListener('DOMContentLoaded', function () {
             capacity_adults: unit.capacity.adults,
             capacity_children: unit.capacity.children,
             inventory: unit.inventory || 1,
-            unit_names: unit.unit_names || []
+            unit_names: unit.unit_names || [],
+            bedrooms: unit.bedrooms !== undefined && unit.bedrooms !== null ? unit.bedrooms : null,
+            bathrooms: unit.bathrooms !== undefined && unit.bathrooms !== null ? unit.bathrooms : null,
+            highlight_feature: unit.highlight_feature || unit.highlightFeature || null,
+            featured_services: unit.featured_services || unit.featuredServices || []
           };
           bookingFacilAdminFetch('units', 'POST', payload).then(data => {
             if (data.success) {
@@ -674,6 +1039,10 @@ document.addEventListener('DOMContentLoaded', function () {
       const children = document.getElementById('wp-booking-prop-children').value;
       const services = getServicesPayload();
       const inventory = document.getElementById('wp-booking-prop-inventory').value;
+      const bedroomsVal = document.getElementById('wp-booking-prop-bedrooms')?.value;
+      const bathroomsVal = document.getElementById('wp-booking-prop-bathrooms')?.value;
+      const highlightVal = document.getElementById('wp-booking-prop-highlight')?.value;
+      const featuredServices = services.filter(s => s.featured).map(s => s.name);
       const limits = bookingFacilConfig.limits;
       if (limits) {
         const invVal = Number(inventory) || 1;
@@ -721,7 +1090,11 @@ document.addEventListener('DOMContentLoaded', function () {
         min_nights: minNightsVal,
         max_nights: maxNightsVal,
         buffer_days: bufferDaysVal,
-        allowed_checkin_days: allowedCheckinDays
+        allowed_checkin_days: allowedCheckinDays,
+        bedrooms: bedroomsVal !== '' && bedroomsVal !== null && bedroomsVal !== undefined ? Number(bedroomsVal) : null,
+        bathrooms: bathroomsVal !== '' && bathroomsVal !== null && bathroomsVal !== undefined ? Number(bathroomsVal) : null,
+        highlight_feature: highlightVal && highlightVal.trim() ? highlightVal.trim() : null,
+        featured_services: featuredServices
       };
       const isEdit = id !== '';
       const endpoint = isEdit ? `units/${id}` : 'units';

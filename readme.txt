@@ -4,7 +4,7 @@ Tags: booking, reservations, accommodation, payments, saas
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.8
+Stable tag: 1.3.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,13 @@ This plugin connects to the following external services:
 8. Housekeeping control.
 
 == Changelog ==
+
+= 1.3.9 =
+* Services & Amenities Management: added fixed table column headers (Icon, Service / Amenity Name, Status / Action) for clear administrative guidance.
+* Custom Icon Selector: introduced an interactive searchable dropdown with live SVG icon previews across 7 lodging categories, covering 44 monochrome open-source icons (connectivity, climate, outdoors, kitchen, parking, accessibility, camping, and security).
+* Automatic Keyword Heuristic: intelligent icon suggestion based on amenity name keywords (e.g. WiFi, swimming pool, barbecue, air conditioning, jacuzzi).
+* Accommodation Editor & Live Card Mockup: added bedrooms, bathrooms, and 60-character highlighted feature fields with real-time responsive 2-column card mockup preview and featured card amenity stars.
+* Design & Consistency: standardized all service badges and SVGs into clean, high-contrast monochrome styles across administration, Elementor, and public shortcodes.
 
 = 1.3.8 =
 * Availability Search: added smart accommodation season ranges and unit recommendation cards when no direct availability is found for the requested dates, allowing guests to view active seasons and book with 1 click.
@@ -163,6 +170,9 @@ This plugin connects to the following external services:
 * Responsive layout improvements for accommodation cards.
 
 == Upgrade Notice ==
+
+= 1.3.9 =
+* Adds structured column headers, searchable visual icon selector with 44 monochrome SVG amenities, and accommodation unit live card preview.
 
 = 1.3.8 =
 * Enhances availability search by recommending alternative seasons and available date ranges per accommodation unit when requested dates are unavailable.

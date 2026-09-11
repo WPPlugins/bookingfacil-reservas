@@ -29,11 +29,19 @@ function booking_facil_render_services_page()
             <div id="wp-booking-global-services-feedback" class="wp-booking-admin-feedback wbf-style-15c4106a"></div>
 
             <form id="wp-booking-global-services-form">
-                <div id="wp-booking-global-services-list" class="wbf-style-285a0224">
-                    <!-- Se renderizará por JS -->
+                <div class="wp-booking-services-table-wrap">
+                    <div class="wp-booking-services-table-header">
+                        <div class="wp-booking-col-icon"><?php esc_html_e( 'Ícono', 'bookingfacil-reservas' ); ?></div>
+                        <div class="wp-booking-col-name"><?php esc_html_e( 'Nombre del Servicio / Amenidad', 'bookingfacil-reservas' ); ?></div>
+                        <div class="wp-booking-col-actions"><?php esc_html_e( 'Estado / Acción', 'bookingfacil-reservas' ); ?></div>
+                    </div>
+                    <div id="wp-booking-global-services-list" class="wp-booking-services-list-container">
+                        <!-- Se renderizará por JS -->
+                    </div>
                 </div>
-                <button type="button" class="button" id="wp-booking-add-global-service-btn">＋ <?php esc_html_e( 'Agregar Servicio a la Lista', 'bookingfacil-reservas' ); ?></button>
-                <br><br>
+                <div style="margin-top: 15px; margin-bottom: 20px;">
+                    <button type="button" class="button" id="wp-booking-add-global-service-btn">＋ <?php esc_html_e( 'Agregar Servicio a la Lista', 'bookingfacil-reservas' ); ?></button>
+                </div>
                 <button type="submit" class="button button-primary button-large">💾 <?php esc_html_e( 'Guardar Lista de Servicios', 'bookingfacil-reservas' ); ?></button>
             </form>
         </div>

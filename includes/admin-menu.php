@@ -326,9 +326,33 @@ function booking_facil_admin_assets($hook)
         true
     );
 
-    $services_list = get_option('booking_facil_services_list', array());
-    if (empty($services_list)) {
-        $services_list = array('WiFi', 'Aire Acondicionado', 'Desayuno', 'Cochera', 'Piscina', 'Calefacción', 'Televisión', 'Servicio de limpieza');
+    $raw_services_list = get_option('booking_facil_services_list', array());
+    if (empty($raw_services_list)) {
+        $raw_services_list = array(
+            array('name' => 'WiFi', 'icon' => 'wifi'),
+            array('name' => 'Aire Acondicionado', 'icon' => 'wind'),
+            array('name' => 'Desayuno', 'icon' => 'coffee'),
+            array('name' => 'Cochera', 'icon' => 'car'),
+            array('name' => 'Piscina', 'icon' => 'waves'),
+            array('name' => 'Calefacción', 'icon' => 'thermometer'),
+            array('name' => 'Televisión', 'icon' => 'tv'),
+            array('name' => 'Servicio de limpieza', 'icon' => 'sparkles')
+        );
+    }
+    // Normalizar a formato uniforme [{ name, icon }]
+    $services_list = array();
+    foreach ($raw_services_list as $s) {
+        if (is_array($s) && isset($s['name'])) {
+            $services_list[] = array(
+                'name' => sanitize_text_field($s['name']),
+                'icon' => !empty($s['icon']) ? sanitize_key($s['icon']) : 'check'
+            );
+        } elseif (is_string($s)) {
+            $services_list[] = array(
+                'name' => sanitize_text_field($s),
+                'icon' => 'check'
+            );
+        }
     }
 
     // Valor por defecto para los límites. booking_facil_check_connection_or_abort
@@ -469,8 +493,25 @@ function booking_facil_save_global_services_handler()
 
     check_ajax_referer('booking_facil_save_global_services_nonce', 'nonce');
 
-    $services = isset($_POST['services']) ? map_deep(wp_unslash($_POST['services']), 'sanitize_text_field') : array();
-    update_option('booking_facil_services_list', $services);
+    $raw_services = isset($_POST['services']) ? wp_unslash($_POST['services']) : array();
+    $sanitized = array();
+    if (is_array($raw_services)) {
+        foreach ($raw_services as $s) {
+            if (is_array($s)) {
+                $name = isset($s['name']) ? sanitize_text_field($s['name']) : '';
+                $icon = isset($s['icon']) ? sanitize_key($s['icon']) : 'check';
+                if (!empty($name)) {
+                    $sanitized[] = array('name' => $name, 'icon' => $icon);
+                }
+            } elseif (is_string($s)) {
+                $name = sanitize_text_field($s);
+                if (!empty($name)) {
+                    $sanitized[] = array('name' => $name, 'icon' => 'check');
+                }
+            }
+        }
+    }
+    update_option('booking_facil_services_list', $sanitized);
 
     // Borrar caché para que se actualice la página
     delete_transient('booking_facil_api_data');

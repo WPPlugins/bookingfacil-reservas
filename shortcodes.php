@@ -129,6 +129,24 @@ function booking_facil_localize_frontend_config( $saved_api_key, $status ) {
     $whatsapp_number = get_option( 'booking_facil_whatsapp_number', '' );
     $booking_steps = get_option( 'booking_facil_booking_steps', array() );
 
+    $raw_services = get_option( 'booking_facil_services_list', array() );
+    $global_services = array();
+    if ( is_array( $raw_services ) ) {
+        foreach ( $raw_services as $srv ) {
+            if ( is_array( $srv ) && isset( $srv['name'] ) ) {
+                $global_services[] = array(
+                    'name' => sanitize_text_field( $srv['name'] ),
+                    'icon' => sanitize_key( isset( $srv['icon'] ) ? $srv['icon'] : 'check' ),
+                );
+            } elseif ( is_string( $srv ) && ! empty( trim( $srv ) ) ) {
+                $global_services[] = array(
+                    'name' => sanitize_text_field( trim( $srv ) ),
+                    'icon' => 'check',
+                );
+            }
+        }
+    }
+
     $api_data = get_transient( 'booking_facil_api_data' );
     $turnstile_sitekey = ( is_array( $api_data ) && isset( $api_data['turnstile_sitekey'] ) && ! empty( $api_data['turnstile_sitekey'] ) ) ? $api_data['turnstile_sitekey'] : '';
 
@@ -136,10 +154,11 @@ function booking_facil_localize_frontend_config( $saved_api_key, $status ) {
         'booking-facil-frontend-common',
         'bookingFacilConfig',
         array(
-            'status'  => $status,
-            'contact_email' => $contact_email,
+            'status'          => $status,
+            'contact_email'   => $contact_email,
             'whatsapp_number' => $whatsapp_number,
-            'booking_steps' => $booking_steps,
+            'booking_steps'   => $booking_steps,
+            'global_services' => $global_services,
             'turnstile_sitekey' => $turnstile_sitekey,
             'placeholder_url' => BOOKING_FACIL_URL . 'assets/placeholder-unit.svg',
         )
@@ -230,6 +249,175 @@ function booking_facil_get_unit_effective_price( $unit ) {
     }
 
     return 0;
+}
+
+/**
+ * Retorna el SVG correspondiente a una amenidad o servicio del alojamiento.
+ *
+ * @param string $service_name Nombre del servicio.
+ * @return string SVG en blanco y negro (monocromático) del icono correspondiente.
+ */
+function booking_facil_get_amenity_icon_svg( $service_name ) {
+    if ( empty( $service_name ) ) {
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+    }
+
+    // Catálogo completo de iconos monocromáticos simples en blanco y negro (Lucide/Feather, MIT)
+    // Coincide 1 a 1 con las 7 categorías y 44 glifos del panel de administración
+    $all_icons = array(
+        // 1. Conectividad y Climatización
+        'wifi'             => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>',
+        'laptop'           => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"></path></svg>',
+        'wind'             => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"></path><path d="M9.6 4.6A2 2 0 1 1 11 8H2"></path><path d="M12.6 19.4A2 2 0 1 0 14 16H2"></path></svg>',
+        'flame'            => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>',
+        'fireplace'        => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16"></path><path d="M4 21V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14"></path><path d="M9 21v-6a3 3 0 0 1 6 0v6"></path><path d="M12 11a1.5 1.5 0 0 1 1.5 1.5c0 1-1.5 2.5-1.5 2.5s-1.5-1.5-1.5-2.5A1.5 1.5 0 0 1 12 11z"></path></svg>',
+        'fan'              => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.827 16.379a6.082 6.082 0 0 1-8.618-7.002l5.412 1.45a6.082 6.082 0 0 1 7.002-8.618l-1.45 5.412a6.082 6.082 0 0 1 8.618 7.002l-5.412-1.45a6.082 6.082 0 0 1-7.002 8.618l1.45-5.412Z"></path><circle cx="12" cy="12" r="2"></circle></svg>',
+        'shower-head'      => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 4 2.5 2.5"></path><path d="M13.5 6.5a4.95 4.95 0 0 0-7 7L11 18l7-7-4.5-4.5Z"></path><path d="m15 5 6-1-1 6"></path><path d="M4 10v.01"></path><path d="M7 13v.01"></path><path d="M10 16v.01"></path><path d="M13 19v.01"></path></svg>',
+        'zap'              => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>',
+
+        // 2. Exteriores y Recreación
+        'waves'            => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path></svg>',
+        'sun'              => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>',
+        'bath'             => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6 6.5 3.5a1.5 1.5 0 0 0-1-1C4.7 2.5 4 3.2 4 4v2"></path><path d="M4 12h16a1 1 0 0 1 1 1v3a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-3a1 1 0 0 1 1-1Z"></path><path d="M6 12V8a2 2 0 0 1 2-2h1"></path></svg>',
+        'grill'            => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c2.76 0 5-2.24 5-5H7c0 2.76 2.24 5 5 5z"></path><path d="M7 12v3a5 5 0 0 0 10 0v-3"></path><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>',
+        'fire'             => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3 4 4 4 8a6 6 0 0 1-12 0c0-4 3-5 4-8 1 2 2 3 4 0z"></path></svg>',
+        'trees'            => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10v.2A3 3 0 0 1 8.9 16v5"></path><path d="M14 14v.2a3 3 0 0 0 1.1 5.8H16"></path><path d="M4 18v3"></path><circle cx="8" cy="8" r="5"></circle><path d="M16 16a5 5 0 0 0 3-8.8A5 5 0 0 0 13 4"></path></svg>',
+        'mountain'         => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"></path></svg>',
+        'anchor'           => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="3"></circle><line x1="12" y1="22" x2="12" y2="8"></line><path d="M5 12H2a10 10 0 0 0 20 0h-3"></path></svg>',
+        'smile'            => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>',
+        'activity'         => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>',
+
+        // 3. Cocina y Gastronomía
+        'cooking-pot'      => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20"></path><path d="M20 12v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-6"></path><path d="M10 8h4"></path><path d="M12 2v2"></path><path d="m8 4 2 4"></path><path d="m16 4-2 4"></path></svg>',
+        'flame-single'     => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3"></circle></svg>',
+        'refrigerator'     => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"></path><path d="M3 10h18"></path><path d="M7 6v1"></path><path d="M7 14v3"></path></svg>',
+        'wine'             => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22h8"></path><path d="M7 10h10"></path><path d="M12 15v7"></path><path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"></path></svg>',
+        'microwave'        => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="15" x="2" y="4" rx="2"></rect><rect width="10" height="9" x="5" y="7" rx="1"></rect><path d="M18 8h.01"></path><path d="M18 12h.01"></path><path d="M18 16h.01"></path></svg>',
+        'coffee'           => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"></path><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path><line x1="6" x2="6" y1="2" y2="4"></line><line x1="10" x2="10" y1="2" y2="4"></line><line x1="14" x2="14" y1="2" y2="4"></line></svg>',
+        'utensils'         => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2v6a3 3 0 0 1-3 3 3 3 0 0 1-3-3V2"></path><path d="M15 11v11"></path><path d="M5 2v14a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2V2"></path><path d="M9 22V2"></path></svg>',
+        'sandwich'         => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"></path><path d="M3 11h18"></path></svg>',
+        'croissant'        => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.6 13.4 1.8 1.8a4 4 0 0 0 5.6 0l4.6-4.6a4 4 0 0 0 0-5.6l-1.8-1.8"></path><path d="m2 16 1.4-1.4"></path><path d="m22 8-1.4 1.4"></path></svg>',
+
+        // 4. Estacionamiento y Accesibilidad
+        'car'              => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="12" x="3" y="6" rx="2"></rect><circle cx="7" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle><path d="M5 14h14"></path></svg>',
+        'parking-circle'   => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9 17V7h4a3 3 0 0 1 0 6H9"></path></svg>',
+        'truck'            => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h4V5H2v12h3"></path><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"></path><circle cx="7.5" cy="17.5" r="2.5"></circle><circle cx="17.5" cy="17.5" r="2.5"></circle></svg>',
+        'plug-zap'         => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 2-2 2.5h3L12 7"></path><path d="M10 14v-3"></path><path d="M14 14v-3"></path><path d="M11 19c-1.7 0-3-1.3-3-3v-2h8v2c0 1.7-1.3 3-3 3Z"></path><path d="M12 19v3"></path></svg>',
+        'accessibility'    => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="4" r="1"></circle><path d="m18 19 1-7-6 1"></path><path d="m5 8 3-3 5.5 3-2.36 3.5"></path><path d="M4.24 14.5a5 5 0 0 0 6.88 6"></path><path d="M13.76 17.5a5 5 0 0 0-6.88-6"></path></svg>',
+        'home'             => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>',
+
+        // 5. Camping y Glamping
+        'tent'             => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 20-7-14-7 14h14z"></path><path d="m12 6 4 14"></path><path d="M7.5 17h9"></path></svg>',
+        'plug'             => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"></path><path d="M9 8V2"></path><path d="M15 8V2"></path><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"></path></svg>',
+        'faucet'           => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h10a4 4 0 0 1 4 4v4"></path><path d="M17 17h4"></path><path d="M10 9v4"></path><path d="M7 6h6"></path><path d="M10 6V3"></path></svg>',
+        'bath-shared'      => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16a1 1 0 0 1 1 1v3a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-3a1 1 0 0 1 1-1Z"></path><path d="M6 12V5a2 2 0 0 1 2-2h1"></path></svg>',
+        'shirt'            => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"></path></svg>',
+        'table'            => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"></path><path d="M4 6v12"></path><path d="M20 6v12"></path><path d="M2 14h20"></path></svg>',
+        'store'            => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"></path><path d="M2 7h20"></path></svg>',
+        'campfire'         => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 19-8-6"></path><path d="m6 19 8-6"></path><path d="M12 3a4 4 0 0 0-3 6.5C10 11 12 13 12 15c0-2 2-4 3-5.5A4 4 0 0 0 12 3z"></path></svg>',
+
+        // 6. Políticas, Bienestar y Seguridad
+        'paw'              => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="17" r="3"></circle><circle cx="6" cy="11" r="2"></circle><circle cx="18" cy="11" r="2"></circle><circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle></svg>',
+        'bed'              => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16"></path><path d="M2 8h18a2 2 0 0 1 2 2v10"></path><path d="M2 17h20"></path><path d="M6 8v9"></path></svg>',
+        'sparkles'         => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path></svg>',
+        'washing-machine'  => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h3"></path><path d="M17 6h.01"></path><rect width="18" height="20" x="3" y="2" rx="2"></rect><circle cx="12" cy="13" r="5"></circle><path d="M12 18a2.5 2.5 0 0 0 0-5 2.5 2.5 0 0 1 0-5"></path></svg>',
+        'shield-check'     => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>',
+        'lock'             => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>',
+        'tv'               => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="15" x="2" y="7" rx="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>',
+        'briefcase'        => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>',
+
+        // 7. Básicos y Extras
+        'bell'             => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>',
+        'bike'             => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="3.5"></circle><circle cx="5.5" cy="17.5" r="3.5"></circle><circle cx="15" cy="5" r="1"></circle><path d="M12 17.5V14l-3-3 4-3 2 3h2"></path></svg>',
+        'check'            => '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+    );
+
+    // 1. Buscar si el servicio tiene un icono configurado en Gestión de Servicios
+    static $cached_services_map = null;
+    if ( null === $cached_services_map ) {
+        $cached_services_map = array();
+        $saved_list = get_option( 'booking_facil_services_list', array() );
+        if ( is_array( $saved_list ) ) {
+            foreach ( $saved_list as $item ) {
+                if ( is_array( $item ) && isset( $item['name'] ) && isset( $item['icon'] ) ) {
+                    $key = strtolower( remove_accents( trim( $item['name'] ) ) );
+                    $cached_services_map[ $key ] = sanitize_key( $item['icon'] );
+                }
+            }
+        }
+    }
+
+    $norm = strtolower( remove_accents( trim( $service_name ) ) );
+    if ( isset( $cached_services_map[ $norm ] ) && isset( $all_icons[ $cached_services_map[ $norm ] ] ) ) {
+        return $all_icons[ $cached_services_map[ $norm ] ];
+    }
+
+    // 2. Fallback heurístico inteligente por palabras clave (44 amenities)
+    // Conectividad y climatización
+    if ( false !== strpos( $norm, 'fibra' ) || false !== strpos( $norm, 'remoto' ) || false !== strpos( $norm, 'oficina' ) || false !== strpos( $norm, 'laptop' ) ) return $all_icons['laptop'];
+    if ( false !== strpos( $norm, 'wifi' ) || false !== strpos( $norm, 'internet' ) ) return $all_icons['wifi'];
+    if ( false !== strpos( $norm, 'aire' ) || false !== strpos( $norm, 'acondicionado' ) || false !== strpos( $norm, 'clima' ) ) return $all_icons['wind'];
+    if ( false !== strpos( $norm, 'lena' ) || false !== strpos( $norm, 'salamandra' ) || false !== strpos( $norm, 'chimenea' ) || false !== strpos( $norm, 'hogar' ) ) return $all_icons['fireplace'];
+    if ( false !== strpos( $norm, 'calefacc' ) || false !== strpos( $norm, 'radiador' ) || false !== strpos( $norm, 'estufa' ) ) return $all_icons['flame'];
+    if ( false !== strpos( $norm, 'ventilador' ) ) return $all_icons['fan'];
+    if ( false !== strpos( $norm, 'agua caliente' ) || false !== strpos( $norm, 'termotanque' ) || false !== strpos( $norm, 'caldera' ) ) return $all_icons['shower-head'];
+    if ( false !== strpos( $norm, 'generador' ) || false !== strpos( $norm, 'electrogeno' ) ) return $all_icons['zap'];
+
+    // Exteriores y recreación
+    if ( false !== strpos( $norm, 'climatizada' ) ) return $all_icons['sun'];
+    if ( false !== strpos( $norm, 'piscina' ) || false !== strpos( $norm, 'pileta' ) || false !== strpos( $norm, 'natatorio' ) ) return $all_icons['waves'];
+    if ( false !== strpos( $norm, 'jacuzzi' ) || false !== strpos( $norm, 'hidromasaje' ) ) return $all_icons['bath'];
+    if ( false !== strpos( $norm, 'horno de barro' ) || false !== strpos( $norm, 'asador criollo' ) ) return $all_icons['fire'];
+    if ( false !== strpos( $norm, 'parrilla' ) || false !== strpos( $norm, 'asador' ) || false !== strpos( $norm, 'barbacoa' ) ) return $all_icons['grill'];
+    if ( false !== strpos( $norm, 'jardin' ) || false !== strpos( $norm, 'parque' ) || false !== strpos( $norm, 'arbol' ) ) return $all_icons['trees'];
+    if ( false !== strpos( $norm, 'rio' ) || false !== strpos( $norm, 'lago' ) || false !== strpos( $norm, 'bajada' ) || false !== strpos( $norm, 'costa' ) || false !== strpos( $norm, 'playa' ) ) return $all_icons['anchor'];
+    if ( false !== strpos( $norm, 'vista' ) || false !== strpos( $norm, 'sierra' ) || false !== strpos( $norm, 'montana' ) || false !== strpos( $norm, 'balcon' ) || false !== strpos( $norm, 'terraza' ) ) return $all_icons['mountain'];
+    if ( false !== strpos( $norm, 'juego' ) || false !== strpos( $norm, 'plaza' ) || false !== strpos( $norm, 'hamaca' ) ) return $all_icons['smile'];
+    if ( false !== strpos( $norm, 'cancha' ) || false !== strpos( $norm, 'futbol' ) || false !== strpos( $norm, 'tenis' ) || false !== strpos( $norm, 'padel' ) || false !== strpos( $norm, 'deporte' ) ) return $all_icons['activity'];
+
+    // Cocina y gastronomía
+    if ( false !== strpos( $norm, 'cocina completa' ) || false !== strpos( $norm, 'horno' ) ) return $all_icons['cooking-pot'];
+    if ( false !== strpos( $norm, 'anafe' ) || false !== strpos( $norm, 'hornalla' ) ) return $all_icons['flame-single'];
+    if ( false !== strpos( $norm, 'frigobar' ) || false !== strpos( $norm, 'minibar' ) ) return $all_icons['wine'];
+    if ( false !== strpos( $norm, 'heladera' ) || false !== strpos( $norm, 'freezer' ) ) return $all_icons['refrigerator'];
+    if ( false !== strpos( $norm, 'microonda' ) ) return $all_icons['microwave'];
+    if ( false !== strpos( $norm, 'pava' ) || false !== strpos( $norm, 'cafetera' ) || false !== strpos( $norm, 'cafe' ) ) return $all_icons['coffee'];
+    if ( false !== strpos( $norm, 'vajilla' ) || false !== strpos( $norm, 'cubierto' ) || false !== strpos( $norm, 'olla' ) ) return $all_icons['utensils'];
+    if ( false !== strpos( $norm, 'tostador' ) || false !== strpos( $norm, 'licuadora' ) ) return $all_icons['sandwich'];
+    if ( false !== strpos( $norm, 'desayuno' ) ) return $all_icons['croissant'];
+
+    // Estacionamiento y accesibilidad
+    if ( false !== strpos( $norm, 'techada' ) || false !== strpos( $norm, 'cubierta' ) || false !== strpos( $norm, 'cochera' ) ) return $all_icons['car'];
+    if ( false !== strpos( $norm, 'estacionamiento' ) ) return $all_icons['parking-circle'];
+    if ( false !== strpos( $norm, 'motorhome' ) || false !== strpos( $norm, 'casilla' ) || false !== strpos( $norm, 'lancha' ) || false !== strpos( $norm, 'camion' ) ) return $all_icons['truck'];
+    if ( false !== strpos( $norm, 'electrico' ) || false !== strpos( $norm, 'wallbox' ) || false !== strpos( $norm, 'cargador' ) ) return $all_icons['plug-zap'];
+    if ( false !== strpos( $norm, 'movilidad' ) || false !== strpos( $norm, 'reducida' ) || false !== strpos( $norm, 'rampa' ) || false !== strpos( $norm, 'accesib' ) ) return $all_icons['accessibility'];
+    if ( false !== strpos( $norm, 'planta baja' ) || false !== strpos( $norm, 'sin escalera' ) ) return $all_icons['home'];
+
+    // Camping y glamping
+    if ( false !== strpos( $norm, 'carpa' ) || false !== strpos( $norm, 'camping' ) || false !== strpos( $norm, 'glamping' ) || false !== strpos( $norm, 'parcela' ) ) return $all_icons['tent'];
+    if ( false !== strpos( $norm, 'enchufe' ) || false !== strpos( $norm, 'tomacorriente' ) || false !== strpos( $norm, 'electricidad' ) ) return $all_icons['plug'];
+    if ( false !== strpos( $norm, 'canilla' ) || false !== strpos( $norm, 'grifo' ) ) return $all_icons['faucet'];
+    if ( false !== strpos( $norm, 'compartido' ) || false !== strpos( $norm, 'vestuario' ) ) return $all_icons['bath-shared'];
+    if ( false !== strpos( $norm, 'fogon' ) || false !== strpos( $norm, 'fogata' ) ) return $all_icons['campfire'];
+    if ( false !== strpos( $norm, 'proveeduria' ) || false !== strpos( $norm, 'kiosco' ) || false !== strpos( $norm, 'almacen' ) ) return $all_icons['store'];
+    if ( false !== strpos( $norm, 'lavadero' ) || false !== strpos( $norm, 'lavarropa' ) ) return $all_icons['washing-machine'];
+    if ( false !== strpos( $norm, 'mesa' ) || false !== strpos( $norm, 'banco' ) ) return $all_icons['table'];
+
+    // Políticas, bienestar y seguridad
+    if ( false !== strpos( $norm, 'mascota' ) || false !== strpos( $norm, 'pet' ) || false !== strpos( $norm, 'perro' ) || false !== strpos( $norm, 'gato' ) ) return $all_icons['paw'];
+    if ( false !== strpos( $norm, 'sabana' ) || false !== strpos( $norm, 'toalla' ) || false !== strpos( $norm, 'blanca' ) || false !== strpos( $norm, 'ropa' ) ) return $all_icons['bed'];
+    if ( false !== strpos( $norm, 'limpieza' ) || false !== strpos( $norm, 'mucama' ) ) return $all_icons['sparkles'];
+    if ( false !== strpos( $norm, 'seguridad' ) || false !== strpos( $norm, 'vigilancia' ) || false !== strpos( $norm, 'porton' ) || false !== strpos( $norm, 'camara' ) ) return $all_icons['shield-check'];
+    if ( false !== strpos( $norm, 'caja fuerte' ) || false !== strpos( $norm, 'caja de seguridad' ) ) return $all_icons['lock'];
+    if ( false !== strpos( $norm, 'tv' ) || false !== strpos( $norm, 'smart' ) || false !== strpos( $norm, 'cable' ) || false !== strpos( $norm, 'streaming' ) || false !== strpos( $norm, 'televis' ) ) return $all_icons['tv'];
+    if ( false !== strpos( $norm, 'escritorio' ) || false !== strpos( $norm, 'trabajo' ) ) return $all_icons['briefcase'];
+
+    // Extras
+    if ( false !== strpos( $norm, 'recepcion' ) || false !== strpos( $norm, 'atencion' ) || false !== strpos( $norm, 'conserje' ) ) return $all_icons['bell'];
+    if ( false !== strpos( $norm, 'bici' ) ) return $all_icons['bike'];
+
+    return $all_icons['check'];
 }
 
 /**
@@ -420,49 +608,106 @@ function booking_facil_render_catalog_shortcode( $atts ) {
                 $images = ! empty( $unit['images'] ) ? $unit['images'] : array();
                 $thumb = ! empty( $images ) ? $images[0] : BOOKING_FACIL_URL . 'assets/placeholder-unit.svg';
                 $services = ! empty( $unit['services'] ) ? $unit['services'] : array();
+                $bedrooms = ! empty( $unit['bedrooms'] ) ? intval( $unit['bedrooms'] ) : 0;
+                $bathrooms = ! empty( $unit['bathrooms'] ) ? intval( $unit['bathrooms'] ) : 0;
+                $adults = ! empty( $unit['capacity']['adults'] ) ? intval( $unit['capacity']['adults'] ) : 0;
+                $children = ! empty( $unit['capacity']['children'] ) ? intval( $unit['capacity']['children'] ) : 0;
+                $total_guests = $adults + $children;
+
+                $specs = array();
+                if ( $bedrooms > 0 ) {
+                    $specs[] = sprintf( '🛏️ %d dorm.', $bedrooms );
+                }
+                if ( $total_guests > 0 ) {
+                    $specs[] = sprintf( '👥 Hasta %d huéspedes', $total_guests );
+                }
+                if ( $bathrooms > 0 ) {
+                    $specs[] = sprintf( '🚿 %d baño%s', $bathrooms, $bathrooms > 1 ? 's' : '' );
+                }
+
+                $highlight = ! empty( $unit['highlight_feature'] ) ? $unit['highlight_feature'] : ( ! empty( $unit['highlightFeature'] ) ? $unit['highlightFeature'] : '' );
+
+                $has_multiple_photos = count( $images ) > 1;
+
+                // Servicios destacados
+                $featured_services_raw = ! empty( $unit['featured_services'] ) ? $unit['featured_services'] : ( ! empty( $unit['featuredServices'] ) ? $unit['featuredServices'] : array() );
+                if ( is_string( $featured_services_raw ) ) {
+                    $featured_services_list = json_decode( $featured_services_raw, true );
+                    if ( ! is_array( $featured_services_list ) ) {
+                        $featured_services_list = array();
+                    }
+                } else {
+                    $featured_services_list = is_array( $featured_services_raw ) ? $featured_services_raw : array();
+                }
+
+                $starred_services = array_filter( $services, function( $s ) use ( $featured_services_list ) {
+                    return ! empty( $s['featured'] ) || in_array( $s['name'], $featured_services_list, true );
+                } );
+                $displayed_services = ! empty( $starred_services ) ? $starred_services : array_slice( $services, 0, 4 );
+                $top_services = array_slice( $displayed_services, 0, 4 );
+                $remaining_services_count = count( $services ) - count( $top_services );
                 ?>
-                <div class="wp-booking-card wp-booking-ic-cc3adefa"<?php if ( ! empty( $atts['card_background'] ) ) { echo ''; } ?> data-id="<?php echo esc_attr( $unit['id'] ); ?>" data-name="<?php echo esc_attr( $unit['name'] ); ?>">
-                    <div class="wp-booking-card-image" style="background-image: url('<?php echo esc_url( $thumb ); ?>');">
-                        <?php if ( ! empty( $unit['video_url'] ) ) : ?>
-                            <span class="wp-booking-video-badge wbf-style-0e5385e5">🎥 Video</span>
-                        <?php endif; ?>
+                <div class="wp-booking-card wp-booking-card--modern wp-booking-ic-cc3adefa"<?php if ( ! empty( $atts['card_background'] ) ) { echo ''; } ?> data-id="<?php echo esc_attr( $unit['id'] ); ?>" data-name="<?php echo esc_attr( $unit['name'] ); ?>">
+                    <div class="wp-booking-card-media-slider" data-images="<?php echo esc_attr( wp_json_encode( $images ) ); ?>">
+                        <div class="wp-booking-card-image" style="background-image: url('<?php echo esc_url( $thumb ); ?>');">
+                            <?php if ( ! empty( $unit['video_url'] ) ) : ?>
+                                <span class="wp-booking-video-badge wbf-style-0e5385e5">🎥 Video</span>
+                            <?php endif; ?>
+                            <?php if ( $has_multiple_photos ) : ?>
+                                <button type="button" class="wp-booking-slider-btn wp-booking-slider-prev" aria-label="Foto anterior">‹</button>
+                                <button type="button" class="wp-booking-slider-btn wp-booking-slider-next" aria-label="Foto siguiente">›</button>
+                                <div class="wp-booking-slider-counter">📷 <span class="wp-booking-slider-cur">1</span>/<?php echo count( $images ); ?></div>
+                                <div class="wp-booking-slider-dots">
+                                    <?php for ( $i = 0; $i < min( 5, count( $images ) ); $i++ ) : ?>
+                                        <span class="wp-booking-slider-dot <?php echo $i === 0 ? 'active' : ''; ?>" data-index="<?php echo $i; ?>"></span>
+                                    <?php endfor; ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
                     </div>
                     <div class="wp-booking-card-content">
-                        <h3><?php echo esc_html( $unit['name'] ); ?></h3>
+                        <h3 class="wp-booking-card-title"><?php echo esc_html( $unit['name'] ); ?></h3>
+                        <?php if ( ! empty( $specs ) ) : ?>
+                            <div class="wp-booking-card-specs"><?php echo esc_html( implode( ' · ', $specs ) ); ?></div>
+                        <?php endif; ?>
+                        <?php if ( ! empty( $highlight ) ) : ?>
+                            <div class="wp-booking-card-highlight">
+                                <span class="wp-booking-card-highlight-icon">✨</span>
+                                <span><?php echo esc_html( $highlight ); ?></span>
+                            </div>
+                        <?php endif; ?>
                         <?php
                         $unit_description = ! empty( $unit['description'] ) ? $unit['description'] : '';
-                        if ( mb_strlen( $unit_description ) > 200 ) {
-                            $unit_description = mb_substr( $unit_description, 0, 200 ) . '...';
+                        if ( mb_strlen( $unit_description ) > 180 ) {
+                            $unit_description = mb_substr( $unit_description, 0, 180 ) . '...';
                         }
                         ?>
                         <p class="wp-booking-card-desc"><?php echo esc_html( $unit_description ); ?></p>
                         
-                        <div class="wp-booking-card-details">
-                            <span>👥 <?php printf( esc_html__( 'Capacidad: %d adultos, %d niños', 'bookingfacil-reservas' ), $unit['capacity']['adults'], $unit['capacity']['children'] ); ?></span>
-                        </div>
-
-                        <?php if ( ! empty( $services ) ) : ?>
-                            <div class="wp-booking-services wbf-style-b1e05f13">
-                                <?php foreach ( $services as $service ) :
-                                    $is_free_service = (float) $service['price'] === 0.0;
-                                    $service_badge_class = $is_free_service ? 'wp-booking-service-badge wp-booking-service-included wbf-style-ad1b350d' : 'wp-booking-service-badge wbf-style-ad1b350d';
-                                    $price_text = $is_free_service ? '✅ ' . esc_html__( 'Incluido', 'bookingfacil-reservas' ) : '+$' . number_format( $service['price'], 0, ',', '.' );
-                                    ?>
-                                    <span class="<?php echo esc_attr( $service_badge_class ); ?>">
-                                        <?php echo esc_html( $service['name'] ); ?> (<?php echo esc_html( $price_text ); ?>)
+                        <?php if ( ! empty( $top_services ) ) : ?>
+                            <div class="wp-booking-card-amenities">
+                                <?php foreach ( $top_services as $service ) : ?>
+                                    <span class="wp-booking-card-amenity-badge" title="<?php echo esc_attr( $service['name'] ); ?>">
+                                        <?php echo booking_facil_get_amenity_icon_svg( $service['name'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                                        <span><?php echo esc_html( $service['name'] ); ?></span>
                                     </span>
                                 <?php endforeach; ?>
+                                <?php if ( $remaining_services_count > 0 ) : ?>
+                                    <span class="wp-booking-card-amenity-badge wp-booking-card-amenity-badge--more">+<?php echo intval( $remaining_services_count ); ?> más</span>
+                                <?php endif; ?>
                             </div>
                         <?php endif; ?>
 
                         <div class="wp-booking-card-footer">
-                            <span class="wp-booking-price">
-                                <?php if ( $effective_price > 0 ) : ?>
-                                    $<?php echo esc_html( number_format( $effective_price, 0, ',', '.' ) ); ?> <small>ARS / <?php esc_html_e( 'noche', 'bookingfacil-reservas' ); ?></small>
-                                <?php else : ?>
-                                    <span class="wbf-style-ffb7393c"><?php esc_html_e( 'Consultar tarifa', 'bookingfacil-reservas' ); ?></span>
-                                <?php endif; ?>
-                            </span>
+                            <div class="wp-booking-card-price-box">
+                                <span class="wp-booking-price">
+                                    <?php if ( $effective_price > 0 ) : ?>
+                                        $<?php echo esc_html( number_format( $effective_price, 0, ',', '.' ) ); ?> <small>ARS / <?php esc_html_e( 'noche', 'bookingfacil-reservas' ); ?></small>
+                                    <?php else : ?>
+                                        <span class="wbf-style-ffb7393c"><?php esc_html_e( 'Consultar tarifa', 'bookingfacil-reservas' ); ?></span>
+                                    <?php endif; ?>
+                                </span>
+                            </div>
                             
                             <?php if ( 'paused' === $status ) : 
                                 // Enlace de WhatsApp para modo pausa
@@ -645,6 +890,32 @@ function booking_facil_render_search_shortcode( $atts ) {
         return ob_get_clean();
     }
 
+    // Detectar qué servicios están asignados y en uso en las unidades de esta propiedad
+    $in_use_service_names = array();
+    if ( ! empty( $data['properties'][0]['units'] ) && is_array( $data['properties'][0]['units'] ) ) {
+        foreach ( $data['properties'][0]['units'] as $unit_obj ) {
+            $u_services = isset( $unit_obj['services'] ) ? $unit_obj['services'] : array();
+            if ( is_string( $u_services ) ) {
+                $u_services = json_decode( $u_services, true );
+            }
+            if ( ! is_array( $u_services ) ) {
+                $u_services = array();
+            }
+            foreach ( $u_services as $u_srv ) {
+                $u_name = '';
+                if ( is_array( $u_srv ) && ! empty( $u_srv['name'] ) ) {
+                    $u_name = trim( $u_srv['name'] );
+                } elseif ( is_string( $u_srv ) && ! empty( trim( $u_srv ) ) ) {
+                    $u_name = trim( $u_srv );
+                }
+                if ( ! empty( $u_name ) ) {
+                    $in_use_service_names[ strtolower( remove_accents( $u_name ) ) ] = $u_name;
+                    $in_use_service_names[ strtolower( $u_name ) ] = $u_name;
+                }
+            }
+        }
+    }
+
     // Registrar renderizado del modal en el footer
     add_action( 'wp_footer', 'booking_facil_render_footer_modal' );
     
@@ -666,38 +937,56 @@ function booking_facil_render_search_shortcode( $atts ) {
             <form id="wp-booking-search-form" class="wp-booking-search-form">
                 <div class="wp-booking-search-fields">
                     <div class="wp-booking-search-field dates-field">
-                        <label for="search_dates"><?php esc_html_e( 'Fechas de Estadía', 'bookingfacil-reservas' ); ?></label>
+                        <label for="search_dates">
+                            <span class="wp-booking-label-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="wp-booking-field-icon"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                            </span>
+                            <?php esc_html_e( 'Fechas de Estadía', 'bookingfacil-reservas' ); ?>
+                        </label>
                         <div class="wp-booking-dates-input-wrapper">
-                            <input type="text" id="search_dates" placeholder="<?php esc_attr_e( 'Seleccione Entrada - Salida', 'bookingfacil-reservas' ); ?>" required readonly />
-                            <span class="wp-booking-calendar-icon">
+                            <span class="wp-booking-calendar-icon wp-booking-calendar-icon--left">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="wp-booking-calendar-svg"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                             </span>
+                            <input type="text" id="search_dates" class="wp-booking-dates-input wp-booking-dates-input--with-left-icon" placeholder="<?php esc_attr_e( 'Seleccione Entrada - Salida', 'bookingfacil-reservas' ); ?>" required readonly />
                         </div>
                         <input type="hidden" id="search_checkin" name="checkin" value="<?php echo esc_attr( $today ); ?>" required />
                         <input type="hidden" id="search_checkout" name="checkout" value="<?php echo esc_attr( $tomorrow ); ?>" required />
                     </div>
-                    <div class="wp-booking-search-field">
-                        <label for="search_adults"><?php esc_html_e( 'Adultos', 'bookingfacil-reservas' ); ?></label>
-                        <select id="search_adults" name="adults">
-                            <option value="1">1</option>
-                            <option value="2" selected>2</option>
-                            <option value="3">3</option>
-                            <option value="4">4</option>
-                            <option value="5">5</option>
-                            <option value="6">6</option>
-                            <option value="7">7</option>
-                            <option value="8">8</option>
-                        </select>
+                    <div class="wp-booking-search-field wp-booking-search-field--stepper">
+                        <label for="search_adults">
+                            <span class="wp-booking-label-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="wp-booking-field-icon"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            </span>
+                            <?php esc_html_e( 'Adultos', 'bookingfacil-reservas' ); ?>
+                        </label>
+                        <div class="wp-booking-stepper" data-target="search_adults" data-min="1" data-max="20">
+                            <button type="button" class="wp-booking-stepper-btn wp-booking-stepper-btn--minus" aria-label="<?php esc_attr_e( 'Disminuir adultos', 'bookingfacil-reservas' ); ?>">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            </button>
+                            <span class="wp-booking-stepper-val" id="search_adults_display">2</span>
+                            <button type="button" class="wp-booking-stepper-btn wp-booking-stepper-btn--plus" aria-label="<?php esc_attr_e( 'Aumentar adultos', 'bookingfacil-reservas' ); ?>">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            </button>
+                            <input type="hidden" id="search_adults" name="adults" value="2" />
+                        </div>
                     </div>
-                    <div class="wp-booking-search-field">
-                        <label for="search_children"><?php esc_html_e( 'Niños', 'bookingfacil-reservas' ); ?></label>
-                        <select id="search_children" name="children">
-                            <option value="0" selected>0</option>
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
-                            <option value="4">4</option>
-                        </select>
+                    <div class="wp-booking-search-field wp-booking-search-field--stepper">
+                        <label for="search_children">
+                            <span class="wp-booking-label-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="wp-booking-field-icon"><circle cx="12" cy="7" r="3.5"></circle><path d="M6 20a6 6 0 0 1 12 0"></path><path d="M9 13.5l-3-2"></path><path d="M15 13.5l3-2"></path></svg>
+                            </span>
+                            <?php esc_html_e( 'Niños', 'bookingfacil-reservas' ); ?>
+                        </label>
+                        <div class="wp-booking-stepper" data-target="search_children" data-min="0" data-max="15">
+                            <button type="button" class="wp-booking-stepper-btn wp-booking-stepper-btn--minus" aria-label="<?php esc_attr_e( 'Disminuir niños', 'bookingfacil-reservas' ); ?>">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            </button>
+                            <span class="wp-booking-stepper-val" id="search_children_display">0</span>
+                            <button type="button" class="wp-booking-stepper-btn wp-booking-stepper-btn--plus" aria-label="<?php esc_attr_e( 'Aumentar niños', 'bookingfacil-reservas' ); ?>">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            </button>
+                            <input type="hidden" id="search_children" name="children" value="0" />
+                        </div>
                     </div>
                     <div class="wp-booking-search-field btn-field">
                         <button type="submit" class="wp-booking-btn wp-booking-btn-book">
@@ -707,9 +996,9 @@ function booking_facil_render_search_shortcode( $atts ) {
                     </div>
                 </div>
                 
-                <div class="wp-booking-advanced-filters-toggle-wrapper wbf-style-1bee2500">
-                    <button type="button" id="wp-booking-toggle-advanced-filters" class="wp-booking-btn-toggle-filters wbf-style-b37668e6">
-                        ⚙️ <?php esc_html_e( 'Filtros Avanzados', 'bookingfacil-reservas' ); ?>
+                <div class="wp-booking-advanced-filters-toggle-wrapper">
+                    <button type="button" id="wp-booking-toggle-advanced-filters" class="wp-booking-btn-toggle-filters">
+                        <?php esc_html_e( 'Filtros Avanzados', 'bookingfacil-reservas' ); ?>
                     </button>
                 </div>
 
@@ -725,21 +1014,64 @@ function booking_facil_render_search_shortcode( $atts ) {
                             </div>
                         </div>
 
-                        <!-- Amenidades del Complejo -->
+                        <!-- Amenidades del Complejo (Solo las que están en uso en las unidades) -->
+                        <?php
+                        $raw_services_list = get_option( 'booking_facil_services_list', array() );
+                        $amenities_to_display = array();
+                        $seen_norm = array();
+
+                        // Solo mostrar si hay servicios realmente en uso en las unidades
+                        if ( ! empty( $in_use_service_names ) && is_array( $raw_services_list ) && ! empty( $raw_services_list ) ) {
+                            foreach ( $raw_services_list as $service_item ) {
+                                $service_name = '';
+                                if ( is_array( $service_item ) && isset( $service_item['name'] ) ) {
+                                    $service_name = trim( $service_item['name'] );
+                                } elseif ( is_string( $service_item ) ) {
+                                    $service_name = trim( $service_item );
+                                }
+                                if ( empty( $service_name ) ) {
+                                    continue;
+                                }
+
+                                $norm_key1 = strtolower( remove_accents( $service_name ) );
+                                $norm_key2 = strtolower( $service_name );
+                                if ( ( isset( $in_use_service_names[ $norm_key1 ] ) || isset( $in_use_service_names[ $norm_key2 ] ) ) && empty( $seen_norm[ $norm_key1 ] ) ) {
+                                    $amenities_to_display[] = $service_name;
+                                    $seen_norm[ $norm_key1 ] = true;
+                                    $seen_norm[ $norm_key2 ] = true;
+                                }
+                            }
+                        }
+
+                        // Agregar cualquier amenidad que esté asignada en las unidades y no esté en el catálogo guardado
+                        if ( ! empty( $in_use_service_names ) ) {
+                            foreach ( $in_use_service_names as $norm_key => $orig_name ) {
+                                if ( empty( $seen_norm[ $norm_key ] ) ) {
+                                    $amenities_to_display[] = $orig_name;
+                                    $seen_norm[ $norm_key ] = true;
+                                    $seen_norm[ strtolower( remove_accents( $orig_name ) ) ] = true;
+                                    $seen_norm[ strtolower( $orig_name ) ] = true;
+                                }
+                            }
+                        }
+
+                        if ( ! empty( $amenities_to_display ) ) :
+                        ?>
                         <div class="wp-booking-filter-group">
                             <label class="wbf-style-cb69e5e8"><?php esc_html_e( 'Amenidades', 'bookingfacil-reservas' ); ?></label>
                             <div class="wbf-style-81d75b44">
-                                <?php
-                                $services_list = get_option( 'booking_facil_services_list', array('WiFi', 'Aire Acondicionado', 'Desayuno', 'Cochera', 'Piscina', 'Calefacción', 'Televisión', 'Servicio de limpieza') );
-                                foreach ( $services_list as $service ) :
-                                ?>
-                                    <label class="wbf-style-941d2292">
-                                        <input type="checkbox" name="services[]" class="wp-booking-filter-service-checkbox wp-booking-filter-checkbox" value="<?php echo esc_attr( $service ); ?>" />
-                                        <span><?php echo esc_html( $service ); ?></span>
+                                <?php foreach ( $amenities_to_display as $service_name ) : ?>
+                                    <label class="wbf-style-941d2292" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                        <input type="checkbox" name="services[]" class="wp-booking-filter-service-checkbox wp-booking-filter-checkbox" value="<?php echo esc_attr( $service_name ); ?>" />
+                                        <span style="display: inline-flex; align-items: center; gap: 6px;">
+                                            <?php echo booking_facil_get_amenity_icon_svg( $service_name ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                                            <span><?php echo esc_html( $service_name ); ?></span>
+                                        </span>
                                     </label>
                                 <?php endforeach; ?>
                             </div>
                         </div>
+                        <?php endif; ?>
                     </div>
 
                 </div>

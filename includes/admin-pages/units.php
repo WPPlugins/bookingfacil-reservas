@@ -120,6 +120,28 @@ function booking_facil_render_units_page()
                             </div>
                         </div>
 
+                        <!-- ESPECIFICACIONES CLAVE: DORMITORIOS Y BAÑOS -->
+                        <div class="wp-booking-form-row">
+                            <div class="wp-booking-form-group">
+                                <label for="wp-booking-prop-bedrooms"><?php esc_html_e( 'Dormitorios / Habitaciones', 'bookingfacil-reservas' ); ?></label>
+                                <input type="number" id="wp-booking-prop-bedrooms" min="0" placeholder="<?php esc_attr_e( 'Ej: 2', 'bookingfacil-reservas' ); ?>" />
+                            </div>
+                            <div class="wp-booking-form-group">
+                                <label for="wp-booking-prop-bathrooms"><?php esc_html_e( 'Baños', 'bookingfacil-reservas' ); ?></label>
+                                <input type="number" id="wp-booking-prop-bathrooms" min="0" placeholder="<?php esc_attr_e( 'Ej: 1', 'bookingfacil-reservas' ); ?>" />
+                            </div>
+                        </div>
+
+                        <!-- FRASE DESTACADA / DIFERENCIADOR -->
+                        <div class="wp-booking-form-group wbf-style-b0473a88">
+                            <label for="wp-booking-prop-highlight" style="display: flex; justify-content: space-between; align-items: center;">
+                                <span><?php esc_html_e( 'Frase Destacada / Diferenciador', 'bookingfacil-reservas' ); ?></span>
+                                <span class="description" id="wp-booking-highlight-counter" style="font-weight: normal; font-size: 11px;">0 / 70</span>
+                            </label>
+                            <input type="text" id="wp-booking-prop-highlight" maxlength="70" placeholder="<?php esc_attr_e( 'Ej: Quincho techado con asador, bajada al agua', 'bookingfacil-reservas' ); ?>" />
+                            <p class="description"><?php esc_html_e( 'Aparece como viñeta destacada en la tarjeta del catálogo y buscador.', 'bookingfacil-reservas' ); ?></p>
+                        </div>
+
                         <!-- TARIFAS POR OCUPACIÓN -->
                         <div class="wbf-style-771e2caf">
                             <div class="wbf-style-753a6d19">
@@ -196,10 +218,11 @@ function booking_facil_render_units_page()
                             </p>
 
                             <!-- Cabecera de la tabla de servicios (Gestionada por JS) -->
-                            <div id="wp-booking-services-header" class="wbf-style-bac35854">
+                            <div id="wp-booking-services-header" class="wbf-style-bac35854 wp-booking-services-header--with-featured">
                                 <span><?php esc_html_e( 'Servicio / Extra', 'bookingfacil-reservas' ); ?></span>
                                 <span><?php esc_html_e( 'Lógica de Cobro', 'bookingfacil-reservas' ); ?></span>
                                 <span><?php esc_html_e( 'Costo (ARS)', 'bookingfacil-reservas' ); ?></span>
+                                <span title="<?php esc_attr_e( 'Marcar para mostrar icono en la tarjeta de búsqueda', 'bookingfacil-reservas' ); ?>"><?php esc_html_e( '⭐ Card', 'bookingfacil-reservas' ); ?></span>
                                 <span></span>
                             </div>
 
@@ -253,9 +276,34 @@ function booking_facil_render_units_page()
                             </div>
                         </div>
                     </div>
+
+                    <!-- COLUMNA DERECHA: VISTA PREVIA EN VIVO DE LA TARJETA -->
+                    <div class="wp-booking-unit-preview-col">
+                        <div class="wp-booking-live-preview-box">
+                            <div class="wp-booking-live-preview-header">
+                                <span class="wp-booking-live-preview-badge">👁️ <?php esc_html_e( 'Vista Previa en Vivo', 'bookingfacil-reservas' ); ?></span>
+                                <span class="wp-booking-live-preview-hint"><?php esc_html_e( 'Tarjeta Web', 'bookingfacil-reservas' ); ?></span>
+                            </div>
+                            <p class="description wp-booking-live-preview-desc">
+                                <?php esc_html_e( 'Así se verá esta unidad en el catálogo y resultados de búsqueda según los datos que vas cargando:', 'bookingfacil-reservas' ); ?>
+                            </p>
+
+                            <!-- TARJETA SIMULADA -->
+                            <div id="wp-booking-card-mockup" class="wp-booking-card-mockup">
+                                <!-- Se actualiza en tiempo real por JS -->
+                            </div>
+
+                            <!-- CONSEJOS DE CALIDAD -->
+                            <div id="wp-booking-preview-tips" class="wp-booking-preview-tips">
+                                <!-- Tips calculados en vivo -->
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <button type="submit" id="wp-booking-prop-save-btn" class="button button-primary button-large wbf-style-199b6f0e">💾 <?php esc_html_e( 'Guardar Unidad Habitacional', 'bookingfacil-reservas' ); ?></button>
+                <div class="wp-booking-modal-footer-actions">
+                    <button type="submit" id="wp-booking-prop-save-btn" class="button button-primary button-large wbf-style-199b6f0e">💾 <?php esc_html_e( 'Guardar Unidad Habitacional', 'bookingfacil-reservas' ); ?></button>
+                </div>
             </form>
         </div>
     </div>

@@ -186,11 +186,98 @@ class Booking_Facil_Search_Widget extends \Elementor\Widget_Base
         $this->add_control(
             'search_labels_color',
             array(
-                'label'     => __('Color de las etiquetas', 'bookingfacil-reservas'),
+                'label'     => __('Color de las etiquetas e iconos', 'bookingfacil-reservas'),
                 'type'      => \Elementor\Controls_Manager::COLOR,
                 'default'   => '',
                 'selectors' => array(
                     '{{WRAPPER}} .wp-booking-search-field label, {{WRAPPER}} .wp-booking-search-card label' => 'color: {{VALUE}} !important;',
+                    '{{WRAPPER}} .wp-booking-label-icon svg, {{WRAPPER}} .wp-booking-field-icon' => 'stroke: {{VALUE}} !important; color: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->end_controls_section();
+
+        // ----------------------------------------------------
+        // Sección: Selectores (+ / -) de Adultos y Niños
+        // ----------------------------------------------------
+        $this->start_controls_section(
+            'section_style_steppers',
+            array(
+                'label' => __('Selectores (+ / -) Adultos y Niños', 'bookingfacil-reservas'),
+                'tab'   => \Elementor\Controls_Manager::TAB_STYLE,
+            )
+        );
+
+        $this->add_control(
+            'stepper_box_bg',
+            array(
+                'label'     => __('Fondo del contenedor', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} .wp-booking-stepper' => 'background: {{VALUE}} !important; background-color: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->add_control(
+            'stepper_box_border',
+            array(
+                'label'     => __('Borde del contenedor', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} .wp-booking-stepper' => 'border-color: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->add_control(
+            'stepper_btn_bg',
+            array(
+                'label'     => __('Fondo de botones (-) y (+)', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} .wp-booking-stepper-btn' => 'background: {{VALUE}} !important; background-color: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->add_control(
+            'stepper_btn_color',
+            array(
+                'label'     => __('Color del signo (-) y (+)', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} .wp-booking-stepper-btn' => 'color: {{VALUE}} !important; stroke: {{VALUE}} !important;',
+                    '{{WRAPPER}} .wp-booking-stepper-btn svg' => 'stroke: {{VALUE}} !important; color: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->add_control(
+            'stepper_val_bg',
+            array(
+                'label'     => __('Fondo del valor central', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} .wp-booking-stepper-val' => 'background: {{VALUE}} !important; background-color: {{VALUE}} !important;',
+                ),
+            )
+        );
+
+        $this->add_control(
+            'stepper_val_color',
+            array(
+                'label'     => __('Color del número', 'bookingfacil-reservas'),
+                'type'      => \Elementor\Controls_Manager::COLOR,
+                'default'   => '',
+                'selectors' => array(
+                    '{{WRAPPER}} .wp-booking-stepper-val' => 'color: {{VALUE}} !important;',
                 ),
             )
         );

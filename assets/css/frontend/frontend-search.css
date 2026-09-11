@@ -305,11 +305,12 @@
 }
 
 .wp-booking-search-card {
+  position: relative;
   background: linear-gradient(135deg, #0d272c 0%, #051012 100%);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-radius: 16px;
-  padding: 30px;
+  padding: 30px 30px 40px 30px;
   box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 132, 137, 0.05);
   border: 1px solid rgba(0, 132, 137, 0.25);
   margin-bottom: 30px;
@@ -365,12 +366,35 @@
 }
 
 .wp-booking-search-field label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 11px;
   font-weight: 600;
   color: #8ba5aa;
   text-transform: uppercase;
   letter-spacing: 1px;
   margin-bottom: 4px;
+  line-height: 1.2;
+}
+
+/* Iconos de Labels con herencia estricta de color */
+.wp-booking-label-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: inherit;
+}
+
+.wp-booking-label-icon svg,
+.wp-booking-field-icon {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  display: inline-block;
+  vertical-align: middle;
 }
 
 /* Envoltura del selector de fecha */
@@ -388,10 +412,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  z-index: 5;
+}
+
+.wp-booking-calendar-icon--left {
+  left: 14px !important;
+  right: auto !important;
 }
 
 .wp-booking-calendar-svg {
-  color: rgba(255, 255, 255, 0.35);
+  color: rgba(255, 255, 255, 0.4);
   transition: color 0.25s ease;
 }
 
@@ -415,6 +445,15 @@
   transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease !important;
   box-sizing: border-box !important;
   font-family: inherit !important;
+}
+
+/* Forzar espacio a la izquierda para el icono de calendario en el input de fechas */
+.wp-booking-container .wp-booking-dates-input-wrapper input,
+.wp-booking-container .wp-booking-dates-input-wrapper input[type="text"],
+.wp-booking-container .wp-booking-dates-input-wrapper .flatpickr-input,
+.wp-booking-container .wp-booking-search-field input.wp-booking-dates-input--with-left-icon,
+.wp-booking-dates-input--with-left-icon {
+  padding-left: 46px !important;
 }
 
 /* Placeholder claro sobre inputs oscuros */
@@ -488,6 +527,178 @@
   box-shadow: 0 2px 6px rgba(0, 132, 137, 0.2) !important;
 }
 
+/* ==========================================================================
+   Componente Stepper interactivo (+ / -) para Adultos y Niños
+   ========================================================================== */
+.wp-booking-search-field--stepper {
+  min-width: 0;
+}
+
+.wp-booking-stepper {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  height: 48px !important;
+  width: 100% !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(0, 132, 137, 0.25) !important;
+  box-sizing: border-box !important;
+  padding: 4px !important;
+  gap: 6px !important;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease !important;
+}
+
+.wp-booking-stepper:hover {
+  border-color: rgba(0, 132, 137, 0.5) !important;
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.wp-booking-stepper:focus-within {
+  border-color: var(--wp-booking-primary, #008489) !important;
+  box-shadow: 0 0 0 4px rgba(0, 132, 137, 0.25) !important;
+}
+
+.wp-booking-stepper-btn {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  flex-shrink: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: none !important;
+  border-radius: 7px !important;
+  background: #e2e8f0 !important;
+  color: #1e293b !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+  user-select: none !important;
+  outline: none !important;
+}
+
+.wp-booking-stepper-btn svg {
+  width: 13px !important;
+  height: 13px !important;
+  stroke: currentColor !important;
+  stroke-width: 3 !important;
+  display: block !important;
+  pointer-events: none !important;
+}
+
+.wp-booking-stepper-btn:hover:not(:disabled) {
+  background: #cbd5e1 !important;
+  color: #0f172a !important;
+  transform: scale(1.05) !important;
+}
+
+.wp-booking-stepper-btn:active:not(:disabled) {
+  transform: scale(0.95) !important;
+}
+
+.wp-booking-stepper-btn:disabled,
+.wp-booking-stepper-btn.is-disabled {
+  opacity: 0.35 !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+  transform: none !important;
+}
+
+.wp-booking-stepper-val {
+  flex: 1 1 auto !important;
+  height: 38px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  background: #ffffff !important;
+  border-radius: 6px !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+  user-select: none !important;
+  text-align: center !important;
+  line-height: 1 !important;
+}
+
+/* ==========================================================================
+   Botón Filtros Avanzados Flotando en el Borde Inferior
+   ========================================================================== */
+.wp-booking-advanced-filters-toggle-wrapper {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 50%);
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  width: auto;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.wp-booking-btn-toggle-filters {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 8px 24px !important;
+  border-radius: 9999px !important;
+  background-color: #5b8f88 !important;
+  background: #5b8f88 !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.8px !important;
+  text-transform: uppercase !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2), 0 2px 5px rgba(0, 0, 0, 0.1) !important;
+  cursor: pointer !important;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  outline: none !important;
+  line-height: 1.2 !important;
+  text-decoration: none !important;
+}
+
+.wp-booking-btn-toggle-filters:hover {
+  background-color: #4d7a74 !important;
+  background: #4d7a74 !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28) !important;
+  transform: translateY(-2px) !important;
+}
+
+.wp-booking-btn-toggle-filters:active {
+  transform: translateY(1px) scale(0.98) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+}
+
+.wp-booking-btn-toggle-filters.is-active {
+  background-color: #46706a !important;
+  background: #46706a !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Panel Desplegable de Filtros Avanzados */
+#wp-booking-advanced-filters-panel {
+  display: none;
+  margin-top: 28px !important;
+  margin-bottom: 8px !important;
+  padding: 22px !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  animation: bookingFacilFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+}
+
+#wp-booking-advanced-filters-panel.is-open {
+  display: block !important;
+}
+
 /* Filtros Avanzados: Rango de Precios 100% distribuido */
 .wbf-style-c6235d4d,
 #wp-booking-advanced-filters-panel .wbf-style-c6235d4d {
@@ -552,8 +763,14 @@
 /* Vista Móvil (Elementor y dispositivos móviles) */
 @media (max-width: 767px) {
   .wp-booking-search-card {
-    padding: 24px 18px !important;
+    position: relative !important;
+    padding: 24px 16px 38px 16px !important;
     border-radius: 16px !important;
+  }
+
+  .wp-booking-btn-toggle-filters {
+    font-size: 11px !important;
+    padding: 7px 18px !important;
   }
 
   /* Título e Icono: Icono arriba centrado y texto en una sola línea */
@@ -590,8 +807,10 @@
     grid-column: span 2 !important;
   }
 
-  .wp-booking-dates-input-wrapper input[type="text"] {
-    padding-right: 44px !important;
+  .wp-booking-dates-input-wrapper input[type="text"],
+  .wp-booking-dates-input-wrapper .flatpickr-input {
+    padding-left: 46px !important;
+    padding-right: 16px !important;
   }
 
   /* Botón Buscar: 100% de ancho para excelente aspecto táctil */
@@ -1159,5 +1378,206 @@ span.flatpickr-weekday {
   .wp-booking-range-chip-btn {
     width: 100%;
     justify-content: space-between;
+  }
+}
+
+/* ==========================================================================
+   TARJETAS MODERNAS DE ALOJAMIENTO Y SLIDER DE FOTOS
+   ========================================================================== */
+.wp-booking-card--modern {
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.wp-booking-card--modern:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+  border-color: #cbd5e1;
+}
+
+/* Media & Slider */
+.wp-booking-card-media-slider {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.wp-booking-card--modern .wp-booking-card-image {
+  height: 220px;
+  width: 100%;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  position: relative;
+  transition: transform 0.3s ease;
+}
+
+.wp-booking-slider-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  color: #1e293b;
+  font-size: 18px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 4;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  opacity: 0;
+  transition: opacity 0.2s ease, background 0.2s ease, transform 0.15s ease;
+  padding: 0;
+}
+
+.wp-booking-card:hover .wp-booking-slider-btn,
+.wp-booking-slider-btn:focus {
+  opacity: 1;
+}
+
+.wp-booking-slider-btn:hover {
+  background: #ffffff;
+  transform: translateY(-50%) scale(1.1);
+}
+
+.wp-booking-slider-prev {
+  left: 10px;
+}
+
+.wp-booking-slider-next {
+  right: 10px;
+}
+
+.wp-booking-slider-counter {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(4px);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  z-index: 3;
+}
+
+.wp-booking-slider-dots {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  z-index: 3;
+}
+
+.wp-booking-slider-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  transition: background 0.2s ease, width 0.2s ease;
+}
+
+.wp-booking-slider-dot.active {
+  background: #ffffff;
+  width: 14px;
+  border-radius: 3px;
+}
+
+/* Título y especificaciones */
+.wp-booking-card-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 4px 0;
+  line-height: 1.3;
+}
+
+.wp-booking-card-specs {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #64748b;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+/* Diferencial / Highlight */
+.wp-booking-card-highlight {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  align-self: flex-start;
+}
+
+.wp-booking-card-highlight-icon {
+  font-size: 13px;
+}
+
+/* Amenidades con iconos */
+.wp-booking-card-amenities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 12px 0;
+}
+
+.wp-booking-card-amenity-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #334155;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.wp-booking-card-amenity-badge svg {
+  flex-shrink: 0;
+  stroke: #1e293b;
+}
+
+.wp-booking-card-amenity-badge--more {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #475569;
+  font-weight: 600;
+}
+
+/* Footer y precio */
+.wp-booking-card-price-box {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 640px) {
+  .wp-booking-slider-btn {
+    opacity: 0.9;
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
   }
 }

@@ -865,6 +865,11 @@
         });
       }
       recalcPrice(false);
+      if (f.paymentSettingsPromise) {
+        f.paymentSettingsPromise.then(() => {
+          recalcPrice(false);
+        }).catch(() => {});
+      }
     };
   }
   if (document.readyState === 'loading') {

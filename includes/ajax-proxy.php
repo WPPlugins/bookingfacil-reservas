@@ -111,7 +111,7 @@ function booking_facil_proxy_handler()
 
     // S6: Clasificación de endpoints públicos vs administrativos para control de acceso
     $is_public = false;
-    if ($method === 'GET' && ($endpoint === 'properties' || preg_match('/^public\/precheckin\/[a-zA-Z0-9_\-]+$/', $endpoint))) {
+    if ($method === 'GET' && ($endpoint === 'properties' || $endpoint === 'owner/payment-settings' || preg_match('/^public\/precheckin\/[a-zA-Z0-9_\-]+$/', $endpoint))) {
         $is_public = true;
     } elseif ($method === 'POST' && (
         $endpoint === 'bookings' ||

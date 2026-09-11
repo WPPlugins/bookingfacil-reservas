@@ -4,7 +4,7 @@ Tags: booking, reservations, accommodation, payments, saas
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.6
+Stable tag: 1.3.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,10 @@ This plugin connects to the following external services:
 
 == Changelog ==
 
+= 1.3.7 =
+* Payment Methods & Checkout: fixed an access permission issue in the AJAX proxy where unauthenticated guests could not read the property's configured payment settings, causing the booking modal to fallback to On-Arrival Payment only instead of displaying active Mercado Pago and Bank Transfer options.
+* Booking Modal: ensured asynchronous payment settings promise resolution in the unit detail modal and checkout step 2, instantly reflecting active payment options.
+
 = 1.3.6 =
 * Elementor Search Widget: added dedicated "Advanced Filters Panel" style section to customize panel background color, border color, section headings, amenity labels, and price min/max input fields.
 * Advanced Filters Panel: updated default panel background to a subtle adaptive translucent glassmorphism effect to ensure white labels remain perfectly legible over dark and image backgrounds.
@@ -154,6 +158,9 @@ This plugin connects to the following external services:
 * Responsive layout improvements for accommodation cards.
 
 == Upgrade Notice ==
+
+= 1.3.7 =
+* Fixes payment methods loading for guest reservations, allowing public visitors to see Bank Transfer and Mercado Pago options as configured by the property.
 
 = 1.3.6 =
 * Adds advanced filter styling controls to Elementor and fixes dark theme contrast and progress bar rendering on the SaaS License admin page.

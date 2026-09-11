@@ -686,6 +686,11 @@
         availabilityResult.innerHTML = `✅ <strong>Disponibilidad confirmada:</strong> ${f.escapeHtml(data.available_count)} unidad(es) disponible(s) para ${data.nights} noche(s).`;
         renderServicesList();
         renderPaymentOptionsAndSummary();
+        if (f.paymentSettingsPromise) {
+          f.paymentSettingsPromise.then(() => {
+            renderPaymentOptionsAndSummary();
+          }).catch(() => {});
+        }
         if (submitBtn) submitBtn.disabled = false;
       }).catch(err => {
         availabilityResult.style.backgroundColor = '#fbeae5';

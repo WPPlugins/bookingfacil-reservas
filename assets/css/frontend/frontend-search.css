@@ -906,3 +906,258 @@ span.flatpickr-weekday {
     font-size: 13px;
   }
 }
+
+/* ==========================================================================
+   Tarjeta de sugerencia inteligente de fechas
+   ========================================================================== */
+.wp-booking-suggestion-card {
+  margin: 20px auto 25px auto;
+  max-width: 480px;
+  background: rgba(0, 180, 185, 0.08);
+  border: 1.5px solid rgba(0, 180, 185, 0.4);
+  border-radius: 12px;
+  padding: 18px 20px;
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+.wp-booking-suggestion-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-weight: 700;
+  color: #008489;
+  font-size: 15px;
+}
+
+.wp-booking-suggestion-desc {
+  font-size: 13px;
+  color: #4b5563;
+  margin: 0 0 14px 0;
+  line-height: 1.4;
+}
+
+.wp-booking-btn-apply-suggestion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 700;
+  padding: 12px 24px;
+  width: auto;
+  font-size: 14px;
+  background: #008489;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.wp-booking-btn-apply-suggestion:hover {
+  background: #006c70;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   Contenedor y elementos de "Sin Disponibilidad" / Error de búsqueda
+   ========================================================================== */
+.wp-booking-no-results-box {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.wp-booking-search-error-box {
+  padding: 30px 20px;
+}
+
+.wp-booking-no-results-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--wp-booking-text-dark, #1f2937);
+}
+
+.wp-booking-no-results-detail {
+  margin-bottom: 16px;
+  color: #b32d2e;
+  font-weight: 500;
+}
+
+.wp-booking-no-results-hint {
+  color: #6b7280;
+  margin-bottom: 24px;
+}
+
+.wp-booking-btn-modify-search {
+  display: inline-block;
+  padding: 12px 28px;
+  width: auto;
+}
+
+.wp-booking-btn-retry {
+  margin-top: 16px;
+}
+
+/* ==========================================================================
+   Unidades y Rangos de Fechas Disponibles cuando no hay disponibilidad directa
+   ========================================================================== */
+.wp-booking-available-ranges-section {
+  margin-top: 25px;
+  text-align: left;
+}
+
+.wp-booking-available-ranges-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--wp-booking-text-dark, #1f2937);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wp-booking-available-ranges-desc {
+  font-size: 13px;
+  color: #6b7280;
+  margin-bottom: 18px;
+  line-height: 1.4;
+}
+
+.wp-booking-available-ranges-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.wp-booking-range-unit-card {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
+  gap: 16px;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.wp-booking-range-unit-card:hover {
+  border-color: #00b4b9;
+  box-shadow: 0 4px 14px rgba(0, 180, 185, 0.12);
+}
+
+.wp-booking-range-unit-thumb {
+  width: 90px;
+  height: 90px;
+  border-radius: 8px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  flex-shrink: 0;
+  background-color: #f3f4f6;
+}
+
+.wp-booking-range-unit-info {
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.wp-booking-range-unit-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.wp-booking-range-unit-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--wp-booking-text-dark, #1f2937);
+  margin: 0;
+}
+
+.wp-booking-range-unit-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #4b5563;
+  margin-bottom: 10px;
+}
+
+.wp-booking-range-meta-pill {
+  background: #f3f4f6;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.wp-booking-range-meta-pill--warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.wp-booking-range-chips-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wp-booking-range-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 180, 185, 0.08);
+  border: 1px solid rgba(0, 180, 185, 0.4);
+  color: #008489;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.wp-booking-range-chip-btn:hover {
+  background: #008489;
+  color: #ffffff;
+  border-color: #008489;
+  transform: translateY(-1px);
+}
+
+.wp-booking-range-price-pill {
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(0, 132, 137, 0.15);
+  color: #006c70;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.wp-booking-range-chip-btn:hover .wp-booking-range-price-pill {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .wp-booking-range-unit-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .wp-booking-range-unit-thumb {
+    width: 100%;
+    height: 120px;
+  }
+  .wp-booking-range-chip-btn {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

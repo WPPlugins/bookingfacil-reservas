@@ -173,23 +173,84 @@
 
         f.bookingFacilFetch(`properties/${propertyId}/search`, 'POST', payload).then(data => {
           resetSubmitBtn();
+          console.log('[BookingFacil Search] Respuesta de backend:', data);
+          console.log('[BookingFacil Search] Sugerencia recibida:', data ? data.suggestion : null);
           const nights = f.currentSearchData.nights;
           const checkinFmt = f.currentSearchData.checkinFormatted;
           const checkoutFmt = f.currentSearchData.checkoutFormatted;
 
           if (!data.success || !Array.isArray(data.results) || data.results.length === 0) {
+            let availableUnitsHtml = '';
+            if (Array.isArray(data.available_units_ranges) && data.available_units_ranges.length > 0) {
+              const cfg = window.bookingFacilConfig || {};
+              const placeholderUrl = cfg.placeholder_url || '';
+
+              const unitsCards = data.available_units_ranges.map(unit => {
+                const thumb = unit.thumb || placeholderUrl;
+                const minNightsBadge = unit.min_nights > 1 ? `<span class="wp-booking-range-meta-pill wp-booking-range-meta-pill--warning">🌙 Mínimo: ${parseInt(unit.min_nights, 10)} noches</span>` : '';
+
+                const chipsHtml = (unit.ranges || []).map(r => {
+                  const priceTxt = r.price_from ? `<span class="wp-booking-range-price-pill">Desde ${f.formatMoney(r.price_from)}/noche</span>` : '';
+                  return `
+                    <button type="button" class="wp-booking-range-chip-btn" data-checkin="${f.escapeHtml(r.suggested_checkin)}" data-checkout="${f.escapeHtml(r.suggested_checkout)}" title="Consultar disponibilidad en este período">
+                      <span>📅 ${f.escapeHtml(r.label)}</span>
+                      ${priceTxt}
+                      <span>➔</span>
+                    </button>
+                  `;
+                }).join('');
+
+                return `
+                  <div class="wp-booking-range-unit-card">
+                    <div class="wp-booking-range-unit-thumb" data-thumb="${f.escapeHtml(thumb)}"></div>
+                    <div class="wp-booking-range-unit-info">
+                      <div class="wp-booking-range-unit-header">
+                        <h3 class="wp-booking-range-unit-name">${f.escapeHtml(unit.name)}</h3>
+                      </div>
+                      <div class="wp-booking-range-unit-meta">
+                        <span class="wp-booking-range-meta-pill">👥 Capacidad: ${parseInt(unit.capacity.adults, 10)} adultos</span>
+                        ${minNightsBadge}
+                      </div>
+                      <div class="wp-booking-range-chips-list">
+                        ${chipsHtml}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('');
+
+              availableUnitsHtml = `
+                <div class="wp-booking-available-ranges-section">
+                  <div class="wp-booking-available-ranges-title">
+                    <span>🗓️</span>
+                    <span>Temporadas y fechas disponibles para tu grupo:</span>
+                  </div>
+                  <p class="wp-booking-available-ranges-desc">
+                    Elige una temporada para consultar disponibilidad y tarifas de forma inmediata:
+                  </p>
+                  <div class="wp-booking-available-ranges-grid">
+                    ${unitsCards}
+                  </div>
+                </div>
+              `;
+            }
+
+            const defaultMsg = 'No se encontraron unidades disponibles para las fechas y capacidad seleccionadas.';
+            const showDetailMsg = data.message && data.message.trim() !== defaultMsg;
+
             resultsModal.innerHTML = `
               <div class="wp-booking-results-dialog" role="dialog" aria-modal="true">
                 <button type="button" class="wp-booking-modal-close" id="wp-booking-results-close-btn" aria-label="Cerrar">&times;</button>
                 <div class="wp-booking-results-header">
                   <h2>🔍 Resultados de Disponibilidad</h2>
-                  <div class="wp-booking-results-subtitle">📍 Fechas: <strong>${checkinFmt}</strong> al <strong>${checkoutFmt}</strong> · ${nights} noche(s)</div>
+                  <div class="wp-booking-results-subtitle">📍 Fechas: <strong>${f.escapeHtml(checkinFmt)}</strong> al <strong>${f.escapeHtml(checkoutFmt)}</strong> · ${parseInt(nights, 10) || 1} noche(s)</div>
                 </div>
-                <div class="wp-booking-error-msg wbf-style-0cd47941" style="text-align: center; padding: 40px 20px;">
-                  <p style="font-size: 18px; margin-bottom: 12px;">⚠️ No se encontraron unidades disponibles para las fechas y capacidad seleccionadas.</p>
-                  ${data.message ? `<p class="wbf-style-2675a316" style="margin-bottom: 16px;">${f.escapeHtml(data.message)}</p>` : ''}
-                  <p style="color: #6b7280; margin-bottom: 24px;">Prueba seleccionando otras fechas o reduciendo la cantidad de personas.</p>
-                  <button type="button" class="wp-booking-btn wp-booking-btn-submit" id="wp-booking-modify-search-btn" style="display: inline-block; padding: 12px 28px; width: auto;">Modificar Búsqueda</button>
+                <div class="wp-booking-no-results-box">
+                  <p class="wp-booking-no-results-title">⚠️ No se encontraron unidades disponibles para las fechas y capacidad seleccionadas.</p>
+                  ${showDetailMsg ? `<p class="wp-booking-no-results-detail">${f.escapeHtml(data.message)}</p>` : ''}
+                  ${availableUnitsHtml}
+                  <p class="wp-booking-no-results-hint">Prueba seleccionando otras fechas o reduciendo la cantidad de personas.</p>
+                  <button type="button" class="wp-booking-btn wp-booking-btn-submit wp-booking-btn-modify-search" id="wp-booking-modify-search-btn">Modificar Búsqueda</button>
                 </div>
               </div>
             `;
@@ -198,10 +259,39 @@
             resultsModal.classList.add('is-active');
             document.body.classList.add('wp-booking-modal-open');
 
+            // Asignar background-image de miniaturas en JS limpio
+            resultsModal.querySelectorAll('.wp-booking-range-unit-thumb').forEach(el => {
+              if (el.dataset.thumb) {
+                el.style.backgroundImage = "url('" + el.dataset.thumb + "')";
+              }
+            });
+
             const cBtn = resultsModal.querySelector('#wp-booking-results-close-btn');
             if (cBtn) cBtn.addEventListener('click', closeResultsModal);
             const mBtn = resultsModal.querySelector('#wp-booking-modify-search-btn');
             if (mBtn) mBtn.addEventListener('click', closeResultsModal);
+
+            // Clic en chips de fechas de temporadas
+            resultsModal.querySelectorAll('.wp-booking-range-chip-btn').forEach(sugBtn => {
+              sugBtn.addEventListener('click', function () {
+                const sugCheckin = this.getAttribute('data-checkin');
+                const sugCheckout = this.getAttribute('data-checkout');
+                const searchDates = document.getElementById('search_dates');
+                const searchCheckin = document.getElementById('search_checkin');
+                const searchCheckout = document.getElementById('search_checkout');
+
+                if (searchCheckin) searchCheckin.value = sugCheckin;
+                if (searchCheckout) searchCheckout.value = sugCheckout;
+                if (searchDates && searchDates._flatpickr) {
+                  searchDates._flatpickr.setDate([sugCheckin, sugCheckout], true);
+                }
+                closeResultsModal();
+
+                if (form) {
+                  form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+                }
+              });
+            });
             return;
           }
 
@@ -212,11 +302,11 @@
                 <button type="button" class="wp-booking-modal-close" id="wp-booking-results-close-btn" aria-label="Cerrar">&times;</button>
                 <div class="wp-booking-results-header">
                   <h2>🔍 Resultados de Disponibilidad</h2>
-                  <div class="wp-booking-results-subtitle">📍 Fechas: <strong>${checkinFmt}</strong> al <strong>${checkoutFmt}</strong> · ${nights} noche(s)</div>
+                  <div class="wp-booking-results-subtitle">📍 Fechas: <strong>${f.escapeHtml(checkinFmt)}</strong> al <strong>${f.escapeHtml(checkoutFmt)}</strong> · ${parseInt(nights, 10) || 1} noche(s)</div>
                 </div>
-                <div class="wp-booking-error-msg wbf-style-0cd47941" style="text-align: center; padding: 40px 20px;">
-                  <p style="font-size: 18px; margin-bottom: 12px;">⚠️ No hay unidades disponibles en este momento.</p>
-                  <button type="button" class="wp-booking-btn wp-booking-btn-submit" id="wp-booking-modify-search-btn" style="display: inline-block; padding: 12px 28px; width: auto;">Modificar Búsqueda</button>
+                <div class="wp-booking-no-results-box">
+                  <p class="wp-booking-no-results-title">⚠️ No hay unidades disponibles en este momento.</p>
+                  <button type="button" class="wp-booking-btn wp-booking-btn-submit wp-booking-btn-modify-search" id="wp-booking-modify-search-btn">Modificar Búsqueda</button>
                 </div>
               </div>
             `;
@@ -246,7 +336,7 @@
             const whatsappMessage = encodeURIComponent(`Hola, me interesa consultar la disponibilidad de la unidad "${unit.name}" en "${propertyName}".`);
             const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
             const actionButton = isPaused || !hasPrice ? `<a href="${f.escapeHtml(whatsappUrl)}" target="_blank" class="wp-booking-btn wp-booking-btn-whatsapp">💬 Consultar WhatsApp</a>` : `<button type="button" class="wp-booking-btn wp-booking-btn-book wp-booking-view-detail" data-unit-index="${allUnits.indexOf(unit)}">Ver detalle →</button>`;
-            const priceMeta = hasPrice ? `<small class="wbf-style-611f81d0">Total · ${nights} noche(s) · ${checkinFmt}→${checkoutFmt}</small>` : '';
+            const priceMeta = hasPrice ? `<small class="wbf-style-611f81d0">Total · ${parseInt(nights, 10) || 1} noche(s) · ${f.escapeHtml(checkinFmt)}→${f.escapeHtml(checkoutFmt)}</small>` : '';
             html += `
               <div class="wp-booking-card wbf-style-58aba575" data-unit-index="${allUnits.indexOf(unit)}">
                 <div class="wp-booking-card-image" data-thumb="${f.escapeHtml(thumb)}">
@@ -302,7 +392,7 @@
               <button type="button" class="wp-booking-modal-close" id="wp-booking-results-close-btn" aria-label="Cerrar">&times;</button>
               <div class="wp-booking-results-header">
                 <h2>🏨 Alojamientos disponibles (${allUnits.length})</h2>
-                <div class="wp-booking-results-subtitle">📍 Fechas: <strong>${checkinFmt}</strong> al <strong>${checkoutFmt}</strong> · ${nights} noche(s) · ${adults} adultos, ${children} niños</div>
+                <div class="wp-booking-results-subtitle">📍 Fechas: <strong>${f.escapeHtml(checkinFmt)}</strong> al <strong>${f.escapeHtml(checkoutFmt)}</strong> · ${parseInt(nights, 10) || 1} noche(s) · ${parseInt(adults, 10) || 1} adultos, ${parseInt(children, 10) || 0} niños</div>
               </div>
               <div class="wp-booking-grid ${gridModifier}" id="wp-booking-modal-grid">
                 ${html}
@@ -357,9 +447,9 @@
               <div class="wp-booking-results-header">
                 <h2>❌ Error en la búsqueda</h2>
               </div>
-              <div class="wp-booking-error-msg wbf-style-73476b0b" style="text-align: center; padding: 30px 20px;">
-                <p>No se pudo conectar con el servidor para consultar disponibilidad. Por favor intente nuevamente.</p>
-                <button type="button" class="wp-booking-btn wp-booking-btn-submit" id="wp-booking-modify-search-btn" style="display: inline-block; padding: 12px 28px; width: auto; margin-top: 16px;">Reintentar</button>
+              <div class="wp-booking-no-results-box wp-booking-search-error-box">
+                <p class="wp-booking-no-results-title">No se pudo conectar con el servidor para consultar disponibilidad. Por favor intente nuevamente.</p>
+                <button type="button" class="wp-booking-btn wp-booking-btn-submit wp-booking-btn-modify-search wp-booking-btn-retry" id="wp-booking-modify-search-btn">Reintentar</button>
               </div>
             </div>
           `;

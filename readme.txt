@@ -4,7 +4,7 @@ Tags: booking, reservations, accommodation, payments, saas
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.7
+Stable tag: 1.3.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,11 @@ This plugin connects to the following external services:
 8. Housekeeping control.
 
 == Changelog ==
+
+= 1.3.8 =
+* Availability Search: added smart accommodation season ranges and unit recommendation cards when no direct availability is found for the requested dates, allowing guests to view active seasons and book with 1 click.
+* Availability Search: fixed duplicate error messages and added strict validation for minimum stay rules and real inventory pricing before suggesting alternative dates.
+* WordPress Guidelines & Security: completely removed inline styles from the search modal and error containers, replacing them with semantic prefixed CSS classes, and ensured strict escaping across all dynamic DOM elements.
 
 = 1.3.7 =
 * Payment Methods & Checkout: fixed an access permission issue in the AJAX proxy where unauthenticated guests could not read the property's configured payment settings, causing the booking modal to fallback to On-Arrival Payment only instead of displaying active Mercado Pago and Bank Transfer options.
@@ -158,6 +163,9 @@ This plugin connects to the following external services:
 * Responsive layout improvements for accommodation cards.
 
 == Upgrade Notice ==
+
+= 1.3.8 =
+* Enhances availability search by recommending alternative seasons and available date ranges per accommodation unit when requested dates are unavailable.
 
 = 1.3.7 =
 * Fixes payment methods loading for guest reservations, allowing public visitors to see Bank Transfer and Mercado Pago options as configured by the property.

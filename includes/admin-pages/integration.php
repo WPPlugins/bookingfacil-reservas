@@ -72,6 +72,7 @@ function booking_facil_render_integration_page()
                 <li><code>background_image</code>: <?php esc_html_e( 'URL de una imagen subida a la biblioteca de medios de este sitio (cover, center, no-repeat).', 'bookingfacil-reservas' ); ?></li>
                 <li><code>card_background</code>: <?php esc_html_e( 'color de fondo del formulario o tarjetas. Soporta transparencia', 'bookingfacil-reservas' ); ?> <code>rgba()</code>.</li>
                 <li><code>floating="yes"</code>: <?php esc_html_e( 'activa sombra y elevación en el formulario o tarjetas.', 'bookingfacil-reservas' ); ?></li>
+                <li><code>show_branding="no"</code>: <?php esc_html_e( 'oculta el distintivo de marca para una integración 100% marca blanca (por defecto "yes").', 'bookingfacil-reservas' ); ?></li>
             </ul>
 
             <div id="wp-booking-copy-feedback" class="wp-booking-admin-feedback success wbf-style-2992ba23">

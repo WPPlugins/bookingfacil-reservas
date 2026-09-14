@@ -116,9 +116,29 @@ function booking_facil_register_assets() {
 add_action( 'wp_enqueue_scripts', 'booking_facil_register_assets' );
 
 /**
+ * Determina si el distintivo de marca "Booking Fácil" debe mostrarse.
+ *
+ * @param string|null $shortcode_val Valor opcional pasado por shortcode ('yes'/'no', 'true'/'false').
+ * @return bool
+ */
+function booking_facil_is_branding_enabled( $shortcode_val = null ) {
+    $global_opt = get_option( 'booking_facil_show_branding', 'yes' );
+    $enabled = ( 'yes' === $global_opt || true === $global_opt || 1 === $global_opt || '1' === $global_opt );
+    if ( null !== $shortcode_val && '' !== $shortcode_val ) {
+        $val = strtolower( trim( (string) $shortcode_val ) );
+        if ( in_array( $val, array( 'no', 'false', '0', 'off', 'hide' ), true ) ) {
+            $enabled = false;
+        } elseif ( in_array( $val, array( 'yes', 'true', '1', 'on', 'show' ), true ) ) {
+            $enabled = true;
+        }
+    }
+    return (bool) apply_filters( 'booking_facil_show_branding', $enabled );
+}
+
+/**
  * Localiza la configuración del frontend para JavaScript de forma nativa.
  */
-function booking_facil_localize_frontend_config( $saved_api_key, $status ) {
+function booking_facil_localize_frontend_config( $saved_api_key, $status, $show_branding = null ) {
     static $localized = false;
     if ( $localized ) {
         return;
@@ -128,6 +148,7 @@ function booking_facil_localize_frontend_config( $saved_api_key, $status ) {
     $contact_email = booking_facil_get_contact_email();
     $whatsapp_number = get_option( 'booking_facil_whatsapp_number', '' );
     $booking_steps = get_option( 'booking_facil_booking_steps', array() );
+    $is_branding_active = booking_facil_is_branding_enabled( $show_branding );
 
     $raw_services = get_option( 'booking_facil_services_list', array() );
     $global_services = array();
@@ -154,13 +175,14 @@ function booking_facil_localize_frontend_config( $saved_api_key, $status ) {
         'booking-facil-frontend-common',
         'bookingFacilConfig',
         array(
-            'status'          => $status,
-            'contact_email'   => $contact_email,
-            'whatsapp_number' => $whatsapp_number,
-            'booking_steps'   => $booking_steps,
-            'global_services' => $global_services,
+            'status'            => $status,
+            'contact_email'     => $contact_email,
+            'whatsapp_number'   => $whatsapp_number,
+            'booking_steps'     => $booking_steps,
+            'global_services'   => $global_services,
             'turnstile_sitekey' => $turnstile_sitekey,
-            'placeholder_url' => BOOKING_FACIL_URL . 'assets/placeholder-unit.svg',
+            'placeholder_url'   => BOOKING_FACIL_URL . 'assets/placeholder-unit.svg',
+            'show_branding'     => $is_branding_active,
         )
     );
 
@@ -450,6 +472,7 @@ function booking_facil_render_catalog_shortcode( $atts ) {
             'background_image' => '',
             'card_background'  => '',
             'floating'         => 'no',
+            'show_branding'    => '',
         ),
         $atts,
         'booking_facil_catalog'
@@ -493,7 +516,7 @@ function booking_facil_render_catalog_shortcode( $atts ) {
     }
 
     // Localizar configuración del frontend para JavaScript
-    booking_facil_localize_frontend_config( $saved_api_key, $status );
+    booking_facil_localize_frontend_config( $saved_api_key, $status, $atts['show_branding'] );
 
     // 2. Consultar alojamientos/propiedades a la API (credenciales por headers, no por query string)
     $api_base = booking_facil_get_api_url();
@@ -776,6 +799,15 @@ function booking_facil_render_catalog_shortcode( $atts ) {
                 <?php booking_facil_log("[Booking Fácil Catalog] No hay unidades válidas para mostrar. Revise precios e inventario."); ?>
             <?php endif; ?>
         </div>
+
+        <?php if ( booking_facil_is_branding_enabled( $atts['show_branding'] ) ) : ?>
+        <div class="wp-booking-powered-by wp-booking-powered-by--modal">
+            <a href="https://bookingfacil.com.ar/?utm_source=client_widget&amp;utm_medium=powered_by&amp;utm_campaign=catalog" target="_blank" rel="nofollow noopener" title="<?php esc_attr_e( 'Conocé Booking Fácil - Software de Reservas Directas', 'bookingfacil-reservas' ); ?>" aria-label="<?php esc_attr_e( 'Conocer el software de reservas Booking Fácil (se abre en una nueva pestaña)', 'bookingfacil-reservas' ); ?>">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="m9 16 2 2 4-4"></path></svg>
+                <span><?php esc_html_e( 'Tecnología de reserva por', 'bookingfacil-reservas' ); ?> <strong>Booking Fácil</strong></span>
+            </a>
+        </div>
+        <?php endif; ?>
     </div>
     <?php
     return ob_get_clean();
@@ -791,6 +823,7 @@ function booking_facil_render_search_shortcode( $atts ) {
             'background_image' => '',
             'card_background'  => '',
             'floating'         => 'no',
+            'show_branding'    => '',
         ),
         $atts,
         'booking_facil_search'
@@ -838,7 +871,7 @@ function booking_facil_render_search_shortcode( $atts ) {
     }
 
     // Localizar configuración del frontend para JavaScript
-    booking_facil_localize_frontend_config( $saved_api_key, $status );
+    booking_facil_localize_frontend_config( $saved_api_key, $status, $atts['show_branding'] );
 
     // Para el buscador interactivo, necesitamos obtener el property_id del complejo para pasárselo al frontend.
     // Credenciales por headers, no por query string.
@@ -1078,6 +1111,15 @@ function booking_facil_render_search_shortcode( $atts ) {
             </form>
         </div>
 
+        <?php if ( booking_facil_is_branding_enabled( $atts['show_branding'] ) ) : ?>
+        <div class="wp-booking-powered-by wp-booking-powered-by--search">
+            <a href="https://bookingfacil.com.ar/?utm_source=client_widget&amp;utm_medium=powered_by&amp;utm_campaign=search_form" target="_blank" rel="nofollow noopener" title="<?php esc_attr_e( 'Conocé Booking Fácil - Software de Reservas Directas', 'bookingfacil-reservas' ); ?>" aria-label="<?php esc_attr_e( 'Conocer el software de reservas Booking Fácil (se abre en una nueva pestaña)', 'bookingfacil-reservas' ); ?>">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="m9 16 2 2 4-4"></path></svg>
+                <span><?php esc_html_e( 'Tecnología de reserva por', 'bookingfacil-reservas' ); ?> <strong>Booking Fácil</strong></span>
+            </a>
+        </div>
+        <?php endif; ?>
+
         <div id="wp-booking-search-results" class="wp-booking-grid wbf-style-bc9cee5c">
             <!-- Resultados inyectados por JS -->
         </div>
@@ -1211,6 +1253,14 @@ function booking_facil_render_footer_modal() {
                     </button>
                 </div>
             </form>
+            <?php if ( booking_facil_is_branding_enabled() ) : ?>
+            <div class="wp-booking-powered-by wp-booking-powered-by--modal">
+                <a href="https://bookingfacil.com.ar/?utm_source=client_widget&amp;utm_medium=powered_by&amp;utm_campaign=classic_modal" target="_blank" rel="nofollow noopener" title="<?php esc_attr_e( 'Conocé Booking Fácil - Software de Reservas Directas', 'bookingfacil-reservas' ); ?>" aria-label="<?php esc_attr_e( 'Conocer el software de reservas Booking Fácil (se abre en una nueva pestaña)', 'bookingfacil-reservas' ); ?>">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="m9 16 2 2 4-4"></path></svg>
+                    <span><?php esc_html_e( 'Motor de reservas provisto por', 'bookingfacil-reservas' ); ?> <strong>Booking Fácil</strong></span>
+                </a>
+            </div>
+            <?php endif; ?>
         </div>
     </div>
     <?php

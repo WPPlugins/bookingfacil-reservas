@@ -50,8 +50,23 @@ class Booking_Facil_Search_Widget extends \Elementor\Widget_Base
             'description',
             array(
                 'type' => \Elementor\Controls_Manager::RAW_HTML,
-                'raw'  => __('Este widget muestra el formulario de búsqueda de disponibilidad de Booking Fácil. No requiere configuración adicional.', 'bookingfacil-reservas'),
+                'raw'  => __('Este widget muestra el formulario de búsqueda de disponibilidad de Booking Fácil.', 'bookingfacil-reservas'),
                 'content_classes' => 'elementor-descriptor',
+            )
+        );
+
+        $this->add_control(
+            'show_branding',
+            array(
+                'label'   => __('Distintivo de marca', 'bookingfacil-reservas'),
+                'type'    => \Elementor\Controls_Manager::SELECT,
+                'default' => 'default',
+                'options' => array(
+                    'default' => __('Heredar de Configuración General', 'bookingfacil-reservas'),
+                    'yes'     => __('Mostrar siempre', 'bookingfacil-reservas'),
+                    'no'      => __('Ocultar siempre (Marca blanca)', 'bookingfacil-reservas'),
+                ),
+                'description' => __('Permite heredar el ajuste de Booking Fácil > Configuración o forzar la visibilidad para este widget.', 'bookingfacil-reservas'),
             )
         );
 
@@ -594,8 +609,12 @@ class Booking_Facil_Search_Widget extends \Elementor\Widget_Base
     {
         $settings = $this->get_settings_for_display();
         $floating_class = (!empty($settings['search_floating']) && 'yes' === $settings['search_floating']) ? ' booking-facil-floating' : '';
+        $show_branding_attr = '';
+        if (!empty($settings['show_branding']) && in_array($settings['show_branding'], array('yes', 'no'), true)) {
+            $show_branding_attr = ' show_branding="' . esc_attr($settings['show_branding']) . '"';
+        }
         echo '<div class="booking-facil-search-widget' . esc_attr($floating_class) . '">';
-        echo do_shortcode('[booking_facil_search]');
+        echo do_shortcode('[booking_facil_search' . $show_branding_attr . ']');
         echo '</div>';
     }
 

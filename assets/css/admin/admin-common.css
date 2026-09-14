@@ -294,9 +294,11 @@
 .wp-booking-saas-container span.description,
 .wp-booking-saas-container .description,
 .wp-booking-saas-container label,
+.wp-booking-saas-container th,
+.wp-booking-saas-container .form-table th,
 .wp-booking-saas-container th label,
 .wp-booking-saas-container td label {
-    color: #a1a1aa !important;
+    color: #e4e4e7 !important;
 }
 
 /* Tablas Estilo Premium Dark */

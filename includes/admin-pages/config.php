@@ -38,6 +38,8 @@ function booking_facil_render_config_page()
             booking_facil_set_mp_email($mp_email);
 
             $whatsapp_number = isset($_POST['booking_facil_whatsapp_number']) ? sanitize_text_field(wp_unslash($_POST['booking_facil_whatsapp_number'])) : '';
+            $show_branding = isset($_POST['booking_facil_show_branding']) ? 'yes' : 'no';
+            update_option('booking_facil_show_branding', $show_branding);
 
             $gtm_id = isset($_POST['booking_facil_gtm_id']) ? sanitize_text_field(wp_unslash($_POST['booking_facil_gtm_id'])) : '';
             booking_facil_set_gtm_id($gtm_id);
@@ -255,6 +257,7 @@ function booking_facil_render_config_page()
     $owner_mp_email = (!empty($api_data['mp_email'])) ? $api_data['mp_email'] : booking_facil_get_mp_email();
     $mp_email = $owner_mp_email;
     $whatsapp_number = get_option('booking_facil_whatsapp_number', '');
+    $show_branding = get_option('booking_facil_show_branding', 'yes');
     $gtm_id = booking_facil_get_gtm_id();
 
     // Opciones del Portal Multi-booking
@@ -615,6 +618,28 @@ function booking_facil_render_config_page()
                     <label class="wbf-style-509dccb1">
                         <input type="checkbox" name="booking_facil_hk_auto_dirty_night" value="1" <?php checked(get_option('booking_facil_hk_auto_dirty_night', 0), 1); ?> />
                         <?php esc_html_e( 'Cambiar automáticamente a "Sucia" por Auditoría Nocturna (Cada noche a las 2:00 AM para habitaciones ocupadas)', 'bookingfacil-reservas' ); ?>
+                    </label>
+                </div>
+            </div>
+
+            <!-- DISTINTIVO DE MARCA Y MARCA BLANCA -->
+            <div class="wp-booking-tab-content wbf-style-8e790b53">
+                <h2>🏷️ <?php esc_html_e( 'Distintivo de Marca (Marca Blanca)', 'bookingfacil-reservas' ); ?></h2>
+                <p class="description">
+                    <?php esc_html_e( 'Configura la visibilidad de la insignia de Booking Fácil en el motor de reservas y comprobantes.', 'bookingfacil-reservas' ); ?>
+                </p>
+                <br>
+                <div class="wbf-style-578b24de">
+                    <label for="booking_facil_show_branding" style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer; color: #ffffff;">
+                        <input type="checkbox" name="booking_facil_show_branding" id="booking_facil_show_branding" value="yes" <?php checked( 'yes', $show_branding ); ?> style="margin-top: 3px;" />
+                        <span>
+                            <strong style="color: #ffffff; font-size: 14px; display: block; margin-bottom: 4px;">
+                                <?php esc_html_e( 'Mostrar distintivo discreto "Booking Fácil" en el motor de reservas', 'bookingfacil-reservas' ); ?>
+                            </strong>
+                            <span class="description" style="display: block; font-size: 13px; color: #a1a1aa; line-height: 1.45;">
+                                <?php esc_html_e( 'Muestra una insignia sutil y profesional en el pie del buscador, catálogo, modal de resultados y comprobante final. Desmárcalo si prefieres una integración 100% marca blanca para tu establecimiento.', 'bookingfacil-reservas' ); ?>
+                            </span>
+                        </span>
                     </label>
                 </div>
             </div>

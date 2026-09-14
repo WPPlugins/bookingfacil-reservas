@@ -4,7 +4,7 @@ Tags: booking, reservations, accommodation, payments, saas
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.10
+Stable tag: 1.3.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,11 @@ This plugin connects to the following external services:
 8. Housekeeping control.
 
 == Changelog ==
+
+= 1.3.11 =
+* Subtle Branding & White-label: added discreet, non-intrusive "Booking Fácil" badges across the search form, accommodation catalog, results modal, unit detail, and booking confirmation voucher.
+* White-label Control: introduced shortcode parameter `show_branding="yes|no"`, Elementor widget switchers, a general setting in WP Admin, and the PHP filter `booking_facil_show_branding` for complete white-label flexibility.
+* Accessibility & SEO: added descriptive ARIA labels, external link security attributes (nofollow noopener), and monochrome B&W SVGs compliant with WordPress.org guidelines.
 
 = 1.3.10 =
 * Public Search Form: dynamically inspects lodging units to only display amenities currently in use in advanced search filters, cleanly hiding catalog items not offered by any accommodation unit.
@@ -174,6 +179,9 @@ This plugin connects to the following external services:
 * Responsive layout improvements for accommodation cards.
 
 == Upgrade Notice ==
+
+= 1.3.11 =
+* Subtle Booking Fácil branding badges with full white-label toggle support via Elementor, shortcode parameter, and admin settings.
 
 = 1.3.10 =
 * Dynamic in-use amenity filtering for public search form and search form UI refinements.

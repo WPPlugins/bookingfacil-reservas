@@ -723,6 +723,125 @@
   max-width: 200px;
 }
 
+/* ==========================================================================
+   Badge "Powered by Booking Fácil" (Sutil y no invasivo)
+   ========================================================================== */
+.wp-booking-powered-by {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  text-align: center !important;
+}
+
+.wp-booking-powered-by a {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  font-size: 11px !important;
+  font-family: inherit !important;
+  text-decoration: none !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.2px !important;
+  line-height: 1.2 !important;
+  padding: 5px 12px !important;
+  border-radius: 9999px !important;
+  transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease !important;
+  cursor: pointer !important;
+}
+
+.wp-booking-powered-by a:hover {
+  transform: translateY(-1px) !important;
+}
+
+.wp-booking-powered-by a strong {
+  font-weight: 700 !important;
+}
+
+.wp-booking-powered-by svg {
+  display: inline-block !important;
+  vertical-align: middle !important;
+  flex-shrink: 0 !important;
+}
+
+/* Momento 1: Buscador Principal */
+.wp-booking-powered-by--search {
+  margin-top: 18px !important;
+}
+
+.wp-booking-powered-by--search a {
+  color: rgba(255, 255, 255, 0.75) !important;
+  background-color: rgba(0, 0, 0, 0.28) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+.wp-booking-powered-by--search a:hover {
+  color: #ffffff !important;
+  background-color: rgba(0, 0, 0, 0.45) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+/* Momento 2: Modal de Resultados / Grilla */
+.wp-booking-powered-by--modal {
+  margin-top: 24px !important;
+  padding-top: 16px !important;
+  border-top: 1px solid #f1f5f9 !important;
+}
+
+.wp-booking-powered-by--modal a {
+  color: #64748b !important;
+  background-color: transparent !important;
+  opacity: 0.75 !important;
+}
+
+.wp-booking-powered-by--modal a:hover {
+  color: #0f172a !important;
+  opacity: 1 !important;
+  background-color: #f8fafc !important;
+}
+
+/* Momento 2.1: Ficha de Detalle de Unidad */
+.wp-booking-powered-by--detail {
+  margin-top: 16px !important;
+  padding-top: 12px !important;
+  border-top: 1px solid #f1f5f9 !important;
+}
+
+.wp-booking-powered-by--detail a {
+  color: #64748b !important;
+  background-color: transparent !important;
+  opacity: 0.75 !important;
+}
+
+.wp-booking-powered-by--detail a:hover {
+  color: #0f172a !important;
+  opacity: 1 !important;
+  background-color: #f8fafc !important;
+}
+
+/* Momento 3: Pantalla Final de Confirmación / Voucher */
+.wp-booking-powered-by--voucher {
+  margin-top: 24px !important;
+}
+
+.wp-booking-powered-by--voucher a {
+  color: #475569 !important;
+  background-color: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  padding: 8px 16px !important;
+  font-size: 11.5px !important;
+}
+
+.wp-booking-powered-by--voucher a:hover {
+  color: #0f172a !important;
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+}
+
 /* Migración automática de atributos style inline */
 .wbf-style-03497c36 {
   flex: 1;

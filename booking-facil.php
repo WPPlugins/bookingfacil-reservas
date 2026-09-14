@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BookingFacil Reservations for Accommodations
  * Description: Accept online guest reservations for your accommodations and manage rates, availability, payments, and confirmations from WordPress.
- * Version:     1.3.10
+ * Version:     1.3.11
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author:      BookingFacil
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Definir constantes del plugin
-define( 'BOOKING_FACIL_VERSION', '1.3.10' );
+define( 'BOOKING_FACIL_VERSION', '1.3.11' );
 define( 'BOOKING_FACIL_PATH', plugin_dir_path( __FILE__ ) );
 define( 'BOOKING_FACIL_URL', plugin_dir_url( __FILE__ ) );
 

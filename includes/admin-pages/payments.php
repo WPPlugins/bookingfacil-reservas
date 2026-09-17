@@ -94,18 +94,25 @@ function booking_facil_render_payments_page()
                         <div class="wbf-style-0b5feda7">
                             <!-- Bloque Pago Total -->
                             <div class="wp-booking-sub-card wbf-style-9d7fbbe9">
-                                <h4 class="wbf-style-701276b6">
-                                    💰 <?php esc_html_e( 'Pago Completo (100%)', 'bookingfacil-reservas' ); ?></h4>
-                                <div class="wp-booking-form-row">
-                                    <div class="wp-booking-form-group">
-                                        <label for="wp-booking-pay-transfer-total-discount" class="wbf-style-262f8074"><?php esc_html_e( '% Descuento', 'bookingfacil-reservas' ); ?></label>
-                                        <input type="number" id="wp-booking-pay-transfer-total-discount" min="0" max="100"
-                                            value="0" />
-                                    </div>
-                                    <div class="wp-booking-form-group">
-                                        <label for="wp-booking-pay-transfer-total-surcharge" class="wbf-style-262f8074"><?php esc_html_e( '% Recargo', 'bookingfacil-reservas' ); ?></label>
-                                        <input type="number" id="wp-booking-pay-transfer-total-surcharge" min="0" max="100"
-                                            value="0" />
+                                <div class="wbf-style-979fb303">
+                                    <h4 class="wbf-style-49f656a7">💰 <?php esc_html_e( 'Pago Completo (100%)', 'bookingfacil-reservas' ); ?></h4>
+                                    <label class="wp-booking-switch wbf-style-22ddc014">
+                                        <input type="checkbox" id="wp-booking-pay-transfer-total-enabled" />
+                                        <span class="wp-booking-switch-slider"></span>
+                                    </label>
+                                </div>
+                                <div id="wp-booking-pay-transfer-total-panel" class="wbf-style-224b51a7">
+                                    <div class="wp-booking-form-row">
+                                        <div class="wp-booking-form-group">
+                                            <label for="wp-booking-pay-transfer-total-discount" class="wbf-style-262f8074"><?php esc_html_e( '% Descuento', 'bookingfacil-reservas' ); ?></label>
+                                            <input type="number" id="wp-booking-pay-transfer-total-discount" min="0" max="100"
+                                                value="0" />
+                                        </div>
+                                        <div class="wp-booking-form-group">
+                                            <label for="wp-booking-pay-transfer-total-surcharge" class="wbf-style-262f8074"><?php esc_html_e( '% Recargo', 'bookingfacil-reservas' ); ?></label>
+                                            <input type="number" id="wp-booking-pay-transfer-total-surcharge" min="0" max="100"
+                                                value="0" />
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -251,18 +258,25 @@ function booking_facil_render_payments_page()
                         <div class="wbf-style-0b5feda7">
                             <!-- Bloque Pago Total -->
                             <div class="wp-booking-sub-card wbf-style-9d7fbbe9">
-                                <h4 class="wbf-style-701276b6">
-                                    💰 <?php esc_html_e( 'Pago Completo (100%)', 'bookingfacil-reservas' ); ?></h4>
-                                <div class="wp-booking-form-row">
-                                    <div class="wp-booking-form-group">
-                                        <label for="wp-booking-pay-mp-total-discount" class="wbf-style-262f8074"><?php esc_html_e( '% Descuento', 'bookingfacil-reservas' ); ?></label>
-                                        <input type="number" id="wp-booking-pay-mp-total-discount" min="0" max="100"
-                                            value="0" />
-                                    </div>
-                                    <div class="wp-booking-form-group">
-                                        <label for="wp-booking-pay-mp-total-surcharge" class="wbf-style-262f8074"><?php esc_html_e( '% Recargo', 'bookingfacil-reservas' ); ?></label>
-                                        <input type="number" id="wp-booking-pay-mp-total-surcharge" min="0" max="100"
-                                            value="0" />
+                                <div class="wbf-style-979fb303">
+                                    <h4 class="wbf-style-49f656a7">💰 <?php esc_html_e( 'Pago Completo (100%)', 'bookingfacil-reservas' ); ?></h4>
+                                    <label class="wp-booking-switch wbf-style-22ddc014">
+                                        <input type="checkbox" id="wp-booking-pay-mp-total-enabled" />
+                                        <span class="wp-booking-switch-slider"></span>
+                                    </label>
+                                </div>
+                                <div id="wp-booking-pay-mp-total-panel" class="wbf-style-224b51a7">
+                                    <div class="wp-booking-form-row">
+                                        <div class="wp-booking-form-group">
+                                            <label for="wp-booking-pay-mp-total-discount" class="wbf-style-262f8074"><?php esc_html_e( '% Descuento', 'bookingfacil-reservas' ); ?></label>
+                                            <input type="number" id="wp-booking-pay-mp-total-discount" min="0" max="100"
+                                                value="0" />
+                                        </div>
+                                        <div class="wp-booking-form-group">
+                                            <label for="wp-booking-pay-mp-total-surcharge" class="wbf-style-262f8074"><?php esc_html_e( '% Recargo', 'bookingfacil-reservas' ); ?></label>
+                                            <input type="number" id="wp-booking-pay-mp-total-surcharge" min="0" max="100"
+                                                value="0" />
+                                        </div>
                                     </div>
                                 </div>
                             </div>

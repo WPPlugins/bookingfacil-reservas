@@ -25,10 +25,14 @@ document.addEventListener('DOMContentLoaded', function () {
   function setupPaymentToggles() {
     const payTransferEnabled = document.getElementById('wp-booking-pay-transfer-enabled');
     const payTransferPanel = document.getElementById('wp-booking-pay-transfer-panel');
+    const payTransferTotalEnabled = document.getElementById('wp-booking-pay-transfer-total-enabled');
+    const payTransferTotalPanel = document.getElementById('wp-booking-pay-transfer-total-panel');
     const payTransferParcialEnabled = document.getElementById('wp-booking-pay-transfer-parcial-enabled');
     const payTransferParcialPanel = document.getElementById('wp-booking-pay-transfer-parcial-panel');
     const payMpEnabled = document.getElementById('wp-booking-pay-mp-enabled');
     const payMpPanel = document.getElementById('wp-booking-pay-mp-panel');
+    const payMpTotalEnabled = document.getElementById('wp-booking-pay-mp-total-enabled');
+    const payMpTotalPanel = document.getElementById('wp-booking-pay-mp-total-panel');
     const payMpParcialEnabled = document.getElementById('wp-booking-pay-mp-parcial-enabled');
     const payMpParcialPanel = document.getElementById('wp-booking-pay-mp-parcial-panel');
     if (payTransferEnabled && payTransferPanel) {
@@ -36,14 +40,39 @@ document.addEventListener('DOMContentLoaded', function () {
         payTransferPanel.style.display = this.checked ? 'block' : 'none';
       });
     }
+    if (payTransferTotalEnabled && payTransferTotalPanel) {
+      payTransferTotalEnabled.addEventListener('change', function () {
+        payTransferTotalPanel.style.display = this.checked ? 'block' : 'none';
+        if (!this.checked && payTransferParcialEnabled && !payTransferParcialEnabled.checked) {
+          alert('Debes mantener al menos una modalidad activa en Transferencia Bancaria (Pago Completo o Pago Parcial).');
+          this.checked = true;
+          payTransferTotalPanel.style.display = 'block';
+        }
+      });
+    }
     if (payTransferParcialEnabled && payTransferParcialPanel) {
       payTransferParcialEnabled.addEventListener('change', function () {
         payTransferParcialPanel.style.display = this.checked ? 'block' : 'none';
+        if (!this.checked && payTransferTotalEnabled && !payTransferTotalEnabled.checked) {
+          alert('Debes mantener al menos una modalidad activa en Transferencia Bancaria (Pago Completo o Pago Parcial).');
+          this.checked = true;
+          payTransferParcialPanel.style.display = 'block';
+        }
       });
     }
     if (payMpEnabled && payMpPanel) {
       payMpEnabled.addEventListener('change', function () {
         payMpPanel.style.display = this.checked ? 'block' : 'none';
+      });
+    }
+    if (payMpTotalEnabled && payMpTotalPanel) {
+      payMpTotalEnabled.addEventListener('change', function () {
+        payMpTotalPanel.style.display = this.checked ? 'block' : 'none';
+        if (!this.checked && payMpParcialEnabled && !payMpParcialEnabled.checked) {
+          alert('Debes mantener al menos una modalidad activa en Mercado Pago (Pago Completo o Pago Parcial).');
+          this.checked = true;
+          payMpTotalPanel.style.display = 'block';
+        }
       });
     }
 
@@ -153,6 +182,11 @@ document.addEventListener('DOMContentLoaded', function () {
     if (payMpParcialEnabled && payMpParcialPanel) {
       payMpParcialEnabled.addEventListener('change', function () {
         payMpParcialPanel.style.display = this.checked ? 'block' : 'none';
+        if (!this.checked && payMpTotalEnabled && !payMpTotalEnabled.checked) {
+          alert('Debes mantener al menos una modalidad activa en Mercado Pago (Pago Completo o Pago Parcial).');
+          this.checked = true;
+          payMpParcialPanel.style.display = 'block';
+        }
       });
     }
 
@@ -240,9 +274,17 @@ document.addEventListener('DOMContentLoaded', function () {
           if (payTransfer) payTransfer.checked = !!config.transferencia.enabled;
           if (payTransferPanel) payTransferPanel.style.display = config.transferencia.enabled ? 'block' : 'none';
           document.getElementById('wp-booking-pay-transfer-instructions').value = config.transferencia.instructions || '';
+          const payTransferTotal = document.getElementById('wp-booking-pay-transfer-total-enabled');
+          const payTransferTotalPanel = document.getElementById('wp-booking-pay-transfer-total-panel');
           if (config.transferencia.total) {
+            const isTotalEnabled = config.transferencia.total.enabled !== false;
+            if (payTransferTotal) payTransferTotal.checked = isTotalEnabled;
+            if (payTransferTotalPanel) payTransferTotalPanel.style.display = isTotalEnabled ? 'block' : 'none';
             document.getElementById('wp-booking-pay-transfer-total-discount').value = config.transferencia.total.discount || 0;
             document.getElementById('wp-booking-pay-transfer-total-surcharge').value = config.transferencia.total.surcharge || 0;
+          } else {
+            if (payTransferTotal) payTransferTotal.checked = true;
+            if (payTransferTotalPanel) payTransferTotalPanel.style.display = 'block';
           }
           const payTransferParcial = document.getElementById('wp-booking-pay-transfer-parcial-enabled');
           const payTransferParcialPanel = document.getElementById('wp-booking-pay-transfer-parcial-panel');
@@ -275,9 +317,17 @@ document.addEventListener('DOMContentLoaded', function () {
           updateMpOAuthUI(data.mp_oauth_connected, data.mp_token_expires_at);
           updateMpManualUI(data.mp_connected, data.mp_token_expires_at);
           updateWpUrlWarning(data.has_wp_url, config);
+          const payMpTotal = document.getElementById('wp-booking-pay-mp-total-enabled');
+          const payMpTotalPanel = document.getElementById('wp-booking-pay-mp-total-panel');
           if (config.mercadopago.total) {
+            const isMpTotalEnabled = config.mercadopago.total.enabled !== false;
+            if (payMpTotal) payMpTotal.checked = isMpTotalEnabled;
+            if (payMpTotalPanel) payMpTotalPanel.style.display = isMpTotalEnabled ? 'block' : 'none';
             document.getElementById('wp-booking-pay-mp-total-discount').value = config.mercadopago.total.discount || 0;
             document.getElementById('wp-booking-pay-mp-total-surcharge').value = config.mercadopago.total.surcharge || 0;
+          } else {
+            if (payMpTotal) payMpTotal.checked = true;
+            if (payMpTotalPanel) payMpTotalPanel.style.display = 'block';
           }
           const payMpParcial = document.getElementById('wp-booking-pay-mp-parcial-enabled');
           const payMpParcialPanel = document.getElementById('wp-booking-pay-mp-parcial-panel');
@@ -296,6 +346,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const destinoEnabled = document.getElementById('wp-booking-pay-destino-enabled').checked;
     const transferEnabled = document.getElementById('wp-booking-pay-transfer-enabled').checked;
     const mpEnabled = document.getElementById('wp-booking-pay-mp-enabled').checked;
+    const transferTotalChecked = document.getElementById('wp-booking-pay-transfer-total-enabled') ? document.getElementById('wp-booking-pay-transfer-total-enabled').checked : true;
+    const mpTotalChecked = document.getElementById('wp-booking-pay-mp-total-enabled') ? document.getElementById('wp-booking-pay-mp-total-enabled').checked : true;
     return {
       destino: {
         enabled: destinoEnabled
@@ -304,6 +356,7 @@ document.addEventListener('DOMContentLoaded', function () {
         enabled: transferEnabled,
         instructions: document.getElementById('wp-booking-pay-transfer-instructions').value.trim(),
         total: {
+          enabled: transferTotalChecked,
           discount: Number(document.getElementById('wp-booking-pay-transfer-total-discount').value) || 0,
           surcharge: Number(document.getElementById('wp-booking-pay-transfer-total-surcharge').value) || 0
         },
@@ -319,6 +372,7 @@ document.addEventListener('DOMContentLoaded', function () {
         publicKey: document.getElementById('wp-booking-pay-mp-public-key').value.trim(),
         accessToken: document.getElementById('wp-booking-pay-mp-access-token').value.trim(),
         total: {
+          enabled: mpTotalChecked,
           discount: Number(document.getElementById('wp-booking-pay-mp-total-discount').value) || 0,
           surcharge: Number(document.getElementById('wp-booking-pay-mp-total-surcharge').value) || 0
         },
@@ -352,6 +406,15 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   function savePaymentSettings() {
     const config = getPaymentConfig();
+    console.log('[BookingFacil Admin] Configuración de pagos a guardar:', config);
+    if (config.transferencia.enabled && !config.transferencia.total.enabled && !config.transferencia.parcial.enabled) {
+      alert('Debes habilitar al menos una opción en Transferencia Bancaria: Pago Completo (100%) o Pago Parcial (Seña).');
+      return;
+    }
+    if (config.mercadopago.enabled && !config.mercadopago.total.enabled && !config.mercadopago.parcial.enabled) {
+      alert('Debes habilitar al menos una opción en Mercado Pago: Pago Completo (100%) o Pago Parcial (Seña).');
+      return;
+    }
     if (feedbackPayments) {
       feedbackPayments.className = 'wp-booking-admin-feedback';
       feedbackPayments.style.display = 'block';
@@ -360,6 +423,7 @@ document.addEventListener('DOMContentLoaded', function () {
     bookingFacilAdminFetch('owner/payment-settings', 'POST', {
       payment_methods_config: config
     }).then(data => {
+      console.log('[BookingFacil Admin] Respuesta de guardado:', data);
       if (data.success) {
         if (feedbackPayments) {
           feedbackPayments.className = 'wp-booking-admin-feedback success';

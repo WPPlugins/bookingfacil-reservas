@@ -214,7 +214,10 @@ document.addEventListener('DOMContentLoaded', function () {
       const endpoint = isEdit ? `passengers/${passengerId}` : 'passengers';
       const method = isEdit ? 'PUT' : 'POST';
 
+      console.log('[BookingFacil] Enviando pasajero manual:', { isEdit, passengerId, endpoint, method, payload });
+
       bookingFacilAdminFetch(endpoint, method, payload).then(res => {
+        console.log('[BookingFacil] Respuesta servidor al guardar pasajero:', res);
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.textContent = '💾 Guardar en Libro';
@@ -223,8 +226,8 @@ document.addEventListener('DOMContentLoaded', function () {
           closeModal();
           loadPassengerBook();
         } else {
-          const errMsg = res.message || res.data?.message || 'No se pudo guardar el pasajero.';
-          console.error('[BookingFacil] Error al guardar pasajero:', res);
+          const errMsg = res.message || res.data?.message || res.details || res.error || (typeof res === 'string' ? res : 'No se pudo guardar el pasajero.');
+          console.error('[BookingFacil] Error al guardar pasajero:', { respuesta: res, mensaje: errMsg });
           alert('Error: ' + errMsg);
         }
       }).catch(err => {
@@ -232,8 +235,8 @@ document.addEventListener('DOMContentLoaded', function () {
           submitBtn.disabled = false;
           submitBtn.textContent = '💾 Guardar en Libro';
         }
-        console.error('[BookingFacil] Error de red al guardar pasajero:', err);
-        alert('Error de conexión con el servidor.');
+        console.error('[BookingFacil] Error de red / comunicación al guardar pasajero:', err);
+        alert('Error de conexión con el servidor: ' + (err.message || 'Sin respuesta.'));
       });
     });
   }
@@ -406,14 +409,19 @@ document.addEventListener('DOMContentLoaded', function () {
       if (deleteBtn) {
         const id = deleteBtn.getAttribute('data-id');
         if (confirm('¿Desea eliminar este registro del Libro de Pasajeros?')) {
+          console.log('[BookingFacil] Eliminando pasajero ID:', id);
           bookingFacilAdminFetch(`passengers/${id}`, 'DELETE').then(res => {
-            if (res.success) {
+            console.log('[BookingFacil] Respuesta al eliminar pasajero:', res);
+            if (res && (res.success === true || res.data?.success === true)) {
               loadPassengerBook();
             } else {
-              alert('Error: ' + (res.message || 'No se pudo eliminar el registro.'));
+              const errMsg = res.message || res.data?.message || res.details || res.error || 'No se pudo eliminar el registro.';
+              console.error('[BookingFacil] Error al eliminar pasajero:', { respuesta: res, error: errMsg });
+              alert('Error: ' + errMsg);
             }
           }).catch(err => {
-            alert('Error de conexión con el servidor.');
+            console.error('[BookingFacil] Error de red al eliminar pasajero:', err);
+            alert('Error de conexión con el servidor: ' + (err.message || ''));
           });
         }
       }

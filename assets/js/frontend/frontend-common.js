@@ -144,10 +144,14 @@ window.bookingFacilFrontend.bookingFacilFetch = function (endpoint, method, body
 // 7. loadOwnerPaymentSettings
 window.bookingFacilFrontend.loadOwnerPaymentSettings = function () {
   return window.bookingFacilFrontend.bookingFacilFetch('owner/payment-settings', 'GET').then(data => {
+    console.log('[BookingFacil Frontend] payment-settings recibidas del servidor:', data);
     if (data.success && data.payment_methods_config) {
       window.bookingFacilFrontend.paymentSettings = data.payment_methods_config;
+      console.log('[BookingFacil Frontend] paymentSettings asignadas:', window.bookingFacilFrontend.paymentSettings);
     }
-  }).catch(err => {});
+  }).catch(err => {
+    console.error('[BookingFacil Frontend] Error en loadOwnerPaymentSettings:', err);
+  });
 };
 
 // 8. renderPaymentOptions
@@ -160,6 +164,14 @@ window.bookingFacilFrontend.renderPaymentOptions = function (basePrice, containe
   const formatMoney = window.bookingFacilFrontend.formatMoney;
   let html = '';
   let hasSelected = false;
+
+  const isTotalOptionActive = function (totalObj) {
+    if (!totalObj) return true;
+    if (totalObj.enabled === false || totalObj.enabled === 0 || totalObj.enabled === 'false' || totalObj.enabled === '0') {
+      return false;
+    }
+    return true;
+  };
 
   // 1. Pago en Destino
   if (paymentSettings.destino && paymentSettings.destino.enabled) {
@@ -190,36 +202,40 @@ window.bookingFacilFrontend.renderPaymentOptions = function (basePrice, containe
 
   // 2. Transferencia Bancaria
   if (paymentSettings.transferencia && paymentSettings.transferencia.enabled) {
-    const disc = paymentSettings.transferencia.total.discount || 0;
-    const surc = paymentSettings.transferencia.total.surcharge || 0;
-    const total = basePrice * (1 - disc / 100 + surc / 100);
-    const totalFmt = formatMoney(total);
-    let badge = '';
-    if (disc > 0) badge = `<span class="wp-booking-badge-discount">🏷️ -${disc}% desc.</span>`;
-    if (surc > 0) badge = `<span class="wp-booking-badge-surcharge">⚡ +${surc}% rec.</span>`;
-    const checked = !hasSelected ? 'checked' : '';
-    const activeClass = checked ? 'active' : '';
-    if (checked) hasSelected = true;
-    html += `
-      <label class="wp-booking-payment-label ${activeClass}">
-        <input type="radio" name="${inputName}" value="transferencia_total" data-total="${total}" data-pay-now="${total}" ${checked} class="wbf-style-2a85bc40" />
-        <div class="wp-booking-payment-selector">
-          <div class="wp-booking-payment-radio-circle"></div>
-        </div>
-        <div class="wp-booking-payment-info">
-          <div class="wp-booking-payment-header">
-            <span class="wp-booking-payment-title">🏦 Transferencia Bancaria (100%)</span>
-            ${badge ? `<div class="wp-booking-payment-badge-container wbf-style-e6938bc0">${badge}</div>` : ''}
+    const isTransferTotalEnabled = isTotalOptionActive(paymentSettings.transferencia.total);
+    console.log('[BookingFacil Frontend] Transferencia total habilitada?:', isTransferTotalEnabled, paymentSettings.transferencia.total);
+    if (isTransferTotalEnabled) {
+      const disc = (paymentSettings.transferencia.total && paymentSettings.transferencia.total.discount) || 0;
+      const surc = (paymentSettings.transferencia.total && paymentSettings.transferencia.total.surcharge) || 0;
+      const total = basePrice * (1 - disc / 100 + surc / 100);
+      const totalFmt = formatMoney(total);
+      let badge = '';
+      if (disc > 0) badge = `<span class="wp-booking-badge-discount">🏷️ -${disc}% desc.</span>`;
+      if (surc > 0) badge = `<span class="wp-booking-badge-surcharge">⚡ +${surc}% rec.</span>`;
+      const checked = !hasSelected ? 'checked' : '';
+      const activeClass = checked ? 'active' : '';
+      if (checked) hasSelected = true;
+      html += `
+        <label class="wp-booking-payment-label ${activeClass}">
+          <input type="radio" name="${inputName}" value="transferencia_total" data-total="${total}" data-pay-now="${total}" ${checked} class="wbf-style-2a85bc40" />
+          <div class="wp-booking-payment-selector">
+            <div class="wp-booking-payment-radio-circle"></div>
           </div>
-          <span class="wp-booking-payment-desc">Pague el total de la reserva mediante transferencia bancaria.</span>
-        </div>
-        <div class="wp-booking-payment-pricing">
-          <span class="wp-booking-payment-price-label">Total a transferir</span>
-          <span class="wp-booking-payment-price-value">${totalFmt}</span>
-          <span class="wp-booking-payment-price-subtext">Transferir hoy</span>
-        </div>
-      </label>
-    `;
+          <div class="wp-booking-payment-info">
+            <div class="wp-booking-payment-header">
+              <span class="wp-booking-payment-title">🏦 Transferencia Bancaria (100%)</span>
+              ${badge ? `<div class="wp-booking-payment-badge-container wbf-style-e6938bc0">${badge}</div>` : ''}
+            </div>
+            <span class="wp-booking-payment-desc">Pague el total de la reserva mediante transferencia bancaria.</span>
+          </div>
+          <div class="wp-booking-payment-pricing">
+            <span class="wp-booking-payment-price-label">Total a transferir</span>
+            <span class="wp-booking-payment-price-value">${totalFmt}</span>
+            <span class="wp-booking-payment-price-subtext">Transferir hoy</span>
+          </div>
+        </label>
+      `;
+    }
     if (paymentSettings.transferencia.parcial && paymentSettings.transferencia.parcial.enabled) {
       const pct = paymentSettings.transferencia.parcial.percentage || 50;
       const pDisc = paymentSettings.transferencia.parcial.discount || 0;
@@ -259,36 +275,40 @@ window.bookingFacilFrontend.renderPaymentOptions = function (basePrice, containe
 
   // 3. Mercado Pago
   if (paymentSettings.mercadopago && paymentSettings.mercadopago.enabled) {
-    const disc = paymentSettings.mercadopago.total.discount || 0;
-    const surc = paymentSettings.mercadopago.total.surcharge || 0;
-    const total = basePrice * (1 - disc / 100 + surc / 100);
-    const totalFmt = formatMoney(total);
-    let badge = '';
-    if (disc > 0) badge = `<span class="wp-booking-badge-discount">🏷️ -${disc}% desc.</span>`;
-    if (surc > 0) badge = `<span class="wp-booking-badge-surcharge">⚡ +${surc}% rec.</span>`;
-    const checked = !hasSelected ? 'checked' : '';
-    const activeClass = checked ? 'active' : '';
-    if (checked) hasSelected = true;
-    html += `
-      <label class="wp-booking-payment-label ${activeClass}">
-        <input type="radio" name="${inputName}" value="mercadopago_total" data-total="${total}" data-pay-now="${total}" ${checked} class="wbf-style-2a85bc40" />
-        <div class="wp-booking-payment-selector">
-          <div class="wp-booking-payment-radio-circle"></div>
-        </div>
-        <div class="wp-booking-payment-info">
-          <div class="wp-booking-payment-header">
-            <span class="wp-booking-payment-title">💳 Mercado Pago (100% Online)</span>
-            ${badge ? `<div class="wp-booking-payment-badge-container wbf-style-e6938bc0">${badge}</div>` : ''}
+    const isMpTotalEnabled = isTotalOptionActive(paymentSettings.mercadopago.total);
+    console.log('[BookingFacil Frontend] Mercado Pago total habilitado?:', isMpTotalEnabled, paymentSettings.mercadopago.total);
+    if (isMpTotalEnabled) {
+      const disc = (paymentSettings.mercadopago.total && paymentSettings.mercadopago.total.discount) || 0;
+      const surc = (paymentSettings.mercadopago.total && paymentSettings.mercadopago.total.surcharge) || 0;
+      const total = basePrice * (1 - disc / 100 + surc / 100);
+      const totalFmt = formatMoney(total);
+      let badge = '';
+      if (disc > 0) badge = `<span class="wp-booking-badge-discount">🏷️ -${disc}% desc.</span>`;
+      if (surc > 0) badge = `<span class="wp-booking-badge-surcharge">⚡ +${surc}% rec.</span>`;
+      const checked = !hasSelected ? 'checked' : '';
+      const activeClass = checked ? 'active' : '';
+      if (checked) hasSelected = true;
+      html += `
+        <label class="wp-booking-payment-label ${activeClass}">
+          <input type="radio" name="${inputName}" value="mercadopago_total" data-total="${total}" data-pay-now="${total}" ${checked} class="wbf-style-2a85bc40" />
+          <div class="wp-booking-payment-selector">
+            <div class="wp-booking-payment-radio-circle"></div>
           </div>
-          <span class="wp-booking-payment-desc">Pague de forma segura con tarjeta o dinero en cuenta de Mercado Pago.</span>
-        </div>
-        <div class="wp-booking-payment-pricing">
-          <span class="wp-booking-payment-price-label">Total a pagar</span>
-          <span class="wp-booking-payment-price-value">${totalFmt}</span>
-          <span class="wp-booking-payment-price-subtext">Pagar online</span>
-        </div>
-      </label>
-    `;
+          <div class="wp-booking-payment-info">
+            <div class="wp-booking-payment-header">
+              <span class="wp-booking-payment-title">💳 Mercado Pago (100% Online)</span>
+              ${badge ? `<div class="wp-booking-payment-badge-container wbf-style-e6938bc0">${badge}</div>` : ''}
+            </div>
+            <span class="wp-booking-payment-desc">Pague de forma segura con tarjeta o dinero en cuenta de Mercado Pago.</span>
+          </div>
+          <div class="wp-booking-payment-pricing">
+            <span class="wp-booking-payment-price-label">Total a pagar</span>
+            <span class="wp-booking-payment-price-value">${totalFmt}</span>
+            <span class="wp-booking-payment-price-subtext">Pagar online</span>
+          </div>
+        </label>
+      `;
+    }
     if (paymentSettings.mercadopago.parcial && paymentSettings.mercadopago.parcial.enabled) {
       const pct = paymentSettings.mercadopago.parcial.percentage || 50;
       const pDisc = paymentSettings.mercadopago.parcial.discount || 0;
@@ -326,28 +346,34 @@ window.bookingFacilFrontend.renderPaymentOptions = function (basePrice, containe
     }
 
     // 4. Mercado Pago con QR
-    const qrChecked = !hasSelected ? 'checked' : '';
-    const qrActiveClass = qrChecked ? 'active' : '';
-    if (qrChecked) hasSelected = true;
-    html += `
-      <label class="wp-booking-payment-label ${qrActiveClass}">
-        <input type="radio" name="${inputName}" value="mercadopago_qr" data-total="${total}" data-pay-now="${total}" ${qrChecked} class="wbf-style-2a85bc40" />
-        <div class="wp-booking-payment-selector">
-          <div class="wp-booking-payment-radio-circle"></div>
-        </div>
-        <div class="wp-booking-payment-info">
-          <div class="wp-booking-payment-header">
-            <span class="wp-booking-payment-title">📱 Mercado Pago con QR</span>
+    if (isMpTotalEnabled) {
+      const disc = (paymentSettings.mercadopago.total && paymentSettings.mercadopago.total.discount) || 0;
+      const surc = (paymentSettings.mercadopago.total && paymentSettings.mercadopago.total.surcharge) || 0;
+      const total = basePrice * (1 - disc / 100 + surc / 100);
+      const totalFmt = formatMoney(total);
+      const qrChecked = !hasSelected ? 'checked' : '';
+      const qrActiveClass = qrChecked ? 'active' : '';
+      if (qrChecked) hasSelected = true;
+      html += `
+        <label class="wp-booking-payment-label ${qrActiveClass}">
+          <input type="radio" name="${inputName}" value="mercadopago_qr" data-total="${total}" data-pay-now="${total}" ${qrChecked} class="wbf-style-2a85bc40" />
+          <div class="wp-booking-payment-selector">
+            <div class="wp-booking-payment-radio-circle"></div>
           </div>
-          <span class="wp-booking-payment-desc">Escaneá el QR con tu celular para pagar con Mercado Pago.</span>
-        </div>
-        <div class="wp-booking-payment-pricing">
-          <span class="wp-booking-payment-price-label">Total a pagar</span>
-          <span class="wp-booking-payment-price-value">${totalFmt}</span>
-          <span class="wp-booking-payment-price-subtext">Escanear QR</span>
-        </div>
-      </label>
-    `;
+          <div class="wp-booking-payment-info">
+            <div class="wp-booking-payment-header">
+              <span class="wp-booking-payment-title">📱 Mercado Pago con QR</span>
+            </div>
+            <span class="wp-booking-payment-desc">Escaneá el QR con tu celular para pagar con Mercado Pago.</span>
+          </div>
+          <div class="wp-booking-payment-pricing">
+            <span class="wp-booking-payment-price-label">Total a pagar</span>
+            <span class="wp-booking-payment-price-value">${totalFmt}</span>
+            <span class="wp-booking-payment-price-subtext">Escanear QR</span>
+          </div>
+        </label>
+      `;
+    }
   }
 
   // Mostrar datos bancarios si está habilitada la transferencia

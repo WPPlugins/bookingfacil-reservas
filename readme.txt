@@ -4,7 +4,7 @@ Tags: booking, reservations, accommodation, payments, saas
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.11
+Stable tag: 1.3.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,11 @@ This plugin connects to the following external services:
 8. Housekeeping control.
 
 == Changelog ==
+
+= 1.3.12 =
+* Payment Methods: added toggle switch to enable or disable 100% full payment for Bank Transfer and Mercado Pago, allowing accommodations to enforce deposit-only bookings if desired.
+* Frontend Checkout: dynamically respects the property's 100% full payment configuration in the reservation modal and step 2 checkout options.
+* Passenger Book (Ley 18.828): enhanced manual passenger registration error handling with descriptive user messages and diagnostic console logging.
 
 = 1.3.11 =
 * Subtle Branding & White-label: added discreet, non-intrusive "Booking Fácil" badges across the search form, accommodation catalog, results modal, unit detail, and booking confirmation voucher.
@@ -179,6 +184,9 @@ This plugin connects to the following external services:
 * Responsive layout improvements for accommodation cards.
 
 == Upgrade Notice ==
+
+= 1.3.12 =
+* Full payment (100%) toggle for Bank Transfer and Mercado Pago, dynamic checkout payment options, and enhanced Passenger Book error diagnostics.
 
 = 1.3.11 =
 * Subtle Booking Fácil branding badges with full white-label toggle support via Elementor, shortcode parameter, and admin settings.

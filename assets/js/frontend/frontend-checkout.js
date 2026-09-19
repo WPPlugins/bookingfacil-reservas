@@ -683,7 +683,10 @@
           availabilityResult.style.backgroundColor = '#fbeae5';
           availabilityResult.style.border = '1px solid #f5c6cb';
           availabilityResult.style.color = '#b32d2e';
-          availabilityResult.innerHTML = `⚠️ <strong>No hay disponibilidad</strong> para las fechas seleccionadas. Disponibilidad: ${f.escapeHtml(data.available_count)} unidad(es).`;
+          const reasonMsg = data.has_full_coverage === false
+            ? 'No existen tarifas configuradas para todas las noches de la estadía.'
+            : `Disponibilidad: ${f.escapeHtml(data.available_count)} unidad(es).`;
+          availabilityResult.innerHTML = `⚠️ <strong>No hay disponibilidad</strong> para las fechas seleccionadas. ${reasonMsg}`;
           return;
         }
         currentQuoteData = data;

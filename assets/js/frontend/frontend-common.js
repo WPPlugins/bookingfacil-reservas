@@ -71,7 +71,9 @@ window.bookingFacilFrontend.renderDailyBreakdown = function (breakdown, checkin,
     const base = Number(day.base_price) || 0;
     const occ = Number(day.extra_occupancy_price) || 0;
     const totalDay = (base + occ) * qtyNum;
-    html += `<li><span>${f.formatDate(date)}</span><span>${f.formatMoney(totalDay)}</span></li>`;
+    const hasRate = day.has_rate !== false && totalDay > 0;
+    const priceDisplay = hasRate ? f.formatMoney(totalDay) : '<span style="color:#ef4444;font-weight:600;">Sin tarifa</span>';
+    html += `<li><span>${f.formatDate(date)}</span><span>${priceDisplay}</span></li>`;
   });
   html += '</ul></div>';
   return html;

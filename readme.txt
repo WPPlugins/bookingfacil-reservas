@@ -4,7 +4,7 @@ Tags: booking, reservations, accommodation, payments, saas
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.12
+Stable tag: 1.3.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,13 @@ This plugin connects to the following external services:
 8. Housekeeping control.
 
 == Changelog ==
+
+= 1.3.13 =
+* Carousel Arrows Compatibility: scoped CSS rules for accommodation image carousel arrows to prevent third-party theme styles from distorting navigation buttons or icons.
+* Strict Rate Coverage Enforcement: validates that 100% of queried nights have configured rates, displaying clean "Sin tarifa" breakdown notices when nights are unpriced.
+* Rates Admin Clarification: updated table headers and modal tips to explicitly indicate that "Fecha Hasta" represents the last lodging night covered.
+* Search Results & Detail Modal: resolved JavaScript reference issue when opening unit details directly from search results.
+* Checkout & Payments: fully integrated 100% and partial payment switches for Bank Transfer and Mercado Pago.
 
 = 1.3.12 =
 * Payment Methods: added toggle switch to enable or disable 100% full payment for Bank Transfer and Mercado Pago, allowing accommodations to enforce deposit-only bookings if desired.
@@ -184,6 +191,9 @@ This plugin connects to the following external services:
 * Responsive layout improvements for accommodation cards.
 
 == Upgrade Notice ==
+
+= 1.3.13 =
+* Recommended update: enhances carousel arrows display on third-party themes, enforces continuous rate coverage, and refines date help tips and checkout options.
 
 = 1.3.12 =
 * Full payment (100%) toggle for Bank Transfer and Mercado Pago, dynamic checkout payment options, and enhanced Passenger Book error diagnostics.

@@ -10,6 +10,7 @@
     const f = window.bookingFacilFrontend;
     if (!f) return;
     window.bookingFacilRenderDetailView = function (unit, allUnits) {
+      console.log('[BookingFacil] Renderizando vista de detalle para unidad:', unit ? unit.name : null, unit);
       const cfg = window.bookingFacilConfig || {};
       if (cfg.status === 'paused') {
         return;
@@ -26,13 +27,14 @@
       const checkoutFmt = currentSearchData.checkoutFormatted;
       const placeholderUrl = cfg.placeholder_url || '';
       const images = unit.images && unit.images.length > 0 ? unit.images : [placeholderUrl];
-      const basePriceFormatted = f.formatMoney(unit.total_price);
+      const isUnitAvailable = unit.available !== false && (unit.available_count === null || unit.available_count > 0) && unit.has_full_coverage !== false && Number(unit.total_price) > 0;
+      const basePriceFormatted = isUnitAvailable ? f.formatMoney(unit.total_price) : '$0';
       const servicesIncluded = (unit.services || []).filter(s => Number(s.price) === 0);
       const servicesOptional = (unit.services || []).filter(s => Number(s.price) > 0);
-      const galleryDotsHtml = images.length > 1 ? images.map((_, i) => `<button class="wp-booking-gallery-dot ${i === 0 ? 'active' : ''}" data-index="${i}"></button>`).join('') : '';
+      const galleryDotsHtml = images.length > 1 ? images.map((_, i) => `<button type="button" class="wp-booking-gallery-dot ${i === 0 ? 'active' : ''}" data-index="${i}" aria-label="Ir a foto ${i + 1}"></button>`).join('') : '';
       const galleryThumbsHtml = images.length > 1 ? images.map((img, i) => `<div class="wp-booking-gallery-thumb ${i === 0 ? 'active' : ''}" data-index="${i}" data-bg="${f.escapeHtml(img)}"></div>`).join('') : '';
-      const galleryNavHtml = images.length > 1 ? `<button class="wp-booking-gallery-nav wp-booking-gallery-prev">&#8249;</button>
-         <button class="wp-booking-gallery-nav wp-booking-gallery-next">&#8250;</button>
+      const galleryNavHtml = images.length > 1 ? `<button type="button" class="wp-booking-gallery-nav wp-booking-gallery-prev" aria-label="Foto anterior">&#8249;</button>
+         <button type="button" class="wp-booking-gallery-nav wp-booking-gallery-next" aria-label="Foto siguiente">&#8250;</button>
          <div class="wp-booking-gallery-dots">${galleryDotsHtml}</div>` : '';
       const includedHtml = servicesIncluded.length > 0 ? `<div>
           <h4 class="wbf-style-2faf3d2c">✅ Incluido</h4>
@@ -128,7 +130,10 @@
               </div>
 
               <div>
-                <span class="wp-booking-availability-badge">✓ Disponible</span>
+                ${isUnitAvailable
+                  ? '<span class="wp-booking-availability-badge">✓ Disponible</span>'
+                  : '<span class="wp-booking-availability-badge" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;">❌ Sin disponibilidad</span>'
+                }
               </div>
             </div>
 
@@ -179,9 +184,18 @@
                 <div id="wp-booking-turnstile-container" class="wbf-style-85c56607"></div>
                 <div id="wp-booking-detail-msg" class="wbf-style-6f817063"></div>
 
-                <button type="submit" class="wp-booking-btn wp-booking-btn-submit" id="wp-booking-detail-submit">
-                  🚀 Confirmar Reserva
-                </button>
+                ${!isUnitAvailable ? `
+                  <div class="wp-booking-alert-unavailable" style="background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;padding:12px;border-radius:8px;font-size:13px;margin-bottom:12px;line-height:1.4;">
+                    ⚠️ No es posible reservar: algunas fechas de la estadía no cuentan con tarifas configuradas o no tienen cupo disponible. Por favor, selecciona otras fechas.
+                  </div>
+                  <button type="button" class="wp-booking-btn wp-booking-btn-submit" id="wp-booking-detail-submit" disabled style="opacity:0.45;cursor:not-allowed;background:#94a3b8;border-color:#94a3b8;">
+                    ❌ Sin disponibilidad
+                  </button>
+                ` : `
+                  <button type="submit" class="wp-booking-btn wp-booking-btn-submit" id="wp-booking-detail-submit">
+                    🚀 Confirmar Reserva
+                  </button>
+                `}
                 ${brandingBadgeHtml}
               </form>
             </div>

@@ -768,10 +768,16 @@
               const idx = Number(btn.getAttribute('data-unit-index'));
               const unit = allUnits[idx];
               if (unit && typeof window.bookingFacilRenderDetailView === 'function') {
-                // Ocultar modal de resultados para mostrar el detalle
-                resultsModal.classList.remove('is-active');
-                resultsModal.style.display = 'none';
-                window.bookingFacilRenderDetailView(unit, allUnits);
+                console.log('[BookingFacil] Clic en Ver Detalle para unidad:', unit.name, unit);
+                try {
+                  window.bookingFacilRenderDetailView(unit, allUnits);
+                  resultsModal.classList.remove('is-active');
+                  resultsModal.style.display = 'none';
+                } catch (err) {
+                  console.error('[BookingFacil] Error al ejecutar window.bookingFacilRenderDetailView:', err);
+                }
+              } else {
+                console.warn('[BookingFacil] No se encontró window.bookingFacilRenderDetailView o la unidad no existe:', unit);
               }
             });
           });

@@ -62,31 +62,45 @@ body.wp-booking-modal-open {
 }
 
 /* Botón flotante cerrar en la esquina superior */
-.wp-booking-modal-close {
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  font-size: 24px;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #475569;
-  cursor: pointer;
-  z-index: 50;
-  transition: all 0.2s ease;
-  padding: 0;
+.wp-booking-modal-close,
+button.wp-booking-modal-close {
+  position: absolute !important;
+  top: 18px !important;
+  right: 18px !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  max-width: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  aspect-ratio: 1 / 1 !important;
+  box-sizing: border-box !important;
+  border-radius: 50% !important;
+  background: #f1f5f9 !important;
+  background-color: #f1f5f9 !important;
+  border: 1px solid #e2e8f0 !important;
+  font-size: 24px !important;
+  line-height: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #475569 !important;
+  cursor: pointer !important;
+  z-index: 50 !important;
+  transition: all 0.2s ease !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  outline: none !important;
 }
 
-.wp-booking-modal-close:hover {
-  background: #e2e8f0;
-  color: #0f172a;
-  transform: scale(1.08);
+.wp-booking-modal-close:hover,
+button.wp-booking-modal-close:hover {
+  background: #e2e8f0 !important;
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
+  transform: scale(1.08) !important;
 }
 
 .wp-booking-detail-view {
@@ -174,61 +188,120 @@ body.wp-booking-modal-open {
   transition: opacity 0.3s ease;
 }
 
-.wp-booking-gallery-nav {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  background: rgba(255, 255, 255, 0.85);
-  border: none;
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  font-size: 18px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-  transition: var(--wp-booking-transition);
-  z-index: 2;
+.wp-booking-gallery button.wp-booking-gallery-nav,
+.wp-booking-detail-dialog button.wp-booking-gallery-nav,
+button.wp-booking-gallery-nav {
+  position: absolute !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  background-color: rgba(255, 255, 255, 0.9) !important;
+  color: #1e293b !important;
+  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  border-radius: 50% !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  aspect-ratio: 1 / 1 !important;
+  box-sizing: border-box !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  font-size: 24px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+  transition: background 0.2s ease, transform 0.15s ease, color 0.2s ease, box-shadow 0.2s ease !important;
+  z-index: 2 !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  outline: none !important;
+  text-decoration: none !important;
 }
 
-.wp-booking-gallery-nav:hover {
-  background: #fff;
-  transform: translateY(-50%) scale(1.1);
+.wp-booking-gallery button.wp-booking-gallery-nav:hover,
+button.wp-booking-gallery-nav:hover {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  transform: translateY(-50%) scale(1.08) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
 }
 
-.wp-booking-gallery-prev {
-  left: 10px;
+.wp-booking-gallery button.wp-booking-gallery-nav:focus,
+.wp-booking-gallery button.wp-booking-gallery-nav:active,
+button.wp-booking-gallery-nav:focus,
+button.wp-booking-gallery-nav:active {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  outline: none !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
 }
 
-.wp-booking-gallery-next {
-  right: 10px;
+.wp-booking-gallery button.wp-booking-gallery-prev,
+button.wp-booking-gallery-prev {
+  left: 10px !important;
+  right: auto !important;
+}
+
+.wp-booking-gallery button.wp-booking-gallery-next,
+button.wp-booking-gallery-next {
+  right: 10px !important;
+  left: auto !important;
 }
 
 .wp-booking-gallery-dots {
-  position: absolute;
-  bottom: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 6px;
+  position: absolute !important;
+  bottom: 10px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  display: flex !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+  z-index: 2 !important;
 }
 
-.wp-booking-gallery-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.5);
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  transition: var(--wp-booking-transition);
+.wp-booking-gallery button.wp-booking-gallery-dot,
+.wp-booking-gallery-dots button.wp-booking-gallery-dot,
+button.wp-booking-gallery-dot {
+  width: 8px !important;
+  height: 8px !important;
+  min-width: 8px !important;
+  max-width: 8px !important;
+  min-height: 8px !important;
+  max-height: 8px !important;
+  aspect-ratio: 1 / 1 !important;
+  box-sizing: border-box !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.55) !important;
+  background-color: rgba(255, 255, 255, 0.55) !important;
+  border: none !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  outline: none !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  box-shadow: none !important;
+  transition: transform 0.2s ease, background 0.2s ease !important;
 }
 
-.wp-booking-gallery-dot.active {
-  background: #fff;
-  transform: scale(1.3);
+.wp-booking-gallery button.wp-booking-gallery-dot.active,
+.wp-booking-gallery-dots button.wp-booking-gallery-dot.active,
+button.wp-booking-gallery-dot.active {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  transform: scale(1.3) !important;
 }
 
 .wp-booking-gallery-thumbnails {

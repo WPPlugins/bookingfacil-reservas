@@ -54,7 +54,7 @@ function booking_facil_render_rates_page()
                 <thead>
                     <tr>
                         <th><?php esc_html_e( 'Fecha Desde', 'bookingfacil-reservas' ); ?></th>
-                        <th><?php esc_html_e( 'Fecha Hasta', 'bookingfacil-reservas' ); ?></th>
+                        <th><?php esc_html_e( 'Fecha Hasta (Última noche)', 'bookingfacil-reservas' ); ?></th>
                         <th><?php esc_html_e( 'Precio por Noche (ARS)', 'bookingfacil-reservas' ); ?></th>
                         <th><?php esc_html_e( 'Cantidad Disponible', 'bookingfacil-reservas' ); ?></th>
                         <th><?php esc_html_e( 'Supl. Adulto (Noche)', 'bookingfacil-reservas' ); ?></th>
@@ -76,6 +76,10 @@ function booking_facil_render_rates_page()
                 <span class="wp-booking-admin-modal-close" id="wp-booking-rate-modal-close">&times;</span>
                 <h2><?php esc_html_e( 'Definir Rango de Tarifa y Disponibilidad', 'bookingfacil-reservas' ); ?></h2>
                 <p><?php esc_html_e( 'Establece un precio y cantidad de inventario específicos para un período de tiempo.', 'bookingfacil-reservas' ); ?></p>
+                <div style="background: rgba(14, 165, 233, 0.08); border-left: 3px solid #0284c7; border-radius: 4px; padding: 10px 14px; margin-top: 10px; margin-bottom: 12px; font-size: 13px; line-height: 1.45; color: #0369a1;">
+                    <strong>💡 <?php esc_html_e( '¿Cómo funcionan las fechas de tarifas?', 'bookingfacil-reservas' ); ?></strong><br>
+                    <?php esc_html_e( 'Las tarifas se aplican por noche de pernocte. "Fecha Hasta" corresponde a la última noche que el huésped duerme con esta tarifa (el check-out de esa estancia se realiza a la mañana siguiente).', 'bookingfacil-reservas' ); ?>
+                </div>
                 <hr>
                 <br>
                 <div id="wp-booking-rate-feedback" class="wbf-style-224b51a7"></div>
@@ -85,10 +89,16 @@ function booking_facil_render_rates_page()
                         <div class="wp-booking-form-group wbf-style-8218c497">
                             <label for="wp-booking-rate-start-date"><?php esc_html_e( 'Fecha Desde *', 'bookingfacil-reservas' ); ?></label>
                             <input type="date" id="wp-booking-rate-start-date" required />
+                            <span class="description" style="display:block; margin-top:4px; font-size:11px; color:#64748b;">
+                                <?php esc_html_e( 'Primera noche de pernocte cubierta.', 'bookingfacil-reservas' ); ?>
+                            </span>
                         </div>
                         <div class="wp-booking-form-group wbf-style-49cdf874">
                             <label for="wp-booking-rate-end-date"><?php esc_html_e( 'Fecha Hasta *', 'bookingfacil-reservas' ); ?></label>
                             <input type="date" id="wp-booking-rate-end-date" required />
+                            <span class="description" style="display:block; margin-top:4px; font-size:11px; color:#64748b;">
+                                <?php esc_html_e( 'Última noche de pernocte cubierta (salida al día siguiente).', 'bookingfacil-reservas' ); ?>
+                            </span>
                         </div>
                     </div>
 

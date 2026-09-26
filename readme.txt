@@ -4,7 +4,7 @@ Tags: booking, reservations, accommodation, payments, saas
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.13
+Stable tag: 1.3.14
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,9 @@ This plugin connects to the following external services:
 8. Housekeeping control.
 
 == Changelog ==
+
+= 1.3.14 =
+* Payment Settings: preserves line breaks and multiline formatting in bank transfer instructions using WordPress sanitize_textarea_field in the AJAX proxy.
 
 = 1.3.13 =
 * Carousel Arrows Compatibility: scoped CSS rules for accommodation image carousel arrows to prevent third-party theme styles from distorting navigation buttons or icons.
@@ -191,6 +194,9 @@ This plugin connects to the following external services:
 * Responsive layout improvements for accommodation cards.
 
 == Upgrade Notice ==
+
+= 1.3.14 =
+* Recommended update: fixes line break preservation in payment instructions and multiline administrative proxy requests.
 
 = 1.3.13 =
 * Recommended update: enhances carousel arrows display on third-party themes, enforces continuous rate coverage, and refines date help tips and checkout options.

@@ -23,7 +23,7 @@ function booking_facil_sanitize_proxy_value($value)
         return $value;
     }
     if (is_string($value)) {
-        return sanitize_text_field($value);
+        return sanitize_textarea_field($value);
     }
     if (is_array($value) || is_object($value)) {
         return map_deep($value, 'booking_facil_sanitize_proxy_value');

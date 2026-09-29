@@ -369,8 +369,45 @@
 
 /* Modal de Reserva en Mostrador / Walk-in */
 .wp-booking-manual-modal-content {
-    max-width: 960px !important;
+    max-width: 980px !important;
     width: 95% !important;
+}
+
+.wp-booking-manual-columns-wrap {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.wp-booking-manual-col-left {
+    flex: 0 0 340px;
+    max-width: 360px;
+    min-width: 290px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.wp-booking-manual-col-right {
+    flex: 1 1 0%;
+    min-width: 360px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+@media (max-width: 860px) {
+    .wp-booking-manual-columns-wrap {
+        flex-direction: column;
+    }
+    .wp-booking-manual-col-left,
+    .wp-booking-manual-col-right {
+        max-width: 100%;
+        min-width: 100%;
+        flex: 1 1 100%;
+    }
 }
 
 .wp-booking-guest-search-wrapper {

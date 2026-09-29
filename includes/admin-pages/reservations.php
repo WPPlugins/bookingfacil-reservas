@@ -67,12 +67,12 @@ function booking_facil_render_reservations_page()
                 </div>
                 <div>
                     <select id="wp-booking-view-select" class="wbf-style-1f4a39a5">
-                        <option value="important" selected class="wbf-style-8f8111c7"><?php esc_html_e( 'Importantes', 'bookingfacil-reservas' ); ?></option>
+                        <option value="all" selected class="wbf-style-8f8111c7"><?php esc_html_e( 'Todas', 'bookingfacil-reservas' ); ?></option>
+                        <option value="important" class="wbf-style-8f8111c7"><?php esc_html_e( 'Importantes', 'bookingfacil-reservas' ); ?></option>
                         <option value="future" class="wbf-style-8f8111c7"><?php esc_html_e( 'Próximas', 'bookingfacil-reservas' ); ?></option>
                         <option value="current" class="wbf-style-8f8111c7"><?php esc_html_e( 'En curso', 'bookingfacil-reservas' ); ?></option>
                         <option value="debt" class="wbf-style-8f8111c7"><?php esc_html_e( 'Con deuda', 'bookingfacil-reservas' ); ?></option>
                         <option value="history" class="wbf-style-8f8111c7"><?php esc_html_e( 'Histórico', 'bookingfacil-reservas' ); ?></option>
-                        <option value="all" class="wbf-style-8f8111c7"><?php esc_html_e( 'Todas', 'bookingfacil-reservas' ); ?></option>
                     </select>
                 </div>
                 <div>
@@ -676,10 +676,10 @@ function booking_facil_render_reservations_page()
                 <input type="hidden" id="wp-booking-manual-guest-id" value="" />
                 <input type="hidden" id="wp-booking-manual-property-id" value="" />
 
-                <div class="wp-booking-assign-columns-wrap wbf-style-903f57c1">
+                <div class="wp-booking-manual-columns-wrap">
                     
                     <!-- COLUMNA 1: HUÉSPED & CRM (IZQUIERDA) -->
-                    <div class="wbf-style-9aeed927">
+                    <div class="wp-booking-manual-col-left">
                         <div class="wbf-style-11b6e5bc">
                             <h3 class="wbf-style-46386530">👤 <?php esc_html_e( 'Datos del Huésped', 'bookingfacil-reservas' ); ?></h3>
                             
@@ -719,8 +719,8 @@ function booking_facil_render_reservations_page()
                             </div>
 
                             <div class="wp-booking-form-group wbf-style-b0473a88">
-                                <label for="wp-booking-manual-guest-email" class="wbf-style-465a5a4f"><?php esc_html_e( 'Correo Electrónico *', 'bookingfacil-reservas' ); ?></label>
-                                <input type="email" id="wp-booking-manual-guest-email" required placeholder="<?php esc_attr_e( 'cliente@email.com', 'bookingfacil-reservas' ); ?>" class="wbf-style-2c952b56" />
+                                <label for="wp-booking-manual-guest-email" class="wbf-style-465a5a4f"><?php esc_html_e( 'Correo Electrónico', 'bookingfacil-reservas' ); ?></label>
+                                <input type="email" id="wp-booking-manual-guest-email" placeholder="<?php esc_attr_e( 'cliente@email.com (opcional)', 'bookingfacil-reservas' ); ?>" class="wbf-style-2c952b56" />
                             </div>
 
                             <div class="wp-booking-form-group wbf-style-b0473a88">
@@ -736,7 +736,7 @@ function booking_facil_render_reservations_page()
                     </div>
 
                     <!-- COLUMNA 2: ESTADÍA, COTIZACIÓN Y COBRO (DERECHA) -->
-                    <div class="wbf-style-2b7e07a2">
+                    <div class="wp-booking-manual-col-right">
                         
                         <!-- Bloque 1: Estadía y Unidad -->
                         <div class="wbf-style-11b6e5bc">
@@ -745,11 +745,11 @@ function booking_facil_render_reservations_page()
                             <div class="wp-booking-form-row wbf-style-6e620cc0">
                                 <div class="wp-booking-form-group wbf-style-81ae5464">
                                     <label for="wp-booking-manual-checkin" class="wbf-style-465a5a4f"><?php esc_html_e( 'Check-in (Llegada) *', 'bookingfacil-reservas' ); ?></label>
-                                    <input type="date" id="wp-booking-manual-checkin" required class="wbf-style-02ebd812" />
+                                    <input type="date" id="wp-booking-manual-checkin" required min="<?php echo esc_attr( gmdate( 'Y-m-d' ) ); ?>" class="wbf-style-02ebd812" />
                                 </div>
                                 <div class="wp-booking-form-group wbf-style-81ae5464">
                                     <label for="wp-booking-manual-checkout" class="wbf-style-465a5a4f"><?php esc_html_e( 'Check-out (Salida) *', 'bookingfacil-reservas' ); ?></label>
-                                    <input type="date" id="wp-booking-manual-checkout" required class="wbf-style-02ebd812" />
+                                    <input type="date" id="wp-booking-manual-checkout" required min="<?php echo esc_attr( gmdate( 'Y-m-d', strtotime( '+1 day' ) ) ); ?>" class="wbf-style-02ebd812" />
                                 </div>
                             </div>
 
@@ -801,6 +801,9 @@ function booking_facil_render_reservations_page()
                         <!-- Bloque 2: Registro de Cobro Inicial -->
                         <div class="wbf-style-11b6e5bc wbf-style-7002f9ca">
                             <h3 class="wbf-style-46386530">💰 <?php esc_html_e( 'Cobro y Pago Inicial en Mostrador', 'bookingfacil-reservas' ); ?></h3>
+                            <p style="margin: 0 0 14px 0; font-size: 13px; color: #94a3b8; line-height: 1.45;">
+                                <?php esc_html_e( 'Define si recibes dinero en este momento (seña o total). Al confirmar, este pago se registrará automáticamente en el historial de transacciones (Folio) de la reserva y se descontará del saldo adeudado.', 'bookingfacil-reservas' ); ?>
+                            </p>
 
                             <div class="wp-booking-form-group wbf-style-b0473a88">
                                 <label for="wp-booking-manual-payment-mode" class="wbf-style-465a5a4f"><?php esc_html_e( 'Modalidad de Pago Inicial *', 'bookingfacil-reservas' ); ?></label>
@@ -809,6 +812,9 @@ function booking_facil_render_reservations_page()
                                     <option value="partial"><?php esc_html_e( '💳 Pago Parcial / Seña en mano (Dejar saldo pendiente)', 'bookingfacil-reservas' ); ?></option>
                                     <option value="none"><?php esc_html_e( '⏳ Sin Pago Ahora (Cobrar al Check-out / Cuenta Corriente)', 'bookingfacil-reservas' ); ?></option>
                                 </select>
+                                <div id="wp-booking-manual-mode-hint" style="margin-top: 6px; padding: 6px 10px; border-radius: 4px; background: rgba(56, 189, 248, 0.08); border-left: 3px solid #38bdf8; font-size: 12px; color: #bae6fd; line-height: 1.4;">
+                                    <?php esc_html_e( '💵 Pago Total: El huésped abona el 100% de la estadía ahora. El saldo pendiente quedará en $0,00.', 'bookingfacil-reservas' ); ?>
+                                </div>
                             </div>
 
                             <div id="wp-booking-manual-payment-details-box">
@@ -816,6 +822,9 @@ function booking_facil_render_reservations_page()
                                     <div class="wp-booking-form-group wbf-style-81ae5464">
                                         <label for="wp-booking-manual-pay-amount" class="wbf-style-465a5a4f"><?php esc_html_e( 'Monto a Cobrar ($ ARS) *', 'bookingfacil-reservas' ); ?></label>
                                         <input type="number" id="wp-booking-manual-pay-amount" step="0.01" min="0" placeholder="0.00" class="wbf-style-02ebd812" />
+                                        <small id="wp-booking-manual-amount-hint" style="display: block; margin-top: 5px; font-size: 11.5px; color: #94a3b8; line-height: 1.35;">
+                                            <?php esc_html_e( 'Dinero recibido en este acto. Si seleccionas Pago Total, se autocompleta con el valor total cotizado.', 'bookingfacil-reservas' ); ?>
+                                        </small>
                                     </div>
                                     <div class="wp-booking-form-group wbf-style-81ae5464">
                                         <label for="wp-booking-manual-pay-method" class="wbf-style-465a5a4f"><?php esc_html_e( 'Medio de Pago *', 'bookingfacil-reservas' ); ?></label>
@@ -837,6 +846,30 @@ function booking_facil_render_reservations_page()
                                         <label for="wp-booking-manual-pay-notes" class="wbf-style-465a5a4f"><?php esc_html_e( 'Notas del Cobro', 'bookingfacil-reservas' ); ?></label>
                                         <input type="text" id="wp-booking-manual-pay-notes" placeholder="<?php esc_attr_e( 'Observaciones de pago...', 'bookingfacil-reservas' ); ?>" class="wbf-style-02ebd812" />
                                     </div>
+                                </div>
+                            </div>
+
+                            <!-- Resumen en tiempo real del saldo resultante -->
+                            <div id="wp-booking-manual-payment-summary" style="margin-top: 14px; padding: 12px 14px; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px;">
+                                <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; font-weight: 600; margin-bottom: 8px;">
+                                    <?php esc_html_e( 'Resumen de Cuenta al Confirmar:', 'bookingfacil-reservas' ); ?>
+                                </div>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; text-align: center;">
+                                    <div style="padding: 6px 8px; background: rgba(255, 255, 255, 0.03); border-radius: 6px;">
+                                        <div style="font-size: 11px; color: #94a3b8;"><?php esc_html_e( 'Total Estadía', 'bookingfacil-reservas' ); ?></div>
+                                        <strong id="wp-booking-manual-summary-total" style="font-size: 14px; color: #f8fafc;">$0,00</strong>
+                                    </div>
+                                    <div style="padding: 6px 8px; background: rgba(56, 189, 248, 0.06); border-radius: 6px;">
+                                        <div style="font-size: 11px; color: #38bdf8;"><?php esc_html_e( 'Cobras Ahora', 'bookingfacil-reservas' ); ?></div>
+                                        <strong id="wp-booking-manual-summary-pay" style="font-size: 14px; color: #38bdf8;">$0,00</strong>
+                                    </div>
+                                    <div id="wp-booking-manual-summary-balance-box" style="padding: 6px 8px; background: rgba(16, 185, 129, 0.06); border-radius: 6px;">
+                                        <div style="font-size: 11px; color: #94a3b8;"><?php esc_html_e( 'Saldo Pendiente', 'bookingfacil-reservas' ); ?></div>
+                                        <strong id="wp-booking-manual-summary-balance" style="font-size: 14px; color: #34d399;">$0,00</strong>
+                                    </div>
+                                </div>
+                                <div id="wp-booking-manual-zero-warning" style="display: none; margin-top: 10px; padding: 6px 10px; border-radius: 4px; background: rgba(245, 158, 11, 0.12); border-left: 3px solid #f59e0b; font-size: 12px; color: #fcd34d;">
+                                    ⚠️ <?php esc_html_e( 'Atención: El monto a cobrar es $0,00. No se creará ningún recibo de pago y el huésped quedará debiendo la totalidad de la estadía.', 'bookingfacil-reservas' ); ?>
                                 </div>
                             </div>
 

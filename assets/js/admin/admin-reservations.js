@@ -74,18 +74,28 @@ document.addEventListener('DOMContentLoaded', function () {
   const manualPayRefInput = document.getElementById('wp-booking-manual-pay-ref');
   const manualPayNotesInput = document.getElementById('wp-booking-manual-pay-notes');
   const manualSaveBtn = document.getElementById('wp-booking-manual-save-btn');
+  const manualPaymentModeHint = document.getElementById('wp-booking-manual-mode-hint');
+  const manualPaymentAmountHint = document.getElementById('wp-booking-manual-amount-hint');
+  const manualSummaryTotal = document.getElementById('wp-booking-manual-summary-total');
+  const manualSummaryPay = document.getElementById('wp-booking-manual-summary-pay');
+  const manualSummaryBalance = document.getElementById('wp-booking-manual-summary-balance');
+  const manualSummaryBalanceBox = document.getElementById('wp-booking-manual-summary-balance-box');
+  const manualZeroWarning = document.getElementById('wp-booking-manual-zero-warning');
 
   let cachedGuestsList = [];
   let currentManualQuote = null;
+  let currentManualGrandTotal = 0;
   let manualQuoteDebounce = null;
   let manualGuestSearchDebounce = null;
+  let manualCheckinFp = null;
+  let manualCheckoutFp = null;
 
   let allBookings = [];
   let allUnits = [];
   let currentYear = new Date().getFullYear();
   let currentMonth = new Date().getMonth();
   let currentKpiFilter = 'all';
-  let currentViewFilter = 'important';
+  let currentViewFilter = 'all';
 
   // Variable global local del módulo para el folio actual
   let currentFolioData = {
@@ -1309,7 +1319,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
   function updateKpis() {
-    const allCount = allBookings.length;
+    const allCount = allBookings.filter(b => b.status !== 'cancelled').length;
     const unassignedCount = allBookings.filter(b => (b.status === 'confirmed' || b.status === 'pending_payment') && !b.assigned_unit_name).length;
     const pendingCount = allBookings.filter(b => b.status === 'pending_payment').length;
     const blockedCount = allBookings.filter(b => b.status === 'blocked').length;
@@ -1327,8 +1337,23 @@ document.addEventListener('DOMContentLoaded', function () {
     const statusFilter = filterStatusSelect ? filterStatusSelect.value : '';
     const unitFilter = filterUnitSelect ? filterUnitSelect.value : '';
     const filtered = allBookings.filter(b => {
-      const matchesQuery = !query || b.guest_name && b.guest_name.toLowerCase().includes(query) || b.guest_email && b.guest_email.toLowerCase().includes(query) || b.guest_phone && b.guest_phone.toLowerCase().includes(query) || b.id && b.id.toString().includes(query);
-      const matchesStatus = !statusFilter || b.status === statusFilter;
+      const matchesQuery = !query || (
+        (b.guest_name && b.guest_name.toLowerCase().includes(query)) ||
+        (b.guest_email && b.guest_email.toLowerCase().includes(query)) ||
+        (b.guest_phone && b.guest_phone.toLowerCase().includes(query)) ||
+        (b.id && b.id.toString().includes(query))
+      );
+
+      // Si el operador selecciona un estado en el desplegable (ej. 'cancelled' o 'confirmed'), se respeta.
+      // Si el operador realiza una búsqueda por texto (ej. busca a un huésped cancelado), se incluye.
+      // Por defecto en cualquier vista normal, las canceladas se excluyen automáticamente para evitar ruido operativo.
+      let matchesStatus = true;
+      if (statusFilter) {
+        matchesStatus = b.status === statusFilter;
+      } else if (!query) {
+        matchesStatus = b.status !== 'cancelled';
+      }
+
       const matchesUnit = !unitFilter || Number(b.accommodation_unit_id) === Number(unitFilter);
       let matchesKpi = true;
       if (currentKpiFilter === 'unassigned') {
@@ -1357,8 +1382,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const cleanDate = str => str ? str.substring(0, 10) : '';
     if (currentViewFilter === 'history') {
       filtered.sort((a, b) => cleanDate(b.checkout).localeCompare(cleanDate(a.checkout)));
-    } else if (currentViewFilter === 'all') {
-      filtered.sort((a, b) => cleanDate(b.checkin).localeCompare(cleanDate(a.checkin)));
     } else {
       filtered.sort((a, b) => cleanDate(a.checkin).localeCompare(cleanDate(b.checkin)));
     }
@@ -2417,6 +2440,13 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
 
+    const todayStr = getLocalDateString(new Date());
+    if (checkin < todayStr) {
+      manualQuotePreview.innerHTML = '<div class="wp-booking-quote-error-msg">⚠️ La fecha de check-in no puede ser anterior a hoy.</div>';
+      if (manualSaveBtn) manualSaveBtn.disabled = true;
+      return;
+    }
+
     if (checkin >= checkout) {
       manualQuotePreview.innerHTML = '<div class="wp-booking-quote-error-msg">⚠️ La fecha de check-out debe ser posterior al check-in.</div>';
       if (manualSaveBtn) manualSaveBtn.disabled = true;
@@ -2492,9 +2522,12 @@ document.addEventListener('DOMContentLoaded', function () {
           </div>
         </div>
       `;
+      currentManualGrandTotal = finalGrandTotal;
       if (manualSaveBtn) manualSaveBtn.disabled = false;
       updateManualPaymentAmount(finalGrandTotal);
+      updateManualFinancialSummary();
     } else {
+      currentManualGrandTotal = 0;
       manualQuotePreview.innerHTML = `
         <div class="wp-booking-quote-card-error">
           <strong>⚠️ Sin disponibilidad suficiente</strong> para las fechas solicitadas.<br>
@@ -2502,32 +2535,95 @@ document.addEventListener('DOMContentLoaded', function () {
         </div>
       `;
       if (manualSaveBtn) manualSaveBtn.disabled = true;
+      updateManualFinancialSummary();
     }
   }
 
-  function updateManualPaymentAmount(grandTotal) {
+  function updateManualFinancialSummary() {
+    if (!manualSummaryTotal || !manualSummaryPay || !manualSummaryBalance) return;
+    const mode = manualPaymentModeSelect ? manualPaymentModeSelect.value : 'full';
+    let payAmount = manualPayAmountInput ? Number(manualPayAmountInput.value) || 0 : 0;
+    if (mode === 'none') {
+      payAmount = 0;
+    }
+    const total = currentManualGrandTotal || 0;
+    const pendingBalance = Math.max(0, total - payAmount);
+
+    manualSummaryTotal.textContent = '$' + total.toLocaleString('es-AR', { minimumFractionDigits: 2 });
+    manualSummaryPay.textContent = '$' + payAmount.toLocaleString('es-AR', { minimumFractionDigits: 2 });
+
+    if (pendingBalance <= 0 && total > 0) {
+      manualSummaryBalance.textContent = '$0,00 (Saldado)';
+      manualSummaryBalance.style.color = '#34d399';
+      if (manualSummaryBalanceBox) manualSummaryBalanceBox.style.background = 'rgba(16, 185, 129, 0.12)';
+    } else {
+      manualSummaryBalance.textContent = '$' + pendingBalance.toLocaleString('es-AR', { minimumFractionDigits: 2 });
+      manualSummaryBalance.style.color = (pendingBalance === total && total > 0) ? '#ef4444' : '#f59e0b';
+      if (manualSummaryBalanceBox) {
+        manualSummaryBalanceBox.style.background = (pendingBalance === total && total > 0) ? 'rgba(239, 68, 68, 0.12)' : 'rgba(245, 158, 11, 0.12)';
+      }
+    }
+
+    if (manualZeroWarning) {
+      if (mode !== 'none' && payAmount <= 0 && total > 0) {
+        manualZeroWarning.style.display = 'block';
+      } else {
+        manualZeroWarning.style.display = 'none';
+      }
+    }
+  }
+
+  function updateManualPaymentAmount(grandTotal, force = false) {
     if (!manualPaymentModeSelect || !manualPayAmountInput) return;
     const mode = manualPaymentModeSelect.value;
     if (mode === 'full') {
       manualPayAmountInput.value = grandTotal > 0 ? grandTotal.toFixed(2) : '0.00';
     } else if (mode === 'partial') {
       const half = Math.round((grandTotal * 0.5) * 100) / 100;
-      manualPayAmountInput.value = half > 0 ? half.toFixed(2) : '0.00';
+      if (force || !manualPayAmountInput.value || Number(manualPayAmountInput.value) <= 0 || Number(manualPayAmountInput.value) === grandTotal) {
+        manualPayAmountInput.value = half > 0 ? half.toFixed(2) : '0.00';
+      }
     } else {
       manualPayAmountInput.value = '0.00';
     }
+    updateManualFinancialSummary();
   }
 
   function handleManualPaymentModeChange() {
-    if (!manualPaymentModeSelect || !manualPaymentDetailsBox) return;
+    if (!manualPaymentModeSelect) return;
     const mode = manualPaymentModeSelect.value;
+    const totalFormatted = currentManualGrandTotal > 0 ? '$' + currentManualGrandTotal.toLocaleString('es-AR', { minimumFractionDigits: 2 }) : 'el total';
+
     if (mode === 'none') {
-      manualPaymentDetailsBox.style.display = 'none';
+      if (manualPaymentDetailsBox) manualPaymentDetailsBox.style.display = 'none';
+      if (manualPaymentModeHint) {
+        manualPaymentModeHint.innerHTML = '⏳ <strong>Sin Pago Ahora:</strong> No se cobra dinero en este momento ($0,00). La estadía quedará con saldo pendiente del 100% para cobrar en el check-in o check-out.';
+        manualPaymentModeHint.style.borderLeftColor = '#94a3b8';
+      }
       if (manualPayAmountInput) manualPayAmountInput.value = '0.00';
+    } else if (mode === 'partial') {
+      if (manualPaymentDetailsBox) manualPaymentDetailsBox.style.display = 'block';
+      if (manualPaymentModeHint) {
+        manualPaymentModeHint.innerHTML = '💳 <strong>Pago Parcial / Seña:</strong> Se registra un anticipo ahora. El saldo restante quedará pendiente en el Folio para cobrar más adelante.';
+        manualPaymentModeHint.style.borderLeftColor = '#38bdf8';
+      }
+      if (manualPaymentAmountHint) {
+        manualPaymentAmountHint.textContent = 'Monto cobrado ahora en concepto de seña o adelanto (sugerido 50%, puedes editarlo libremente).';
+      }
+      updateManualPaymentAmount(currentManualGrandTotal, true);
     } else {
-      manualPaymentDetailsBox.style.display = 'block';
-      renderQuoteSummaryFromCurrent();
+      // full
+      if (manualPaymentDetailsBox) manualPaymentDetailsBox.style.display = 'block';
+      if (manualPaymentModeHint) {
+        manualPaymentModeHint.innerHTML = `💵 <strong>Pago Total:</strong> El huésped abona el 100% de la estadía ahora (${totalFormatted}). El saldo pendiente quedará saldado ($0,00).`;
+        manualPaymentModeHint.style.borderLeftColor = '#34d399';
+      }
+      if (manualPaymentAmountHint) {
+        manualPaymentAmountHint.textContent = 'Importe total cobrado en este acto. Se autocompleta con el valor total cotizado de la estadía.';
+      }
+      updateManualPaymentAmount(currentManualGrandTotal, true);
     }
+    updateManualFinancialSummary();
   }
 
   function selectManualGuest(guest) {
@@ -2559,6 +2655,62 @@ document.addEventListener('DOMContentLoaded', function () {
     if (manualClearGuestBtn) manualClearGuestBtn.style.display = 'none';
   }
 
+  function initManualDatePickers() {
+    if (typeof flatpickr === 'undefined') return;
+
+    if (manualCheckinInput) {
+      if (manualCheckinInput._flatpickr) {
+        manualCheckinInput._flatpickr.destroy();
+      }
+      manualCheckinFp = flatpickr(manualCheckinInput, {
+        locale: 'es',
+        dateFormat: 'Y-m-d',
+        altInput: true,
+        altFormat: 'd/m/Y',
+        allowInput: false,
+        minDate: 'today',
+        onChange: function (selectedDates) {
+          if (selectedDates.length > 0 && manualCheckoutFp) {
+            const nextDay = new Date(selectedDates[0]);
+            nextDay.setDate(nextDay.getDate() + 1);
+            manualCheckoutFp.set('minDate', nextDay);
+            if (!manualCheckoutFp.selectedDates.length || manualCheckoutFp.selectedDates[0] <= selectedDates[0]) {
+              manualCheckoutFp.setDate(nextDay, true);
+            }
+          }
+          refreshAllUnitsAvailabilityAndQuote();
+        }
+      });
+    }
+
+    if (manualCheckoutInput) {
+      if (manualCheckoutInput._flatpickr) {
+        manualCheckoutInput._flatpickr.destroy();
+      }
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+
+      manualCheckoutFp = flatpickr(manualCheckoutInput, {
+        locale: 'es',
+        dateFormat: 'Y-m-d',
+        altInput: true,
+        altFormat: 'd/m/Y',
+        allowInput: false,
+        minDate: tomorrow,
+        onChange: function (selectedDates) {
+          if (selectedDates.length > 0 && manualCheckinFp && manualCheckinFp.selectedDates.length > 0) {
+            if (selectedDates[0] <= manualCheckinFp.selectedDates[0]) {
+              const nextDay = new Date(manualCheckinFp.selectedDates[0]);
+              nextDay.setDate(nextDay.getDate() + 1);
+              manualCheckoutFp.setDate(nextDay, true);
+            }
+          }
+          refreshAllUnitsAvailabilityAndQuote();
+        }
+      });
+    }
+  }
+
   function openManualBookingModal() {
     if (formManual) formManual.reset();
     clearManualGuestSelection();
@@ -2568,20 +2720,39 @@ document.addEventListener('DOMContentLoaded', function () {
       feedbackManual.textContent = '';
     }
 
+    // Inicializar o resetear Flatpickr con bloqueo estricto de fechas
+    initManualDatePickers();
+
     // Fechas por defecto: hoy y mañana (formato local)
     const today = new Date();
-    const tomorrow = new Date();
-    tomorrow.setDate(today.getDate() + 1);
     const todayStr = getLocalDateString(today);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
     const tomorrowStr = getLocalDateString(tomorrow);
 
-    if (manualCheckinInput) manualCheckinInput.value = todayStr;
-    if (manualCheckoutInput) manualCheckoutInput.value = tomorrowStr;
+    if (manualCheckinFp) {
+      manualCheckinFp.set('minDate', 'today');
+      manualCheckinFp.setDate(today, false);
+    } else if (manualCheckinInput) {
+      manualCheckinInput.min = todayStr;
+      manualCheckinInput.value = todayStr;
+    }
+
+    if (manualCheckoutFp) {
+      manualCheckoutFp.set('minDate', tomorrow);
+      manualCheckoutFp.setDate(tomorrow, false);
+    } else if (manualCheckoutInput) {
+      manualCheckoutInput.min = tomorrowStr;
+      manualCheckoutInput.value = tomorrowStr;
+    }
+
     if (manualAdultsInput) manualAdultsInput.value = 2;
     if (manualChildrenInput) manualChildrenInput.value = 0;
     if (manualQuantityInput) manualQuantityInput.value = 1;
     if (manualPaymentModeSelect) manualPaymentModeSelect.value = 'full';
+    currentManualGrandTotal = 0;
     handleManualPaymentModeChange();
+    updateManualFinancialSummary();
 
     loadCachedGuests();
     refreshAllUnitsAvailabilityAndQuote();
@@ -2664,6 +2835,9 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  // Inicializar DatePickers manuales al cargar
+  initManualDatePickers();
+
   if (manualUnitSelect) {
     manualUnitSelect.addEventListener('change', function () {
       updateManualUnitServicesAndPhysical(this.value);
@@ -2673,14 +2847,21 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (manualCheckinInput) {
     manualCheckinInput.addEventListener('change', function () {
-      const inVal = this.value;
-      if (inVal && manualCheckoutInput) {
-        const inDate = new Date(inVal + 'T00:00:00');
-        const outDate = new Date(manualCheckoutInput.value + 'T00:00:00');
-        if (isNaN(outDate.getTime()) || outDate <= inDate) {
-          const nextDay = new Date(inDate);
-          nextDay.setDate(nextDay.getDate() + 1);
-          manualCheckoutInput.value = getLocalDateString(nextDay);
+      const todayStr = getLocalDateString(new Date());
+      this.min = todayStr;
+      if (this.value && this.value < todayStr) {
+        this.value = todayStr;
+      }
+      const inVal = this.value || todayStr;
+      const inDate = new Date(inVal + 'T00:00:00');
+      const nextDay = new Date(inDate);
+      nextDay.setDate(nextDay.getDate() + 1);
+      const minCheckoutStr = getLocalDateString(nextDay);
+
+      if (manualCheckoutInput) {
+        manualCheckoutInput.min = minCheckoutStr;
+        if (!manualCheckoutInput.value || manualCheckoutInput.value <= inVal) {
+          manualCheckoutInput.value = minCheckoutStr;
         }
       }
       refreshAllUnitsAvailabilityAndQuote();
@@ -2689,15 +2870,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (manualCheckoutInput) {
     manualCheckoutInput.addEventListener('change', function () {
-      const outVal = this.value;
-      if (outVal && manualCheckinInput) {
-        const inDate = new Date(manualCheckinInput.value + 'T00:00:00');
-        const outDate = new Date(outVal + 'T00:00:00');
-        if (isNaN(inDate.getTime()) || outDate <= inDate) {
-          const nextDay = new Date(inDate);
-          nextDay.setDate(nextDay.getDate() + 1);
-          this.value = getLocalDateString(nextDay);
-        }
+      const todayStr = getLocalDateString(new Date());
+      const inVal = manualCheckinInput ? (manualCheckinInput.value || todayStr) : todayStr;
+      const inDate = new Date(inVal + 'T00:00:00');
+      const nextDay = new Date(inDate);
+      nextDay.setDate(nextDay.getDate() + 1);
+      const minCheckoutStr = getLocalDateString(nextDay);
+      this.min = minCheckoutStr;
+
+      if (!this.value || this.value <= inVal) {
+        this.value = minCheckoutStr;
       }
       refreshAllUnitsAvailabilityAndQuote();
     });
@@ -2709,6 +2891,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (manualPaymentModeSelect) {
     manualPaymentModeSelect.addEventListener('change', handleManualPaymentModeChange);
+  }
+
+  if (manualPayAmountInput) {
+    manualPayAmountInput.addEventListener('input', updateManualFinancialSummary);
+    manualPayAmountInput.addEventListener('change', updateManualFinancialSummary);
   }
 
   if (formManual) {
@@ -2739,13 +2926,46 @@ document.addEventListener('DOMContentLoaded', function () {
       const payRef = manualPayRefInput ? manualPayRefInput.value.trim() : '';
       const payNotes = manualPayNotesInput ? manualPayNotesInput.value.trim() : '';
 
-      if (!unitId || !checkin || !checkout || !guestName || !guestEmail || !guestPhone) {
+      if (!unitId || !checkin || !checkout || !guestName || !guestPhone) {
         if (feedbackManual) {
           feedbackManual.className = 'wp-booking-admin-feedback error';
           feedbackManual.style.display = 'block';
           feedbackManual.textContent = 'Por favor complete todos los campos obligatorios (*) marcados.';
         }
         return;
+      }
+
+      const todayStr = getLocalDateString(new Date());
+      if (checkin < todayStr) {
+        if (feedbackManual) {
+          feedbackManual.className = 'wp-booking-admin-feedback error';
+          feedbackManual.style.display = 'block';
+          feedbackManual.textContent = 'La fecha de check-in no puede ser anterior al día de hoy.';
+        }
+        return;
+      }
+
+      if (checkout <= checkin) {
+        if (feedbackManual) {
+          feedbackManual.className = 'wp-booking-admin-feedback error';
+          feedbackManual.style.display = 'block';
+          feedbackManual.textContent = 'La fecha de check-out debe ser posterior al check-in.';
+        }
+        return;
+      }
+
+      if (paymentMode !== 'none' && payAmount <= 0) {
+        const totalStr = currentManualGrandTotal > 0 ? '$' + currentManualGrandTotal.toLocaleString('es-AR', { minimumFractionDigits: 2 }) : 'la estadía';
+        const msg = `Has seleccionado "${paymentMode === 'full' ? 'Pago Total' : 'Pago Parcial'}", pero el Monto a Cobrar es $0,00.\n\n` +
+          `Esto significa que NO se registrará ningún cobro en este momento y el huésped quedará debiendo ${totalStr} como saldo pendiente.\n\n` +
+          `¿Deseas confirmar la reserva sin registrar ningún cobro inicial?`;
+        if (!confirm(msg)) {
+          if (manualPayAmountInput) {
+            manualPayAmountInput.focus();
+            manualPayAmountInput.select();
+          }
+          return;
+        }
       }
 
       if (feedbackManual) {

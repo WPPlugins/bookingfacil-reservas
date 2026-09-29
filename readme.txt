@@ -4,7 +4,7 @@ Tags: booking, reservations, accommodation, payments, saas
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.14
+Stable tag: 1.3.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,13 @@ This plugin connects to the following external services:
 8. Housekeeping control.
 
 == Changelog ==
+
+= 1.3.15 =
+* Reservations Dashboard: excluded cancelled reservations from the default "All Reservations" view and KPI counters, reducing operational noise for daily use.
+* Cancelled Reservations: cancelled bookings no longer contribute to debt balance or "needs attention" classification on the backend.
+* Manual Booking: email field is now optional when creating a manual reservation.
+* Manual Booking Dates: integrated Flatpickr date picker with enforced constraints — check-in cannot be before today, check-out must be after check-in (minimum 1 night).
+* Manual Booking Layout: fixed "Stay & Room" section overflowing outside its designated column in the two-column form layout.
 
 = 1.3.14 =
 * Payment Settings: preserves line breaks and multiline formatting in bank transfer instructions using WordPress sanitize_textarea_field in the AJAX proxy.

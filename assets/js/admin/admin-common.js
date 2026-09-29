@@ -6,9 +6,9 @@
  */
 
 function bookingFacilInitCommon() {
-  // Inicializar Flatpickr globalmente en todos los inputs de tipo date
+  // Inicializar Flatpickr globalmente en inputs de tipo date (excepto los que tienen control dedicado)
   if (typeof flatpickr !== 'undefined') {
-    flatpickr("input[type='date']", {
+    flatpickr("input[type='date']:not(#wp-booking-manual-checkin):not(#wp-booking-manual-checkout)", {
       locale: "es",
       dateFormat: "Y-m-d",
       altInput: true,

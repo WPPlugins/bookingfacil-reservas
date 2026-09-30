@@ -148,6 +148,17 @@ function booking_facil_render_config_page()
                         $description_saved = get_option('booking_facil_property_description', '');
                         $final_description = !empty($property_description) ? $property_description : $description_saved;
 
+                        $instructions_text = '';
+                        if (!empty($steps) && is_array($steps)) {
+                            $step_lines = array();
+                            foreach ($steps as $st) {
+                                if (!empty($st['title']) || !empty($st['text'])) {
+                                    $step_lines[] = (!empty($st['title']) ? '• ' . $st['title'] . ': ' : '') . (!empty($st['text']) ? $st['text'] : '');
+                                }
+                            }
+                            $instructions_text = implode("\n", $step_lines);
+                        }
+
                         $put_payload = array(
                             'name' => $final_name,
                             'description' => $final_description,
@@ -161,7 +172,8 @@ function booking_facil_render_config_page()
                             'phone' => $whatsapp_number,
                             'contactEmail' => $contact_email,
                             'mpEmail' => $mp_email,
-                            'contactPhone' => $whatsapp_number
+                            'contactPhone' => $whatsapp_number,
+                            'checkinInstructions' => $instructions_text
                         );
 
                         booking_facil_log('[WP Booking Fácil] PUT URL: ' . $put_url);
@@ -563,7 +575,7 @@ function booking_facil_render_config_page()
                 </table>
             </div>
 
-            <div class="wp-booking-tab-content wbf-style-8e790b53">
+            <div id="wbf-section-confirmation-steps" class="wp-booking-tab-content wbf-style-8e790b53">
                 <h2><?php esc_html_e( 'Pasos de Confirmación ("¿Qué sucede ahora?")', 'bookingfacil-reservas' ); ?></h2>
                 <p class="description">
                     <?php esc_html_e( 'Configura la lista de pasos que se le presentará al huésped en la pantalla de agradecimiento una vez finalizada su reserva.', 'bookingfacil-reservas' ); ?>

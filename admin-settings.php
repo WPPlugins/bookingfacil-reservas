@@ -40,6 +40,7 @@ require_once BOOKING_FACIL_PATH . 'includes/admin-pages/passenger-book.php';
 require_once BOOKING_FACIL_PATH . 'includes/admin-pages/housekeeping.php';
 require_once BOOKING_FACIL_PATH . 'includes/admin-pages/coupons.php';
 require_once BOOKING_FACIL_PATH . 'includes/admin-pages/support.php';
+require_once BOOKING_FACIL_PATH . 'includes/admin-pages/emails.php';
 require_once BOOKING_FACIL_PATH . 'includes/admin-pages/license-legal.php';
 
 // 4. Incluir la definición de menús y encolador de scripts de administración

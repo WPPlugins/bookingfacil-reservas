@@ -157,6 +157,16 @@ function booking_facil_add_admin_menu()
         'booking_facil_render_config_page'
     );
 
+    // Submenú: Notificaciones y Correos
+    add_submenu_page(
+        'bookingfacil-reservas',
+        __('Notificaciones y Correos', 'bookingfacil-reservas'),
+        __('Correos', 'bookingfacil-reservas'),
+        'manage_options',
+        'booking-emails',
+        'booking_facil_render_emails_page'
+    );
+
     // Submenú 7: Licencia (Última)
     add_submenu_page(
         'bookingfacil-reservas',

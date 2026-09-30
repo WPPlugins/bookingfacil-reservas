@@ -96,6 +96,7 @@ function booking_facil_proxy_handler()
         'promocodes',
         'subscribe',
         'public/precheckin',
+        'owner/emails/test',
     );
     $endpoint_matched = false;
     foreach ($allowed_endpoints as $allowed) {
@@ -191,6 +192,13 @@ function booking_facil_proxy_handler()
         if (!is_array($body_data)) {
             $body_data = $_POST;
             unset($body_data['action'], $body_data['_wpnonce'], $body_data['endpoint'], $body_data['method']);
+            if (isset($body_data['body']) && is_string($body_data['body'])) {
+                $decoded_inner = json_decode(wp_unslash($body_data['body']), true);
+                if (is_array($decoded_inner)) {
+                    unset($body_data['body']);
+                    $body_data = array_merge($decoded_inner, $body_data);
+                }
+            }
             if (isset($body_data['guests']) && is_string($body_data['guests'])) {
                 $decoded_guests = json_decode(wp_unslash($body_data['guests']), true);
                 if (is_array($decoded_guests)) {
@@ -212,6 +220,13 @@ function booking_facil_proxy_handler()
         if (!is_array($body_data)) {
             $body_data = $_POST;
             unset($body_data['action'], $body_data['_wpnonce'], $body_data['endpoint'], $body_data['method']);
+            if (isset($body_data['body']) && is_string($body_data['body'])) {
+                $decoded_inner = json_decode(wp_unslash($body_data['body']), true);
+                if (is_array($decoded_inner)) {
+                    unset($body_data['body']);
+                    $body_data = array_merge($decoded_inner, $body_data);
+                }
+            }
             if (isset($body_data['guests']) && is_string($body_data['guests'])) {
                 $decoded_guests = json_decode(wp_unslash($body_data['guests']), true);
                 if (is_array($decoded_guests)) {

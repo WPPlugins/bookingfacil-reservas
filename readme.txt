@@ -4,7 +4,7 @@ Tags: booking, reservations, accommodation, payments, saas
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.15
+Stable tag: 1.3.16
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,12 @@ This plugin connects to the following external services:
 8. Housekeeping control.
 
 == Changelog ==
+
+= 1.3.16 =
+* Email Notifications & Deliverability Dashboard: introduced dedicated administrative monitoring screen with real-time deliverability KPI metrics (pending queue, sent today, hourly throughput, retrying jobs, and permanent failures).
+* Email Deliverability Testing: added multi-scenario email demonstration tool (Guest Confirmation, Pre-Arrival Reminder 48h, Cancellation Notice, and Owner Alert) directly from the admin panel.
+* Email Template Enhancements: formatted check-in instructions with dedicated spacing, step-by-step badges, bold titles, and direct WordPress admin deep links for new reservation notifications.
+* Deliverability Diagnostics: integrated SPF, DKIM, and DMARC verification guidance and dedicated Amazon SES cloud infrastructure support.
 
 = 1.3.15 =
 * Reservations Dashboard: excluded cancelled reservations from the default "All Reservations" view and KPI counters, reducing operational noise for daily use.
@@ -201,6 +207,9 @@ This plugin connects to the following external services:
 * Responsive layout improvements for accommodation cards.
 
 == Upgrade Notice ==
+
+= 1.3.16 =
+* Recommended update: adds real-time email deliverability dashboard, multi-template demonstration sender, formatted check-in instruction emails, and WordPress admin deep links for new booking alerts.
 
 = 1.3.14 =
 * Recommended update: fixes line break preservation in payment instructions and multiline administrative proxy requests.

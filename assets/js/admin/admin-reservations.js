@@ -53,6 +53,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const manualDocNumberInput = document.getElementById('wp-booking-manual-doc-number');
   const manualGuestNameInput = document.getElementById('wp-booking-manual-guest-name');
   const manualGuestEmailInput = document.getElementById('wp-booking-manual-guest-email');
+  const manualSendGuestEmailCheck = document.getElementById('wp-booking-manual-send-guest-email');
   const manualGuestPhoneInput = document.getElementById('wp-booking-manual-guest-phone');
   const manualGuestNotesInput = document.getElementById('wp-booking-manual-guest-notes');
 
@@ -2785,6 +2786,14 @@ document.addEventListener('DOMContentLoaded', function () {
     manualClearGuestBtn.addEventListener('click', clearManualGuestSelection);
   }
 
+  if (manualGuestEmailInput && manualSendGuestEmailCheck) {
+    manualGuestEmailInput.addEventListener('input', function () {
+      if (this.value.trim().length > 0) {
+        manualSendGuestEmailCheck.checked = true;
+      }
+    });
+  }
+
   if (manualGuestSearchInput && manualSearchResults) {
     manualGuestSearchInput.addEventListener('input', function () {
       const q = this.value.trim().toLowerCase();
@@ -2997,6 +3006,7 @@ document.addEventListener('DOMContentLoaded', function () {
         extra_services: extraServices,
         payment_method: 'destino',
         is_admin_manual: true,
+        send_guest_email: (manualSendGuestEmailCheck && guestEmail.length > 0) ? manualSendGuestEmailCheck.checked : false,
         status: paymentMode === 'none' ? 'pending_payment' : 'confirmed',
         initial_payment: paymentMode !== 'none' && payAmount > 0 ? {
           amount: payAmount,

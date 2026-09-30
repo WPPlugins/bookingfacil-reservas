@@ -721,6 +721,15 @@ function booking_facil_render_reservations_page()
                             <div class="wp-booking-form-group wbf-style-b0473a88">
                                 <label for="wp-booking-manual-guest-email" class="wbf-style-465a5a4f"><?php esc_html_e( 'Correo Electrónico', 'bookingfacil-reservas' ); ?></label>
                                 <input type="email" id="wp-booking-manual-guest-email" placeholder="<?php esc_attr_e( 'cliente@email.com (opcional)', 'bookingfacil-reservas' ); ?>" class="wbf-style-2c952b56" />
+                                <div style="margin-top:6px; display:flex; align-items:center; gap:8px;">
+                                    <input type="checkbox" id="wp-booking-manual-send-guest-email" value="1" checked style="margin:0;" />
+                                    <label for="wp-booking-manual-send-guest-email" style="font-size:12.5px; color:#d1d5db; font-weight:normal; cursor:pointer; margin:0;">
+                                        <?php esc_html_e( 'Enviar confirmación de reserva por email al huésped', 'bookingfacil-reservas' ); ?>
+                                    </label>
+                                </div>
+                                <p class="description" style="margin-top:6px; font-size:11.5px; color:#fbbf24 !important; line-height:1.4;">
+                                    ⚠️ <?php esc_html_e( 'Importante: Si no se ingresa el email, no se realizarán envíos de confirmación ni recordatorios al cliente.', 'bookingfacil-reservas' ); ?>
+                                </p>
                             </div>
 
                             <div class="wp-booking-form-group wbf-style-b0473a88">

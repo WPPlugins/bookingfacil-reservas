@@ -144,7 +144,7 @@ function booking_facil_render_wizard_page() {
                     <div class="wp-booking-wizard-card-feedback"></div>
                 </div>
                 <div class="wp-booking-wizard-card-action">
-                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=bookingfacil-reservas' ) ); ?>" class="button button-secondary">
+                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=booking-units' ) ); ?>" class="button button-secondary">
                         <?php esc_html_e( 'Gestionar Unidades', 'bookingfacil-reservas' ); ?> ➔
                     </a>
                 </div>

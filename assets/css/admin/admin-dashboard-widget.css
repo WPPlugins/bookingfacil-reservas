@@ -1,0 +1,338 @@
+/**
+ * Booking Fácil — Widget del Escritorio de WordPress.
+ * Se integra con el estilo claro nativo del Escritorio con acentos de marca (#00b4b9).
+ */
+
+#booking_facil_dashboard_widget .inside {
+	margin: 0;
+	padding: 0;
+}
+
+.bf-dw {
+	--bf-brand: #00b4b9;
+	--bf-brand-dark: #008a8e;
+	--bf-text: #1d2327;
+	--bf-muted: #646970;
+	--bf-border: #e4e7eb;
+	--bf-bg-soft: #f6f7f7;
+	color: var(--bf-text);
+}
+
+/* ---------- Cabecera ---------- */
+.bf-dw-header {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 12px;
+	border-bottom: 1px solid var(--bf-border);
+	background: linear-gradient(135deg, rgba(0, 180, 185, 0.08), rgba(0, 180, 185, 0));
+}
+
+.bf-dw-logo {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 8px;
+	background: var(--bf-brand);
+	color: #fff;
+	font-size: 20px;
+}
+
+.bf-dw-header-text {
+	display: flex;
+	flex-direction: column;
+	line-height: 1.25;
+	flex: 1;
+}
+
+.bf-dw-brand {
+	font-size: 14px;
+}
+
+.bf-dw-version {
+	font-size: 11px;
+	color: var(--bf-muted);
+}
+
+.bf-dw .button.button-primary.bf-dw-cta {
+	background: var(--bf-brand);
+	border-color: var(--bf-brand);
+	transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.bf-dw .button.button-primary.bf-dw-cta:hover,
+.bf-dw .button.button-primary.bf-dw-cta:focus {
+	background: var(--bf-brand-dark);
+	border-color: var(--bf-brand-dark);
+	transform: translateY(-1px);
+}
+
+/* ---------- Alertas ---------- */
+.bf-dw-alert {
+	display: flex;
+	gap: 10px;
+	margin: 12px 12px 0;
+	padding: 10px 12px;
+	border-radius: 6px;
+	border-left: 4px solid;
+	font-size: 13px;
+}
+
+.bf-dw-alert .dashicons {
+	flex-shrink: 0;
+	margin-top: 1px;
+}
+
+.bf-dw-alert a {
+	display: inline-block;
+	margin-top: 4px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.bf-dw-alert-body {
+	flex: 1;
+	min-width: 0;
+}
+
+.bf-dw-alert--danger {
+	background: #fcf0f1;
+	border-color: #d63638;
+}
+
+.bf-dw-alert--danger .dashicons {
+	color: #d63638;
+}
+
+.bf-dw-alert--warning {
+	background: #fcf9e8;
+	border-color: #dba617;
+}
+
+.bf-dw-alert--warning .dashicons {
+	color: #b88a00;
+}
+
+.bf-dw-alert--info {
+	background: #f0f6fc;
+	border-color: #72aee6;
+}
+
+.bf-dw-alert--info .dashicons {
+	color: #2271b1;
+}
+
+.bf-dw-alert--pulse .dashicons-bell {
+	animation: bf-dw-ring 2.4s ease-in-out infinite;
+	transform-origin: 50% 10%;
+}
+
+@keyframes bf-dw-ring {
+	0%, 70%, 100% { transform: rotate(0); }
+	75% { transform: rotate(14deg); }
+	80% { transform: rotate(-12deg); }
+	85% { transform: rotate(8deg); }
+	90% { transform: rotate(-6deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bf-dw-alert--pulse .dashicons-bell {
+		animation: none;
+	}
+}
+
+.bf-dw-unassigned {
+	margin: 6px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.bf-dw-unassigned li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+	margin: 0 0 4px;
+}
+
+.bf-dw-guest {
+	font-weight: 600;
+}
+
+.bf-dw-chip {
+	margin-left: auto;
+	padding: 1px 8px;
+	border-radius: 10px;
+	background: #fff;
+	border: 1px solid var(--bf-border);
+	font-size: 11px;
+	color: var(--bf-muted);
+	white-space: nowrap;
+}
+
+.bf-dw-chip--urgent {
+	background: #d63638;
+	border-color: #d63638;
+	color: #fff;
+	font-weight: 600;
+}
+
+/* ---------- Secciones ---------- */
+#dashboard-widgets #booking_facil_dashboard_widget h3.bf-dw-section-title {
+	margin: 16px 12px 8px;
+	padding: 0;
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--bf-muted);
+}
+
+.bf-dw-muted {
+	color: var(--bf-muted);
+}
+
+.bf-dw-empty {
+	margin: 12px;
+}
+
+/* ---------- KPIs ---------- */
+.bf-dw-kpis {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 8px;
+	margin: 0 12px;
+}
+
+.bf-dw-kpi {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 10px 4px;
+	border: 1px solid var(--bf-border);
+	border-top: 3px solid;
+	border-radius: 6px;
+	background: #fff;
+	text-decoration: none;
+	color: var(--bf-text);
+	transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.bf-dw-kpi:hover,
+.bf-dw-kpi:focus {
+	color: var(--bf-text);
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+	transform: translateY(-2px);
+}
+
+.bf-dw-kpi-value {
+	font-size: 22px;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.bf-dw-kpi-label {
+	font-size: 11px;
+	color: var(--bf-muted);
+	text-align: center;
+}
+
+.bf-dw-kpi--in { border-top-color: #00a32a; }
+.bf-dw-kpi--out { border-top-color: #d63638; }
+.bf-dw-kpi--stay { border-top-color: var(--bf-brand); }
+.bf-dw-kpi--hk { border-top-color: #dba617; }
+
+@media (max-width: 480px) {
+	.bf-dw-kpis {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+.bf-dw-collect {
+	margin: 10px 12px 0;
+	padding: 8px 10px;
+	border-radius: 6px;
+	background: var(--bf-bg-soft);
+	font-size: 13px;
+}
+
+/* ---------- Novedades ---------- */
+.bf-dw-news {
+	margin: 0 12px;
+	padding: 0;
+	list-style: none;
+}
+
+.bf-dw-news-item {
+	margin: 0;
+	padding: 8px 0;
+	border-bottom: 1px solid var(--bf-border);
+}
+
+.bf-dw-news-item:last-child {
+	border-bottom: 0;
+}
+
+.bf-dw-news-head {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.bf-dw-badge {
+	flex-shrink: 0;
+	padding: 1px 6px;
+	border-radius: 3px;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.03em;
+	color: #fff;
+}
+
+.bf-dw-badge--new { background: #00a32a; }
+.bf-dw-badge--tip { background: var(--bf-brand); }
+.bf-dw-badge--warning { background: #d63638; }
+.bf-dw-badge--info { background: #2271b1; }
+
+.bf-dw-news-title {
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.bf-dw-news-desc {
+	margin: 4px 0 0;
+	color: var(--bf-text);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+/* ---------- Pie ---------- */
+.bf-dw-footer {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 12px;
+	padding: 10px 12px;
+	border-top: 1px solid var(--bf-border);
+	background: var(--bf-bg-soft);
+	font-size: 13px;
+}
+
+.bf-dw-footer span[aria-hidden="true"] {
+	color: #c3c4c7;
+}
+
+.bf-dw-footer a {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	text-decoration: none;
+}
+
+.bf-dw-footer .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+}

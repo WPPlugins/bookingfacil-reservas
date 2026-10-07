@@ -304,11 +304,11 @@ function booking_facil_render_emails_page()
                 <?php esc_html_e( 'Los correos se procesan a través de una cola inteligente con reintentos automáticos y control de velocidad para garantizar la máxima tasa de entrega.', 'bookingfacil-reservas' ); ?>
             </p>
 
-            <div id="wbf-queue-stats-container" style="display:grid; grid-template-columns:repeat(5, 1fr); gap:12px;">
-                <!-- Pending -->
-                <div style="background:#202024; border-radius:8px; padding:14px 16px; border:1px solid rgba(255,255,255,0.06); text-align:center;">
-                    <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:#a1a1aa !important; margin-bottom:4px; font-weight:600;"><?php esc_html_e( 'En Cola', 'bookingfacil-reservas' ); ?></div>
-                    <div id="wbf-stat-pending" style="font-size:24px; font-weight:800; color:#fbbf24 !important;">—</div>
+            <div id="wbf-queue-stats-container" style="display:grid; grid-template-columns:repeat(6, 1fr); gap:12px;">
+                <!-- Total -->
+                <div style="background:#202024; border-radius:8px; padding:14px 16px; border:1px solid rgba(56, 189, 248, 0.25); text-align:center;">
+                    <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:#38bdf8 !important; margin-bottom:4px; font-weight:700;"><?php esc_html_e( 'Total Histórico', 'bookingfacil-reservas' ); ?></div>
+                    <div id="wbf-stat-total" style="font-size:24px; font-weight:800; color:#38bdf8 !important;">—</div>
                 </div>
                 <!-- Sent Today -->
                 <div style="background:#202024; border-radius:8px; padding:14px 16px; border:1px solid rgba(255,255,255,0.06); text-align:center;">
@@ -319,6 +319,11 @@ function booking_facil_render_emails_page()
                 <div style="background:#202024; border-radius:8px; padding:14px 16px; border:1px solid rgba(255,255,255,0.06); text-align:center;">
                     <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:#a1a1aa !important; margin-bottom:4px; font-weight:600;"><?php esc_html_e( 'Últ. Hora', 'bookingfacil-reservas' ); ?></div>
                     <div id="wbf-stat-sent-hour" style="font-size:24px; font-weight:800; color:#22d3ee !important;">—</div>
+                </div>
+                <!-- Pending -->
+                <div style="background:#202024; border-radius:8px; padding:14px 16px; border:1px solid rgba(255,255,255,0.06); text-align:center;">
+                    <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:#a1a1aa !important; margin-bottom:4px; font-weight:600;"><?php esc_html_e( 'En Cola', 'bookingfacil-reservas' ); ?></div>
+                    <div id="wbf-stat-pending" style="font-size:24px; font-weight:800; color:#fbbf24 !important;">—</div>
                 </div>
                 <!-- Failed (retry pending) -->
                 <div style="background:#202024; border-radius:8px; padding:14px 16px; border:1px solid rgba(255,255,255,0.06); text-align:center;">
@@ -420,6 +425,9 @@ function booking_facil_render_emails_page()
                             'color': '#6ee7b7',
                             'border': '1px solid rgba(16, 185, 129, 0.3)'
                         }).html('✅ <strong>¡Correo enviado con éxito!</strong> Revisá la bandeja de entrada o spam de <em>' + targetEmail + '</em>.');
+                        // Actualizar estadísticas de la cola tras el envío
+                        setTimeout(wbfLoadQueueStats, 1500);
+                        setTimeout(wbfLoadQueueStats, 6000);
                     } else {
                         var msg = (res && res.data && res.data.message) ? res.data.message : 'Error al enviar el correo de prueba.';
                         $feedback.css({
@@ -449,6 +457,7 @@ function booking_facil_render_emails_page()
 
         // ─── Cargar estadísticas de la cola de emails ───
         function wbfLoadQueueStats() {
+            console.log('[Booking Fácil] Solicitando estadísticas de la cola de emails...');
             $.ajax({
                 url: ajaxurl,
                 type: 'POST',
@@ -460,17 +469,22 @@ function booking_facil_render_emails_page()
                     _wpnonce: '<?php echo esc_js(wp_create_nonce("booking_facil_proxy_nonce")); ?>'
                 },
                 success: function(res) {
-                    if (res && res.success && res.data && res.data.stats) {
-                        var s = res.data.stats;
-                        $('#wbf-stat-pending').text(s.pending + (s.processing ? '+' + s.processing : ''));
-                        $('#wbf-stat-sent-today').text(s.sentToday || 0);
-                        $('#wbf-stat-sent-hour').text(s.sentThisHour || 0);
-                        $('#wbf-stat-failed').text(s.failed || 0);
-                        $('#wbf-stat-permanent').text(s.permanentFailure || 0);
+                    console.log('[Booking Fácil] Respuesta recibida de cola de emails:', res);
+                    var s = (res && res.stats) || (res && res.data && res.data.stats) || null;
+                    if (s) {
+                        var total = s.sent !== undefined ? s.sent : (s.totalAllTime !== undefined ? s.totalAllTime : 0);
+                        $('#wbf-stat-total').text(total);
+                        $('#wbf-stat-sent-today').text(s.sentToday !== undefined ? s.sentToday : 0);
+                        $('#wbf-stat-sent-hour').text(s.sentThisHour !== undefined ? s.sentThisHour : 0);
+                        $('#wbf-stat-pending').text(s.pending !== undefined ? (s.pending + (s.processing ? '+' + s.processing : '')) : 0);
+                        $('#wbf-stat-failed').text(s.failed !== undefined ? s.failed : 0);
+                        $('#wbf-stat-permanent').text(s.permanentFailure !== undefined ? s.permanentFailure : 0);
+                    } else {
+                        console.warn('[Booking Fácil] No se encontraron datos en el campo stats:', res);
                     }
                 },
-                error: function() {
-                    // Silencioso — mantener los "—" por defecto
+                error: function(xhr, status, error) {
+                    console.error('[Booking Fácil] Error al cargar estadísticas de cola:', status, error, xhr.responseText);
                 }
             });
         }
@@ -485,7 +499,7 @@ function booking_facil_render_emails_page()
             wbfLoadQueueStats();
             setTimeout(function() {
                 $btn.prop('disabled', false).html('🔄 <?php esc_html_e("Actualizar", "bookingfacil-reservas"); ?>');
-            }, 1000);
+            }, 800);
         });
     });
     </script>

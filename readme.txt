@@ -2,9 +2,9 @@
 Contributors: pabloaronnabookingfacil
 Tags: booking, reservations, accommodation, payments, saas
 Requires at least: 5.8
-Tested up to: 7.1
+Tested up to: 7.1.2
 Requires PHP: 7.4
-Stable tag: 1.3.16
+Stable tag: 1.3.17
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,13 @@ This plugin connects to the following external services:
 8. Housekeeping control.
 
 == Changelog ==
+
+= 1.3.17 =
+* WordPress 7.1.2 Compatibility: verified full compatibility and standards compliance with WordPress 7.1.2.
+* Daily Frontdesk Operations: revamped "Operativa del Día" with modern, responsive tabbed view without inline styles adhering strictly to WordPress coding standards.
+* Reordered Admin Menu: restructured admin menu items according to lodging daily operational priority (Frontdesk, Reservations, Housekeeping, Passenger Book, Guests, etc.).
+* WordPress Dashboard Widget: introduced native dashboard widget "Novedades y Anuncios de Booking Fácil" with dynamic feed to keep property managers informed of system updates.
+* Email Queue & Deliverability KPI: improved AJAX proxy authorization and real-time dashboard layout with a dedicated "Total Histórico" card in first position, followed by today, hourly throughput, queue, retries, and failures.
 
 = 1.3.16 =
 * Email Notifications & Deliverability Dashboard: introduced dedicated administrative monitoring screen with real-time deliverability KPI metrics (pending queue, sent today, hourly throughput, retrying jobs, and permanent failures).
@@ -207,6 +214,9 @@ This plugin connects to the following external services:
 * Responsive layout improvements for accommodation cards.
 
 == Upgrade Notice ==
+
+= 1.3.17 =
+* Recommended update: adds WordPress 7.1.2 compatibility, daily frontdesk operational view, dashboard announcement widget, refined admin menu ordering, and email deliverability stats enhancements.
 
 = 1.3.16 =
 * Recommended update: adds real-time email deliverability dashboard, multi-template demonstration sender, formatted check-in instruction emails, and WordPress admin deep links for new booking alerts.

@@ -96,7 +96,10 @@ function booking_facil_proxy_handler()
         'promocodes',
         'subscribe',
         'public/precheckin',
+        'owner/emails',
         'owner/emails/test',
+        'owner/emails/queue-stats',
+        'frontdesk',
     );
     $endpoint_matched = false;
     foreach ($allowed_endpoints as $allowed) {

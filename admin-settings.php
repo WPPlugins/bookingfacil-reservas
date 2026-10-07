@@ -25,6 +25,7 @@ require_once BOOKING_FACIL_PATH . 'includes/mp-test.php';
 require_once BOOKING_FACIL_PATH . 'includes/precheckin-template.php';
 
 // 3. Incluir las vistas/páginas del panel de administración
+require_once BOOKING_FACIL_PATH . 'includes/admin-pages/frontdesk.php';
 require_once BOOKING_FACIL_PATH . 'includes/admin-pages/dashboard.php';
 require_once BOOKING_FACIL_PATH . 'includes/admin-pages/wizard.php';
 require_once BOOKING_FACIL_PATH . 'includes/admin-pages/units.php';
@@ -45,3 +46,6 @@ require_once BOOKING_FACIL_PATH . 'includes/admin-pages/license-legal.php';
 
 // 4. Incluir la definición de menús y encolador de scripts de administración
 require_once BOOKING_FACIL_PATH . 'includes/admin-menu.php';
+
+// 5. Widget del Escritorio de WordPress (Estado y Novedades)
+require_once BOOKING_FACIL_PATH . 'includes/dashboard-widget.php';

@@ -336,3 +336,616 @@
 	width: 16px;
 	height: 16px;
 }
+
+/* ==========================================================================
+   Booking Fácil — Widget de Salud de Tarifas y Cobertura (bf-rh)
+   ========================================================================== */
+#booking_facil_rates_health_widget .inside {
+	margin: 0;
+	padding: 0;
+}
+
+.bf-rh-header {
+	background: linear-gradient(135deg, rgba(16, 185, 129, 0.09), rgba(16, 185, 129, 0));
+}
+
+.bf-rh-logo {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 8px;
+	background: #10b981;
+	color: #fff;
+	font-size: 20px;
+}
+
+/* Barra de progreso de cobertura */
+.bf-rh-progress-wrapper {
+	padding: 12px 12px 6px;
+}
+
+.bf-rh-progress-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	margin-bottom: 6px;
+	font-size: 12px;
+}
+
+.bf-rh-progress-title {
+	font-weight: 600;
+	color: var(--bf-text);
+}
+
+.bf-rh-progress-percentage {
+	font-weight: 800;
+	font-size: 13px;
+	color: var(--bf-text);
+}
+
+.bf-rh-progress-bar-bg {
+	width: 100%;
+	height: 8px;
+	background: #e4e7eb;
+	border-radius: 9999px;
+	overflow: hidden;
+}
+
+.bf-rh-progress-bar-fill {
+	height: 100%;
+	border-radius: 9999px;
+	transition: width 0.4s ease;
+}
+
+.bf-rh-progress-bar-fill--high {
+	background: #10b981;
+}
+
+.bf-rh-progress-bar-fill--medium {
+	background: #f59e0b;
+}
+
+.bf-rh-progress-bar-fill--low {
+	background: #ef4444;
+}
+
+/* KPIs de resumen */
+.bf-rh-kpis {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 8px;
+	padding: 8px 12px 12px;
+}
+
+.bf-rh-kpi-card {
+	padding: 8px 6px;
+	background: var(--bf-bg-soft);
+	border: 1px solid var(--bf-border);
+	border-radius: 6px;
+	text-align: center;
+}
+
+.bf-rh-kpi-value {
+	font-size: 17px;
+	font-weight: 800;
+	line-height: 1.1;
+	color: var(--bf-text);
+}
+
+.bf-rh-kpi-value--success { color: #059669; }
+.bf-rh-kpi-value--warning { color: #d97706; }
+.bf-rh-kpi-value--danger  { color: #dc2626; }
+
+.bf-rh-kpi-label {
+	font-size: 10.5px;
+	color: var(--bf-muted);
+	margin-top: 3px;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	font-weight: 600;
+}
+
+/* Alerta contextual destacada */
+.bf-rh-alert {
+	display: flex;
+	gap: 10px;
+	margin: 0 12px 12px;
+	padding: 10px 12px;
+	border-radius: 6px;
+	font-size: 12.5px;
+	line-height: 1.45;
+}
+
+.bf-rh-alert .dashicons {
+	flex-shrink: 0;
+	margin-top: 2px;
+}
+
+.bf-rh-alert--danger {
+	background: rgba(239, 68, 68, 0.08);
+	border-left: 4px solid #ef4444;
+	color: #991b1b;
+}
+
+.bf-rh-alert--warning {
+	background: rgba(245, 158, 11, 0.08);
+	border-left: 4px solid #f59e0b;
+	color: #92400e;
+}
+
+.bf-rh-alert--success {
+	background: rgba(16, 185, 129, 0.08);
+	border-left: 4px solid #10b981;
+	color: #065f46;
+}
+
+/* Lista de unidades */
+.bf-rh-units-section {
+	border-top: 1px solid var(--bf-border);
+	padding: 12px;
+}
+
+.bf-rh-section-title {
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--bf-muted);
+	font-weight: 700;
+	margin: 0 0 10px;
+}
+
+.bf-rh-unit-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.bf-rh-unit-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 10px 12px;
+	background: #fff;
+	border: 1px solid var(--bf-border);
+	border-radius: 6px;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bf-rh-unit-item:hover {
+	border-color: #cbd5e1;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.bf-rh-unit-item--critical,
+.bf-rh-unit-item--danger {
+	border-left: 3px solid #ef4444;
+}
+
+.bf-rh-unit-item--warning {
+	border-left: 3px solid #f59e0b;
+}
+
+.bf-rh-unit-item--healthy,
+.bf-rh-unit-item--success {
+	border-left: 3px solid #10b981;
+}
+
+.bf-rh-unit-item--paused,
+.bf-rh-unit-item--neutral {
+	border-left: 3px solid #94a3b8;
+	opacity: 0.8;
+}
+
+.bf-rh-unit-main {
+	flex: 1;
+	min-width: 0;
+}
+
+.bf-rh-unit-header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 2px;
+}
+
+.bf-rh-unit-name {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--bf-text);
+}
+
+.bf-rh-unit-msg {
+	margin: 0;
+	font-size: 12px;
+	color: var(--bf-muted);
+	line-height: 1.4;
+}
+
+/* Badges */
+.bf-rh-badge {
+	display: inline-block;
+	padding: 1px 7px;
+	border-radius: 9999px;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+}
+
+.bf-rh-badge--danger {
+	background: rgba(239, 68, 68, 0.12);
+	color: #dc2626;
+	border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+.bf-rh-badge--warning {
+	background: rgba(245, 158, 11, 0.12);
+	color: #d97706;
+	border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.bf-rh-badge--success {
+	background: rgba(16, 185, 129, 0.12);
+	color: #059669;
+	border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.bf-rh-badge--neutral {
+	background: rgba(148, 163, 184, 0.15);
+	color: #64748b;
+	border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+/* Botón de acción por unidad */
+.bf-rh-action-btn {
+	flex-shrink: 0;
+	font-size: 12px !important;
+	height: 28px !important;
+	line-height: 26px !important;
+	padding: 0 10px !important;
+	font-weight: 600;
+	text-decoration: none !important;
+	background: #fff !important;
+	border-color: var(--bf-border) !important;
+	color: var(--bf-text) !important;
+}
+
+.bf-rh-action-btn:hover {
+	background: var(--bf-bg-soft) !important;
+	border-color: #cbd5e1 !important;
+	color: var(--bf-brand) !important;
+}
+
+/* ==========================================================================
+   Booking Fácil — Widget de Radar Semanal y Cobranzas (bf-wr)
+   ========================================================================== */
+#booking_facil_radar_widget .inside {
+	margin: 0;
+	padding: 0;
+}
+
+.bf-wr-header {
+	background: linear-gradient(135deg, rgba(99, 102, 241, 0.09), rgba(99, 102, 241, 0));
+}
+
+.bf-wr-logo {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 8px;
+	background: #6366f1;
+	color: #fff;
+	font-size: 20px;
+}
+
+/* Strip horizontal de los 7 días */
+.bf-wr-strip-wrapper {
+	padding: 12px 12px 6px;
+}
+
+.bf-wr-strip-title {
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--bf-muted);
+	font-weight: 700;
+	margin-bottom: 8px;
+}
+
+.bf-wr-strip {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 4px;
+	background: var(--bf-bg-soft);
+	border: 1px solid var(--bf-border);
+	border-radius: 8px;
+	padding: 6px;
+}
+
+.bf-wr-day-col {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 4px 2px;
+	border-radius: 6px;
+	transition: background-color 0.15s ease;
+}
+
+.bf-wr-day-col--today {
+	background: #fff;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+	border: 1px solid rgba(99, 102, 241, 0.3);
+}
+
+.bf-wr-day-name {
+	font-size: 10px;
+	font-weight: 600;
+	color: var(--bf-muted);
+	text-transform: uppercase;
+}
+
+.bf-wr-day-col--today .bf-wr-day-name {
+	color: #6366f1;
+	font-weight: 800;
+}
+
+.bf-wr-day-num {
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--bf-text);
+	margin: 1px 0;
+}
+
+.bf-wr-day-badge {
+	font-size: 10px;
+	font-weight: 700;
+	line-height: 1;
+	padding: 2px 4px;
+	border-radius: 4px;
+	margin-top: 2px;
+}
+
+.bf-wr-day-badge--active {
+	background: #6366f1;
+	color: #fff;
+}
+
+.bf-wr-day-badge--zero {
+	color: #94a3b8;
+}
+
+/* KPIs de Resumen */
+.bf-wr-kpis {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 8px;
+	padding: 8px 12px 12px;
+}
+
+.bf-wr-kpi-card {
+	padding: 8px 6px;
+	background: var(--bf-bg-soft);
+	border: 1px solid var(--bf-border);
+	border-radius: 6px;
+	text-align: center;
+}
+
+.bf-wr-kpi-value {
+	font-size: 16px;
+	font-weight: 800;
+	line-height: 1.1;
+	color: var(--bf-text);
+}
+
+.bf-wr-kpi-value--indigo  { color: #6366f1; }
+.bf-wr-kpi-value--success { color: #059669; }
+.bf-wr-kpi-value--danger  { color: #dc2626; }
+
+.bf-wr-kpi-label {
+	font-size: 10px;
+	color: var(--bf-muted);
+	margin-top: 3px;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	font-weight: 600;
+}
+
+/* Alerta financiera */
+.bf-wr-alert {
+	display: flex;
+	gap: 10px;
+	margin: 0 12px 12px;
+	padding: 10px 12px;
+	border-radius: 6px;
+	font-size: 12.5px;
+	line-height: 1.45;
+}
+
+.bf-wr-alert .dashicons {
+	flex-shrink: 0;
+	margin-top: 2px;
+}
+
+.bf-wr-alert--warning {
+	background: rgba(245, 158, 11, 0.08);
+	border-left: 4px solid #f59e0b;
+	color: #92400e;
+}
+
+.bf-wr-alert--success {
+	background: rgba(16, 185, 129, 0.08);
+	border-left: 4px solid #10b981;
+	color: #065f46;
+}
+
+/* Sección de reservas */
+.bf-wr-bookings-section {
+	border-top: 1px solid var(--bf-border);
+	padding: 12px;
+}
+
+.bf-wr-section-title {
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--bf-muted);
+	font-weight: 700;
+	margin: 0 0 10px;
+}
+
+.bf-wr-empty-state {
+	text-align: center;
+	padding: 20px 14px;
+	color: var(--bf-muted);
+}
+
+.bf-wr-empty-state .dashicons {
+	font-size: 32px;
+	width: 32px;
+	height: 32px;
+	color: #cbd5e1;
+	margin-bottom: 6px;
+}
+
+.bf-wr-empty-state p {
+	margin: 4px 0;
+	font-size: 13px;
+}
+
+.bf-wr-booking-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.bf-wr-booking-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 10px 12px;
+	background: #fff;
+	border: 1px solid var(--bf-border);
+	border-radius: 6px;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bf-wr-booking-item:hover {
+	border-color: #cbd5e1;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.bf-wr-booking-item--debt {
+	border-left: 3px solid #f59e0b;
+}
+
+.bf-wr-booking-item--paid {
+	border-left: 3px solid #10b981;
+}
+
+.bf-wr-booking-main {
+	flex: 1;
+	min-width: 0;
+}
+
+.bf-wr-booking-top {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 2px;
+	flex-wrap: wrap;
+}
+
+.bf-wr-booking-guest {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--bf-text);
+}
+
+.bf-wr-unit-tag {
+	font-size: 11px;
+	color: var(--bf-muted);
+	background: var(--bf-bg-soft);
+	padding: 1px 6px;
+	border-radius: 4px;
+	border: 1px solid var(--bf-border);
+}
+
+.bf-wr-booking-sub {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 11.5px;
+	color: var(--bf-muted);
+}
+
+.bf-wr-booking-side {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-shrink: 0;
+}
+
+.bf-wr-badge {
+	font-size: 11px;
+	font-weight: 700;
+	padding: 2px 7px;
+	border-radius: 4px;
+	white-space: nowrap;
+}
+
+.bf-wr-badge--debt {
+	background: rgba(245, 158, 11, 0.12);
+	color: #d97706;
+	border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.bf-wr-badge--paid {
+	background: rgba(16, 185, 129, 0.12);
+	color: #059669;
+	border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.bf-wr-btn {
+	font-size: 12px !important;
+	height: 28px !important;
+	line-height: 26px !important;
+	padding: 0 10px !important;
+	font-weight: 600;
+	text-decoration: none !important;
+	background: #fff !important;
+	border-color: var(--bf-border) !important;
+	color: var(--bf-text) !important;
+}
+
+.bf-wr-btn:hover {
+	background: var(--bf-bg-soft) !important;
+	border-color: #cbd5e1 !important;
+	color: #6366f1 !important;
+}
+
+/* Banner de ver más */
+.bf-wr-more-box {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-top: 10px;
+	padding: 8px 12px;
+	background: var(--bf-bg-soft);
+	border: 1px dashed var(--bf-border);
+	border-radius: 6px;
+	font-size: 12px;
+	color: var(--bf-muted);
+}
+

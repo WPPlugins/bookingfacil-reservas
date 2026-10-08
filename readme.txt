@@ -4,7 +4,7 @@ Tags: booking, reservations, accommodation, payments, saas
 Requires at least: 5.8
 Tested up to: 7.1.2
 Requires PHP: 7.4
-Stable tag: 1.3.17
+Stable tag: 1.3.18
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,12 @@ This plugin connects to the following external services:
 8. Housekeeping control.
 
 == Changelog ==
+
+= 1.3.18 =
+* WordPress Dashboard Cockpit: completed a comprehensive 3-column operational cockpit on the WordPress dashboard with two new native widgets: "Salud de Tarifas y Cobertura" and "Radar Semanal y Cobranzas".
+* Rate Coverage Health: automated audit of active lodging unit pricing for today with proactive missing-rate warnings and upcoming tariff start indicators to prevent lost bookings.
+* Weekly Radar & Frontdesk Cash Flow: real-time 7-day arrival projection strip with relative arrival timing ("Llega hoy", "Llega mañana"), payment badges (100% paid vs remaining balance), and one-click direct charge workflow for receptionists.
+* Dashboard Cache & Performance: transient caching with manual instant refresh action, maintaining optimal admin dashboard loading speed.
 
 = 1.3.17 =
 * WordPress 7.1.2 Compatibility: verified full compatibility and standards compliance with WordPress 7.1.2.
@@ -214,6 +220,9 @@ This plugin connects to the following external services:
 * Responsive layout improvements for accommodation cards.
 
 == Upgrade Notice ==
+
+= 1.3.18 =
+* Recommended update: adds "Salud de Tarifas" and "Radar Semanal y Cobranzas" widgets to complete a 3-column operational cockpit in WordPress dashboard, automated rate audit alerts, and 7-day arrival and frontdesk balance projection.
 
 = 1.3.17 =
 * Recommended update: adds WordPress 7.1.2 compatibility, daily frontdesk operational view, dashboard announcement widget, refined admin menu ordering, and email deliverability stats enhancements.

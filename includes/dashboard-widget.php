@@ -546,7 +546,12 @@ function booking_facil_render_rates_health_widget()
             $coverage        = isset($kpis['coveragePercent']) ? (int) $kpis['coveragePercent'] : 0;
             $total_units     = isset($kpis['totalUnits']) ? (int) $kpis['totalUnits'] : 0;
             $active_today    = isset($kpis['activeForSaleToday']) ? (int) $kpis['activeForSaleToday'] : 0;
+            $no_rate_today   = isset($kpis['noRateTodayCount']) ? (int) $kpis['noRateTodayCount'] : max(0, $total_units - $active_today);
             $critical_count  = isset($kpis['criticalCount']) ? (int) $kpis['criticalCount'] : 0;
+            $expiring_soon   = isset($kpis['expiringSoonCount']) ? (int) $kpis['expiringSoonCount'] : 0;
+            if (!isset($kpis['expiringSoonCount']) && $no_rate_today === 0 && $critical_count > 0) {
+                $expiring_soon = $critical_count;
+            }
             $warning_count   = isset($kpis['warningCount']) ? (int) $kpis['warningCount'] : 0;
             $healthy_count   = isset($kpis['healthyCount']) ? (int) $kpis['healthyCount'] : 0;
             $next_expiring   = isset($kpis['nextExpiring']) ? $kpis['nextExpiring'] : null;
@@ -573,7 +578,7 @@ function booking_facil_render_rates_health_widget()
             <!-- KPIs de Resumen -->
             <div class="bf-rh-kpis">
                 <div class="bf-rh-kpi-card">
-                    <div class="bf-rh-kpi-value <?php echo $active_today > 0 ? 'bf-rh-kpi-value--success' : 'bf-rh-kpi-value--danger'; ?>">
+                    <div class="bf-rh-kpi-value <?php echo ($total_units > 0 && $active_today === $total_units) ? 'bf-rh-kpi-value--success' : 'bf-rh-kpi-value--danger'; ?>">
                         <?php echo esc_html($active_today . '/' . $total_units); ?>
                     </div>
                     <div class="bf-rh-kpi-label"><?php esc_html_e('A la Venta Hoy', 'bookingfacil-reservas'); ?></div>
@@ -593,13 +598,22 @@ function booking_facil_render_rates_health_widget()
             </div>
 
             <!-- Alerta contextual destacada -->
-            <?php if ($critical_count > 0) : ?>
+            <?php if ($no_rate_today > 0) : ?>
                 <div class="bf-rh-alert bf-rh-alert--danger">
                     <span class="dashicons dashicons-warning" aria-hidden="true"></span>
                     <div>
-                        <strong><?php printf(esc_html__('¡Atención! Tenés %d unidad(es) sin tarifa para hoy.', 'bookingfacil-reservas'), $critical_count); ?></strong>
+                        <strong><?php printf(esc_html__('¡Atención! Tenés %d unidad(es) sin tarifa para hoy.', 'bookingfacil-reservas'), $no_rate_today); ?></strong>
                         <br />
                         <?php esc_html_e('Los pasajeros no pueden reservar estas unidades en el motor online hasta que cargues precios.', 'bookingfacil-reservas'); ?>
+                    </div>
+                </div>
+            <?php elseif ($expiring_soon > 0) : ?>
+                <div class="bf-rh-alert bf-rh-alert--warning">
+                    <span class="dashicons dashicons-clock" aria-hidden="true"></span>
+                    <div>
+                        <strong><?php printf(esc_html__('¡Atención! Tenés %d unidad(es) con tarifa próxima a vencer (en menos de 15 días).', 'bookingfacil-reservas'), $expiring_soon); ?></strong>
+                        <br />
+                        <?php esc_html_e('Están a la venta hoy, pero es urgente extender las fechas para no pausar las reservas online a futuro.', 'bookingfacil-reservas'); ?>
                     </div>
                 </div>
             <?php elseif ($warning_count > 0) : ?>
@@ -615,7 +629,7 @@ function booking_facil_render_rates_health_widget()
                 <div class="bf-rh-alert bf-rh-alert--success">
                     <span class="dashicons dashicons-yes-alt" aria-hidden="true"></span>
                     <div>
-                        <strong><?php esc_html_e('¡Excelente! Todas las unidades tienen cobertura óptima.', 'bookingfacil-reservas'); ?></strong>
+                        <strong><?php esc_html_e('¡Excelente! Todas las unidades tienen cobertura óptima (+30 días).', 'bookingfacil-reservas'); ?></strong>
                         <br />
                         <?php
                         if ($next_expiring && !empty($next_expiring['date'])) {

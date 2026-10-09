@@ -4,7 +4,7 @@ Tags: booking, reservations, accommodation, payments, saas
 Requires at least: 5.8
 Tested up to: 7.1.2
 Requires PHP: 7.4
-Stable tag: 1.3.18
+Stable tag: 1.3.19
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,11 @@ This plugin connects to the following external services:
 8. Housekeeping control.
 
 == Changelog ==
+
+= 1.3.19 =
+* Rates Health Audit Diagnostics: resolved an issue where units with active rates for today were mistakenly reported as unpriced if their coverage window was under 15 days.
+* Accurate Rate Expiration Warnings: introduced clear distinction between unpriced units (preventing online booking) and units with active pricing that expire soon, ensuring exact operational guidance.
+* KPI Indicator Refinements: updated "A la Venta Hoy" indicator to display green status only when 100% of lodging units have active pricing.
 
 = 1.3.18 =
 * WordPress Dashboard Cockpit: completed a comprehensive 3-column operational cockpit on the WordPress dashboard with two new native widgets: "Salud de Tarifas y Cobertura" and "Radar Semanal y Cobranzas".
@@ -220,6 +225,9 @@ This plugin connects to the following external services:
 * Responsive layout improvements for accommodation cards.
 
 == Upgrade Notice ==
+
+= 1.3.19 =
+* Recommended update: fixes false-positive missing tariff alert on active units and refines upcoming tariff expiration warnings in the WordPress dashboard.
 
 = 1.3.18 =
 * Recommended update: adds "Salud de Tarifas" and "Radar Semanal y Cobranzas" widgets to complete a 3-column operational cockpit in WordPress dashboard, automated rate audit alerts, and 7-day arrival and frontdesk balance projection.

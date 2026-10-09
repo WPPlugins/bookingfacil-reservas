@@ -663,7 +663,11 @@ function booking_facil_render_rates_health_widget()
                                         <strong class="bf-rh-unit-name"><?php echo esc_html($u['name']); ?></strong>
                                         <span class="bf-rh-badge <?php echo esc_attr($badge_class); ?>"><?php echo esc_html($status_label); ?></span>
                                     </div>
-                                    <p class="bf-rh-unit-msg"><?php echo esc_html(isset($u['message']) ? $u['message'] : ''); ?></p>
+                                    <?php
+                                    $unit_msg = isset($u['message']) ? $u['message'] : '';
+                                    $unit_msg = preg_replace('/\b(\d{4})-(\d{2})-(\d{2})\b/', '$3/$2/$1', $unit_msg);
+                                    ?>
+                                    <p class="bf-rh-unit-msg"><?php echo esc_html($unit_msg); ?></p>
                                 </div>
                                 <a href="<?php echo esc_url($unit_rates_url); ?>" class="button button-small bf-rh-action-btn">
                                     <?php esc_html_e('Tarifas', 'bookingfacil-reservas'); ?> &rarr;

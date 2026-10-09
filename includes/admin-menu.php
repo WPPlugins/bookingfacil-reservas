@@ -41,7 +41,7 @@ function booking_facil_add_admin_menu()
     add_submenu_page(
         'bookingfacil-reservas',
         __('Reservas y Bloqueos', 'bookingfacil-reservas'),
-        __('Reservas y Bloqueos', 'bookingfacil-reservas'),
+        __('📅 Reservas', 'bookingfacil-reservas'),
         'manage_options',
         'booking-reservations',
         'booking_facil_render_reservations_page'
@@ -51,7 +51,7 @@ function booking_facil_add_admin_menu()
     add_submenu_page(
         'bookingfacil-reservas',
         __('Limpieza / Housekeeping', 'bookingfacil-reservas'),
-        __('Limpieza', 'bookingfacil-reservas'),
+        __('🧹 Limpieza', 'bookingfacil-reservas'),
         'manage_options',
         'booking-housekeeping',
         'booking_facil_render_housekeeping_page'
@@ -61,7 +61,7 @@ function booking_facil_add_admin_menu()
     add_submenu_page(
         'bookingfacil-reservas',
         __('Libro de Pasajeros (Ley 18.828)', 'bookingfacil-reservas'),
-        __('Libro de Pasajeros', 'bookingfacil-reservas'),
+        __('📋 Libro de Pasajeros', 'bookingfacil-reservas'),
         'manage_options',
         'booking-passenger-book',
         'booking_facil_render_passenger_book_page'
@@ -71,37 +71,37 @@ function booking_facil_add_admin_menu()
     add_submenu_page(
         'bookingfacil-reservas',
         __('Huéspedes / CRM', 'bookingfacil-reservas'),
-        __('Huéspedes', 'bookingfacil-reservas'),
+        __('👥 Huéspedes', 'bookingfacil-reservas'),
         'manage_options',
         'booking-guests',
         'booking_facil_render_guests_page'
     );
 
-    // 6. Submenú 6: Tarifas y Disponibilidad
-    add_submenu_page(
-        'bookingfacil-reservas',
-        __('Tarifas y Disponibilidad', 'bookingfacil-reservas'),
-        __('Tarifas y Disponibilidad', 'bookingfacil-reservas'),
-        'manage_options',
-        'booking-rates',
-        'booking_facil_render_rates_page'
-    );
-
-    // 7. Submenú 7: Unidades Habitacionales
+    // 6. Submenú 6: Unidades Habitacionales (Bloque Alojamiento)
     add_submenu_page(
         'bookingfacil-reservas',
         __('Unidades Habitacionales', 'bookingfacil-reservas'),
-        __('Unidades Habitacionales', 'bookingfacil-reservas'),
+        __('🛏️ Unidades', 'bookingfacil-reservas'),
         'manage_options',
         'booking-units',
         'booking_facil_render_units_page'
+    );
+
+    // 7. Submenú 7: Tarifas y Disponibilidad
+    add_submenu_page(
+        'bookingfacil-reservas',
+        __('Tarifas y Disponibilidad', 'bookingfacil-reservas'),
+        __('🏷️ Tarifas', 'bookingfacil-reservas'),
+        'manage_options',
+        'booking-rates',
+        'booking_facil_render_rates_page'
     );
 
     // 8. Submenú 8: Cupones de Descuento
     add_submenu_page(
         'bookingfacil-reservas',
         __('Cupones de Descuento', 'bookingfacil-reservas'),
-        __('Cupones', 'bookingfacil-reservas'),
+        __('🎟️ Cupones', 'bookingfacil-reservas'),
         'manage_options',
         'booking-coupons',
         'booking_facil_render_coupons_page'
@@ -111,17 +111,17 @@ function booking_facil_add_admin_menu()
     add_submenu_page(
         'bookingfacil-reservas',
         __('Gestión de Servicios', 'bookingfacil-reservas'),
-        __('Servicios', 'bookingfacil-reservas'),
+        __('✨ Servicios', 'bookingfacil-reservas'),
         'manage_options',
         'booking-services',
         'booking_facil_render_services_page'
     );
 
-    // 10. Submenú 10: Métodos de Pago
+    // 10. Submenú 10: Métodos de Pago (Bloque Configuración)
     add_submenu_page(
         'bookingfacil-reservas',
         __('Configuración de Métodos de Pago', 'bookingfacil-reservas'),
-        __('Métodos de pago', 'bookingfacil-reservas'),
+        __('💳 Métodos de pago', 'bookingfacil-reservas'),
         'manage_options',
         'booking-payments',
         'booking_facil_render_payments_page'
@@ -131,7 +131,7 @@ function booking_facil_add_admin_menu()
     add_submenu_page(
         'bookingfacil-reservas',
         __('Configuración General', 'bookingfacil-reservas'),
-        __('Configuración', 'bookingfacil-reservas'),
+        __('⚙️ Configuración', 'bookingfacil-reservas'),
         'manage_options',
         'booking-config',
         'booking_facil_render_config_page'
@@ -141,7 +141,7 @@ function booking_facil_add_admin_menu()
     add_submenu_page(
         'bookingfacil-reservas',
         __('Integración en el Sitio', 'bookingfacil-reservas'),
-        __('Integración', 'bookingfacil-reservas'),
+        __('🌐 Integración', 'bookingfacil-reservas'),
         'manage_options',
         'booking-integration',
         'booking_facil_render_integration_page'
@@ -151,17 +151,17 @@ function booking_facil_add_admin_menu()
     add_submenu_page(
         'bookingfacil-reservas',
         __('Notificaciones y Correos', 'bookingfacil-reservas'),
-        __('Correos', 'bookingfacil-reservas'),
+        __('✉️ Correos', 'bookingfacil-reservas'),
         'manage_options',
         'booking-emails',
         'booking_facil_render_emails_page'
     );
 
-    // 14. Submenú 14: Mis Pagos y Facturas
+    // 14. Submenú 14: Mis Pagos y Facturas (Bloque Cuenta y Soporte)
     add_submenu_page(
         'bookingfacil-reservas',
         __('Mis Pagos y Facturas', 'bookingfacil-reservas'),
-        __('Pagos y Facturas', 'bookingfacil-reservas'),
+        __('📄 Facturación', 'bookingfacil-reservas'),
         'manage_options',
         'booking-subscription-payments',
         'booking_facil_render_subscription_payments_page'
@@ -181,7 +181,7 @@ function booking_facil_add_admin_menu()
     add_submenu_page(
         'bookingfacil-reservas',
         __('Licencia SaaS', 'bookingfacil-reservas'),
-        __('Licencia', 'bookingfacil-reservas'),
+        __('🔑 Licencia', 'bookingfacil-reservas'),
         'manage_options',
         'booking-license',
         'booking_facil_render_settings_page'
@@ -191,13 +191,39 @@ function booking_facil_add_admin_menu()
     add_submenu_page(
         'bookingfacil-reservas',
         __('Soporte y Ayuda', 'bookingfacil-reservas'),
-        __('Soporte', 'bookingfacil-reservas'),
+        __('🎧 Soporte', 'bookingfacil-reservas'),
         'manage_options',
         'booking-support',
         'booking_facil_render_support_page'
     );
 }
 add_action('admin_menu', 'booking_facil_add_admin_menu');
+
+// Estilos para el submenú de administración de Booking Fácil
+function booking_facil_admin_menu_styles()
+{
+    ?>
+    <style id="booking-facil-admin-menu-styles">
+    /* Separadores visuales sutiles entre secciones del submenú */
+    #adminmenu li.toplevel_page_bookingfacil-reservas ul.wp-submenu a[href*="page=booking-units"],
+    #adminmenu li.toplevel_page_bookingfacil-reservas ul.wp-submenu a[href*="page=booking-payments"],
+    #adminmenu li.toplevel_page_bookingfacil-reservas ul.wp-submenu a[href*="page=booking-subscription-payments"] {
+        border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+        margin-top: 4px !important;
+        padding-top: 6px !important;
+    }
+    #adminmenu li.toplevel_page_bookingfacil-reservas ul.wp-submenu li a {
+        font-size: 13px !important;
+        line-height: 1.4 !important;
+        padding: 5px 12px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+    </style>
+    <?php
+}
+add_action('admin_head', 'booking_facil_admin_menu_styles');
 
 // Añadir una clase al body en las pantallas de administración del plugin.
 // Esto permite ocultar avisos de terceros sin depender del formato de clases de WP.

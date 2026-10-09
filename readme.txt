@@ -4,7 +4,7 @@ Tags: booking, reservations, accommodation, payments, saas
 Requires at least: 5.8
 Tested up to: 7.1.2
 Requires PHP: 7.4
-Stable tag: 1.3.19
+Stable tag: 1.3.20
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,11 @@ This plugin connects to the following external services:
 8. Housekeeping control.
 
 == Changelog ==
+
+= 1.3.20 =
+* Admin Menu Hierarchy & Thematic Dividers: introduced intuitive section iconography across all administrative submenu items and subtle visual dividers (Daily Operations, Accommodation & Pricing, Configuration, and SaaS Account) for fast scanning.
+* Single-Line Submenu Rhythm: streamlined submenu item labels ("Reservas", "Unidades", "Tarifas", "Facturación") with strict nowrap styling, preventing awkward line wrapping in standard WordPress sidebars.
+* Date Formatting Standardization: enforced strict DD/MM/YYYY formatting across tariff health and expiration advisories in the dashboard.
 
 = 1.3.19 =
 * Rates Health Audit Diagnostics: resolved an issue where units with active rates for today were mistakenly reported as unpriced if their coverage window was under 15 days.
@@ -225,6 +230,9 @@ This plugin connects to the following external services:
 * Responsive layout improvements for accommodation cards.
 
 == Upgrade Notice ==
+
+= 1.3.20 =
+* Recommended update: enhances WordPress admin submenu with single-line labels, intuitive iconography, and thematic dividers, plus standardizes DD/MM/YYYY date formatting.
 
 = 1.3.19 =
 * Recommended update: fixes false-positive missing tariff alert on active units and refines upcoming tariff expiration warnings in the WordPress dashboard.

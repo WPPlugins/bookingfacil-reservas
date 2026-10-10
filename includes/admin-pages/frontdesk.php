@@ -21,6 +21,16 @@ function booking_facil_render_frontdesk_page()
     ?>
     <div class="wrap wp-booking-admin-wrap wp-booking-saas-container">
         
+        <!-- SELECTOR DE OPERATIVA: CABAÑAS VS CAMPING -->
+        <div class="wp-booking-frontdesk-tabs" style="display: flex; gap: 8px; margin-bottom: 16px;">
+            <a href="<?php echo esc_url(admin_url('admin.php?page=bookingfacil-reservas')); ?>" class="button button-primary" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 700; height: 36px; background: #00b4b9 !important; border: 1px solid #00b4b9 !important; color: #ffffff !important; box-shadow: 0 0 10px rgba(0, 180, 185, 0.35) !important;">
+                🛏️ <?php esc_html_e('Cabañas y Habitaciones', 'bookingfacil-reservas'); ?>
+            </a>
+            <a href="<?php echo esc_url(admin_url('admin.php?page=booking-camping')); ?>" class="button" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600; height: 36px; background: rgba(255, 255, 255, 0.05) !important; border: 1px solid rgba(255, 255, 255, 0.12) !important; color: #d4d4d8 !important;">
+                ⛺ <?php esc_html_e('Camping y Parcelas', 'bookingfacil-reservas'); ?>
+            </a>
+        </div>
+
         <!-- CABECERA Y NAVEGACIÓN TEMPORAL -->
         <div class="wp-booking-frontdesk-header">
             <div>

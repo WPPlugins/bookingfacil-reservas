@@ -77,7 +77,17 @@ function booking_facil_add_admin_menu()
         'booking_facil_render_guests_page'
     );
 
-    // 6. Submenú 6: Unidades Habitacionales (Bloque Alojamiento)
+    // 6. Submenú 6: Camping y Parcelas
+    add_submenu_page(
+        'bookingfacil-reservas',
+        __('Camping y Parcelas', 'bookingfacil-reservas'),
+        __('⛺ Camping', 'bookingfacil-reservas'),
+        'manage_options',
+        'booking-camping',
+        'booking_facil_render_camping_page'
+    );
+
+    // 7. Submenú 7: Unidades Habitacionales (Bloque Alojamiento)
     add_submenu_page(
         'bookingfacil-reservas',
         __('Unidades Habitacionales', 'bookingfacil-reservas'),
@@ -507,6 +517,17 @@ function booking_facil_admin_assets($hook)
             array('booking-facil-admin-common-style'),
             $admin_asset_ver
         );
+    } elseif (strpos($hook, 'booking-camping') !== false) {
+        $screen_script = 'assets/js/admin/admin-camping.js';
+        $screen_handle = 'booking-facil-admin-camping';
+        $camping_css_file = BOOKING_FACIL_PATH . 'assets/css/admin/admin-camping.css';
+        $camping_css_ver  = file_exists($camping_css_file) ? filemtime($camping_css_file) : $admin_asset_ver;
+        wp_enqueue_style(
+            'booking-facil-admin-camping-style',
+            BOOKING_FACIL_URL . 'assets/css/admin/admin-camping.css',
+            array('booking-facil-admin-common-style'),
+            $camping_css_ver
+        );
     } elseif (strpos($hook, 'booking-housekeeping') !== false) {
         $screen_script = 'assets/js/admin/admin-housekeeping.js';
         $screen_handle = 'booking-facil-admin-housekeeping';
@@ -541,11 +562,14 @@ function booking_facil_admin_assets($hook)
         if (strpos($hook, 'booking-guests') !== false) {
             $deps[] = 'booking-facil-xlsx-mini';
         }
+        $script_ver = file_exists(BOOKING_FACIL_PATH . $screen_script)
+            ? filemtime(BOOKING_FACIL_PATH . $screen_script)
+            : $admin_asset_ver;
         wp_enqueue_script(
             $screen_handle,
             BOOKING_FACIL_URL . $screen_script,
             $deps,
-            $admin_asset_ver,
+            $script_ver,
             true
         );
     }

@@ -20,6 +20,7 @@ define('BOOKING_FACIL_WIDGET_OVERVIEW_TRANSIENT', 'booking_facil_widget_overview
 define('BOOKING_FACIL_WIDGET_NEWS_TRANSIENT', 'booking_facil_widget_news');
 define('BOOKING_FACIL_WIDGET_RATES_HEALTH_TRANSIENT', 'booking_facil_widget_rates_health');
 define('BOOKING_FACIL_WIDGET_RADAR_TRANSIENT', 'booking_facil_widget_radar');
+define('BOOKING_FACIL_WIDGET_CAMPING_TRANSIENT', 'booking_facil_widget_camping');
 
 /**
  * Registrar los widgets del Escritorio (solo administradores).
@@ -114,6 +115,7 @@ function booking_facil_dashboard_widget_maybe_refresh()
     delete_transient(BOOKING_FACIL_WIDGET_NEWS_TRANSIENT);
     delete_transient(BOOKING_FACIL_WIDGET_RATES_HEALTH_TRANSIENT);
     delete_transient(BOOKING_FACIL_WIDGET_RADAR_TRANSIENT);
+    delete_transient(BOOKING_FACIL_WIDGET_CAMPING_TRANSIENT);
     booking_facil_log('[Booking Fácil Widget] Caché de los widgets del Escritorio limpiada manualmente.');
     wp_safe_redirect(admin_url('index.php'));
     exit;
@@ -225,6 +227,23 @@ function booking_facil_widget_get_news()
 
     set_transient(BOOKING_FACIL_WIDGET_NEWS_TRANSIENT, $news, $news ? 6 * HOUR_IN_SECONDS : 15 * MINUTE_IN_SECONDS);
     return $news;
+}
+
+/**
+ * Obtener resumen de Camping y Parcelas para el Escritorio (caché 5 minutos).
+ */
+function booking_facil_widget_get_camping_overview()
+{
+    $cached = get_transient(BOOKING_FACIL_WIDGET_CAMPING_TRANSIENT);
+    if (false !== $cached) {
+        return $cached;
+    }
+
+    $data = booking_facil_widget_remote_get('camping/overview', array(), true);
+    $overview = (!empty($data['overview']) && is_array($data['overview'])) ? $data['overview'] : array();
+
+    set_transient(BOOKING_FACIL_WIDGET_CAMPING_TRANSIENT, $overview, 5 * MINUTE_IN_SECONDS);
+    return $overview;
 }
 
 /**
@@ -405,6 +424,48 @@ function booking_facil_render_dashboard_widget()
                 <p class="bf-dw-muted bf-dw-empty"><?php esc_html_e('No se pudo cargar la operativa del día en este momento.', 'bookingfacil-reservas'); ?></p>
                 <?php
             endif;
+        endif;
+
+        // ---------- 2b. Módulo Camping y Parcelas ----------
+        $camping_overview = booking_facil_widget_get_camping_overview();
+        if (!empty($camping_overview) && isset($camping_overview['activeCount'])) :
+            $camp_active   = (int) $camping_overview['activeCount'];
+            $camp_debt     = (int) $camping_overview['debtCount'];
+            $camp_debt_amt = (float) $camping_overview['totalBalanceDue'];
+            $camp_today    = (float) $camping_overview['todayCollected'];
+            $camping_url   = admin_url('admin.php?page=booking-camping');
+            ?>
+            <div class="bf-dw-camping-card" style="margin: 16px 0; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <strong style="color: #0f172a; font-size: 13px;">⛺ <?php esc_html_e('Camping y Parcelas', 'bookingfacil-reservas'); ?></strong>
+                    <a href="<?php echo esc_url($camping_url); ?>" style="font-size: 12px; font-weight: 600; text-decoration: none;">
+                        <?php esc_html_e('Ver planilla', 'bookingfacil-reservas'); ?> →
+                    </a>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 10px;">
+                    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; text-align: center;">
+                        <span style="font-size: 16px; font-weight: 800; color: #0284c7; display: block;"><?php echo esc_html($camp_active); ?></span>
+                        <span style="font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase;"><?php esc_html_e('Activas', 'bookingfacil-reservas'); ?></span>
+                    </div>
+                    <?php if ($camp_debt > 0) : ?>
+                        <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 8px 10px; text-align: center;">
+                            <span style="font-size: 16px; font-weight: 800; color: #dc2626; display: block;">⚠️ <?php echo esc_html($camp_debt); ?></span>
+                            <span style="font-size: 10px; font-weight: 600; color: #b91c1c; text-transform: uppercase;"><?php esc_html_e('Deudores', 'bookingfacil-reservas'); ?></span>
+                        </div>
+                    <?php endif; ?>
+                    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; text-align: center;">
+                        <span style="font-size: 16px; font-weight: 800; color: #16a34a; display: block;">$<?php echo esc_html(number_format_i18n($camp_today, 0)); ?></span>
+                        <span style="font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase;"><?php esc_html_e('Cobrado hoy', 'bookingfacil-reservas'); ?></span>
+                    </div>
+                    <?php if ($camp_debt_amt > 0) : ?>
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; text-align: center;">
+                            <span style="font-size: 16px; font-weight: 800; color: #d97706; display: block;">$<?php echo esc_html(number_format_i18n($camp_debt_amt, 0)); ?></span>
+                            <span style="font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase;"><?php esc_html_e('Por cobrar', 'bookingfacil-reservas'); ?></span>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php
         endif;
 
         // ---------- 3. Novedades ----------

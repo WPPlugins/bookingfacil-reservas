@@ -100,6 +100,7 @@ function booking_facil_proxy_handler()
         'owner/emails/test',
         'owner/emails/queue-stats',
         'frontdesk',
+        'camping',
     );
     $endpoint_matched = false;
     foreach ($allowed_endpoints as $allowed) {

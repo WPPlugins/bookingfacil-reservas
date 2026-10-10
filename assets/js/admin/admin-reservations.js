@@ -2640,7 +2640,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (manualGuestSearchInput) {
       manualGuestSearchInput.value = `${guest.name} (${guest.documentNumber ? 'DNI: ' + guest.documentNumber : guest.email})`;
     }
-    if (manualSearchResults) manualSearchResults.style.display = 'none';
+    hideManualSearchResults();
     if (manualClearGuestBtn) manualClearGuestBtn.style.display = 'inline-block';
   }
 
@@ -2652,7 +2652,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (manualDocNumberInput) manualDocNumberInput.value = '';
     if (manualGuestNotesInput) manualGuestNotesInput.value = '';
     if (manualGuestSearchInput) manualGuestSearchInput.value = '';
-    if (manualSearchResults) manualSearchResults.style.display = 'none';
+    hideManualSearchResults();
     if (manualClearGuestBtn) manualClearGuestBtn.style.display = 'none';
   }
 
@@ -2763,7 +2763,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function closeManualBookingModal() {
     if (modalManual) modalManual.style.display = 'none';
-    if (manualSearchResults) manualSearchResults.style.display = 'none';
+    hideManualSearchResults();
   }
 
   // Event Listeners Modal Reserva Manual
@@ -2794,18 +2794,57 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  function showManualSearchResults() {
+    if (!manualSearchResults) return;
+    manualSearchResults.classList.remove('wp-booking-hidden');
+    manualSearchResults.style.display = 'block';
+  }
+
+  function hideManualSearchResults() {
+    if (!manualSearchResults) return;
+    manualSearchResults.classList.add('wp-booking-hidden');
+    manualSearchResults.style.display = 'none';
+  }
+
+  function renderManualGuestResults(list) {
+    if (!manualSearchResults) return;
+    if (list && list.length > 0) {
+      manualSearchResults.innerHTML = '';
+      list.slice(0, 8).forEach(g => {
+        const item = document.createElement('div');
+        item.className = 'wp-booking-guest-search-item';
+        const docText = g.documentNumber ? `Doc: ${g.documentNumber}` : 'Sin Doc';
+        const contactText = g.phone || g.email || '';
+        item.innerHTML = `
+          <strong>${escapeHtml(g.name)}</strong>
+          <small>${escapeHtml(docText)} | ${escapeHtml(contactText)}</small>
+        `;
+        item.addEventListener('click', () => {
+          selectManualGuest(g);
+          hideManualSearchResults();
+        });
+        manualSearchResults.appendChild(item);
+      });
+      showManualSearchResults();
+    } else {
+      manualSearchResults.innerHTML = '<div class="wp-booking-guest-search-empty">No se encontraron huéspedes registrados. Completa los campos para crear uno nuevo.</div>';
+      showManualSearchResults();
+    }
+  }
+
   if (manualGuestSearchInput && manualSearchResults) {
     manualGuestSearchInput.addEventListener('input', function () {
-      const q = this.value.trim().toLowerCase();
       const qRaw = this.value.trim();
+      const q = qRaw.toLowerCase();
       if (manualGuestSearchDebounce) clearTimeout(manualGuestSearchDebounce);
       if (q.length < 2) {
-        manualSearchResults.style.display = 'none';
+        hideManualSearchResults();
         return;
       }
       manualGuestSearchDebounce = setTimeout(() => {
-        const matches = cachedGuestsList.filter(g => {
-          const qNorm = q.replace(/[^a-z0-9]/g, '');
+        console.log('[Booking Fácil] Buscando huésped en CRM:', qRaw);
+        const qNorm = q.replace(/[^a-z0-9]/g, '');
+        const localMatches = cachedGuestsList.filter(g => {
           const nameMatch = g.name && g.name.toLowerCase().includes(q);
           const emailMatch = g.email && g.email.toLowerCase().includes(q);
           const phoneMatch = g.phone && (g.phone.toLowerCase().replace(/[^a-z0-9]/g, '').includes(qNorm) || g.phone.includes(qRaw));
@@ -2813,33 +2852,37 @@ document.addEventListener('DOMContentLoaded', function () {
           return nameMatch || emailMatch || phoneMatch || docMatch;
         });
 
-        if (matches.length > 0) {
-          manualSearchResults.innerHTML = '';
-          matches.slice(0, 6).forEach(g => {
-            const item = document.createElement('div');
-            item.className = 'wp-booking-guest-search-item';
-            const docText = g.documentNumber ? `Doc: ${g.documentNumber}` : 'Sin Doc';
-            const contactText = g.phone || g.email || '';
-            item.innerHTML = `
-              <strong>${escapeHtml(g.name)}</strong>
-              <small>${escapeHtml(docText)} | ${escapeHtml(contactText)}</small>
-            `;
-            item.addEventListener('click', () => {
-              selectManualGuest(g);
-            });
-            manualSearchResults.appendChild(item);
-          });
-          manualSearchResults.style.display = 'block';
-        } else {
-          manualSearchResults.innerHTML = '<div class="wp-booking-guest-search-empty">No se encontraron huéspedes registrados. Completa los campos para crear uno nuevo.</div>';
-          manualSearchResults.style.display = 'block';
+        if (localMatches.length > 0) {
+          console.log('[Booking Fácil] Huéspedes encontrados en caché:', localMatches.length);
+          renderManualGuestResults(localMatches);
         }
+
+        // Búsqueda en backend
+        bookingFacilAdminFetch('guests', 'GET', { search: qRaw, limit: 10 })
+          .then(data => {
+            console.log('[Booking Fácil] Resultados backend búsqueda huéspedes:', data);
+            if (data && data.success && Array.isArray(data.guests)) {
+              if (data.guests.length > 0) {
+                renderManualGuestResults(data.guests);
+              } else if (localMatches.length === 0) {
+                renderManualGuestResults([]);
+              }
+            } else if (localMatches.length === 0) {
+              renderManualGuestResults([]);
+            }
+          })
+          .catch(err => {
+            console.error('[Booking Fácil] Error al buscar huéspedes:', err);
+            if (localMatches.length === 0) {
+              renderManualGuestResults([]);
+            }
+          });
       }, 250);
     });
 
     document.addEventListener('click', e => {
       if (!manualGuestSearchInput.contains(e.target) && !manualSearchResults.contains(e.target)) {
-        manualSearchResults.style.display = 'none';
+        hideManualSearchResults();
       }
     });
   }

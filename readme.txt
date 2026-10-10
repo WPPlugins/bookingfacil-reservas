@@ -4,7 +4,7 @@ Tags: booking, reservations, accommodation, payments, saas
 Requires at least: 5.8
 Tested up to: 7.1.2
 Requires PHP: 7.4
-Stable tag: 1.3.20
+Stable tag: 1.3.21
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,13 @@ This plugin connects to the following external services:
 8. Housekeeping control.
 
 == Changelog ==
+
+= 1.3.21 =
+* Camping & Parcel Management: added dedicated operational module for campsites, pitches, and dorms with active stay tracking, group counts, vehicle registration, and custom notes.
+* Camping Financial Control: supports partial and full payments, on-arrival registration, and filtered financial reporting between dates with total collections and method breakdowns.
+* Stay Completion Flow: added checkout confirmation modal with clear irreversibility notice, audit trail, and completed status tagging.
+* Guest Autocomplete & CRM Search: enhanced live search by D.N.I. and guest name with floating suggestion dropdowns in both New Reservation and Camping check-in forms.
+* Admin Dark Mode & Design Refinements: improved contrast, padding balance in 3-column check-in forms, responsive layouts, and dynamic asset cache-busting.
 
 = 1.3.20 =
 * Admin Menu Hierarchy & Thematic Dividers: introduced intuitive section iconography across all administrative submenu items and subtle visual dividers (Daily Operations, Accommodation & Pricing, Configuration, and SaaS Account) for fast scanning.
@@ -230,6 +237,9 @@ This plugin connects to the following external services:
 * Responsive layout improvements for accommodation cards.
 
 == Upgrade Notice ==
+
+= 1.3.21 =
+* Recommended update: adds dedicated Camping & Parcels management module, financial collection reports, checkout confirmation flow, and enhanced live guest search in reservation and check-in forms.
 
 = 1.3.20 =
 * Recommended update: enhances WordPress admin submenu with single-line labels, intuitive iconography, and thematic dividers, plus standardizes DD/MM/YYYY date formatting.

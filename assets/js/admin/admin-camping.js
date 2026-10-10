@@ -537,7 +537,18 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Todos los inputs (Tarifa Diaria, Monto Total y Cobro Inicial) son independientes por requerimiento.
+    // Función común para desplegar errores detallados y trazables
+    function showDetailedError(actionText, res, defaultMsg) {
+        let msg = (res && res.message) ? res.message : (defaultMsg || 'Error al procesar la operación.');
+        if (res && res.error) {
+            msg += `\n\n📌 Detalle técnico:\n${res.error}`;
+        }
+        if (res && res.code) {
+            msg += ` [Código: ${res.code}]`;
+        }
+        console.error(`[Camping] ${actionText}:`, res);
+        alert(msg);
+    }
 
     if (stayForm) {
         stayForm.addEventListener('submit', function (e) {
@@ -548,7 +559,7 @@ document.addEventListener('DOMContentLoaded', function () {
             submitBtn.textContent = 'Guardando...';
 
             const payload = {
-                propertyId: currentPropertyId || 5,
+                propertyId: currentPropertyId || '',
                 parcelNumber: document.getElementById('wp-booking-cs-parcel').value,
                 sector: document.getElementById('wp-booking-cs-sector').value,
                 guestName: document.getElementById('wp-booking-cs-name').value,
@@ -582,13 +593,14 @@ document.addEventListener('DOMContentLoaded', function () {
                         stayModal.style.display = 'none';
                         loadStays(currentPage);
                     } else {
-                        alert(res.message || 'Error al guardar el registro.');
+                        showDetailedError('Error al guardar ingreso de parcela', res, 'Error al guardar el registro.');
                     }
                 })
                 .catch(err => {
                     submitBtn.disabled = false;
                     submitBtn.textContent = '💾 Guardar Ingreso';
-                    alert('Error de conexión al guardar.');
+                    console.error('[Camping] Error de red / proxy al guardar:', err);
+                    alert(`Error de conexión con el servidor.\n\nDetalle técnico: ${err.message || 'Sin respuesta'}`);
                 });
         });
     }
@@ -659,13 +671,14 @@ document.addEventListener('DOMContentLoaded', function () {
                         payModal.style.display = 'none';
                         loadStays(currentPage);
                     } else {
-                        alert(res.message || 'Error al procesar el pago.');
+                        showDetailedError('Error al registrar pago en camping', res, 'Error al procesar el pago.');
                     }
                 })
                 .catch(err => {
                     submitBtn.disabled = false;
                     submitBtn.textContent = '💵 Registrar Pago en Caja';
-                    alert('Error de conexión al procesar el pago.');
+                    console.error('[Camping] Error de red / proxy al procesar pago:', err);
+                    alert(`Error de conexión al procesar el pago.\n\nDetalle técnico: ${err.message || 'Sin respuesta'}`);
                 });
         });
     }
@@ -776,12 +789,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (res && res.success) {
                     loadStays(currentPage);
                 } else {
-                    alert(res.message || 'Error al actualizar el estado de la parcela.');
+                    showDetailedError('Error al finalizar estadía de camping', res, 'Error al actualizar el estado de la parcela.');
                 }
             }).catch(err => {
                 settleBtnConfirm.disabled = false;
                 settleModal.style.display = 'none';
-                alert('Error al comunicarse con el servidor.');
+                console.error('[Camping] Error de red al finalizar estadía:', err);
+                alert(`Error al comunicarse con el servidor.\n\nDetalle técnico: ${err.message || 'Sin respuesta'}`);
             });
         });
     }

@@ -165,7 +165,7 @@ function booking_facil_render_frontdesk_page()
                         <span id="wp-booking-fd-staying-badge" class="wp-booking-fd-section-badge">0</span>
                     </h3>
                     <span class="wp-booking-fd-section-desc">
-                        <?php esc_html_e('Pasajeros que continúan pernoctando en el complejo.', 'bookingfacil-reservas'); ?>
+                        <?php esc_html_e('Pasajeros actualmente alojados en el complejo.', 'bookingfacil-reservas'); ?>
                     </span>
                 </div>
                 <div class="wp-booking-fd-section-content">
@@ -183,6 +183,9 @@ function booking_facil_render_frontdesk_page()
                         <span id="wp-booking-fd-hk-badge" class="wp-booking-fd-section-badge">0</span>
                     </h3>
                     <div class="wp-booking-fd-hk-counts-bar">
+                        <span class="wp-booking-fd-hk-count-occ">🏡 <span id="wp-booking-hk-count-occupied">0</span> <?php esc_html_e('Ocupadas', 'bookingfacil-reservas'); ?></span>
+                        <span class="wp-booking-fd-hk-count-vac">✨ <span id="wp-booking-hk-count-vacant">0</span> <?php esc_html_e('Libres', 'bookingfacil-reservas'); ?></span>
+                        <span class="wp-booking-fd-hk-counts-divider">•</span>
                         <span class="wp-booking-fd-hk-count-clean">🟢 <span id="wp-booking-hk-count-clean">0</span> <?php esc_html_e('Limpias', 'bookingfacil-reservas'); ?></span>
                         <span class="wp-booking-fd-hk-count-dirty">🔴 <span id="wp-booking-hk-count-dirty">0</span> <?php esc_html_e('Sucias', 'bookingfacil-reservas'); ?></span>
                         <span class="wp-booking-fd-hk-count-cleaning">🟡 <span id="wp-booking-hk-count-cleaning">0</span> <?php esc_html_e('En limpieza', 'bookingfacil-reservas'); ?></span>

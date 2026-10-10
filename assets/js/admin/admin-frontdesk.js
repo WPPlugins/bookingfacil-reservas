@@ -122,6 +122,10 @@
             document.getElementById('wp-booking-hk-count-clean').textContent = kpis.housekeeping.clean || 0;
             document.getElementById('wp-booking-hk-count-dirty').textContent = kpis.housekeeping.dirty || 0;
             document.getElementById('wp-booking-hk-count-cleaning').textContent = kpis.housekeeping.cleaning || 0;
+            const occEl = document.getElementById('wp-booking-hk-count-occupied');
+            if (occEl) occEl.textContent = kpis.housekeeping.occupied || 0;
+            const vacEl = document.getElementById('wp-booking-hk-count-vacant');
+            if (vacEl) vacEl.textContent = kpis.housekeeping.vacant || 0;
         }
 
         // 2. Banner de Reservas Sin Asignar
@@ -264,7 +268,10 @@
                     <div class="wp-booking-fd-actions">
                         ${b.is_checked_in
                             ? '<span class="wp-booking-fd-status-registered">✅ Ingreso Registrado</span>'
-                            : `<button type="button" class="button button-checkin-ok wp-booking-fd-btn-checkin" data-booking-id="${b.id}">
+                            : `<button type="button" class="button button-checkin-ok wp-booking-fd-btn-checkin" 
+                                data-booking-id="${b.id}" 
+                                data-guest="${escapeHtml(b.guest_name)}" 
+                                data-unit="${escapeHtml(b.assigned_unit_name || b.unit_name)}">
                                 🛎️ Registrar Check-in
                                </button>`
                         }
@@ -292,6 +299,18 @@
         grid.querySelectorAll('.wp-booking-fd-btn-checkin').forEach(btn => {
             btn.addEventListener('click', function () {
                 const bookingId = this.getAttribute('data-booking-id');
+                const guestName = this.getAttribute('data-guest') || '';
+                const unitName = this.getAttribute('data-unit') || '';
+
+                const confirmMsg = `¿Confirmar check-in de la reserva #${bookingId}?\n\n` +
+                    (guestName ? `👤 Huésped: ${guestName}\n` : '') +
+                    (unitName ? `🏠 Cabaña / Unidad: ${unitName}\n` : '') +
+                    `\nEl huésped se trasladará a la sección "Huéspedes en Estancia".`;
+
+                if (!confirm(confirmMsg)) {
+                    return;
+                }
+
                 this.disabled = true;
                 this.textContent = 'Registrando...';
                 apiCall('frontdesk/checkin', 'POST', { booking_id: parseInt(bookingId, 10) })
@@ -404,14 +423,24 @@
         }
 
         grid.innerHTML = staying.map(b => {
+            const hasDebt = b.balance > 0;
             const unitLabel = b.assigned_unit_name
                 ? `<span class="wp-booking-fd-unit-badge">🔑 ${escapeHtml(b.assigned_unit_name)}</span>`
                 : `<span class="wp-booking-fd-unit-badge unassigned">${escapeHtml(b.unit_name)}</span>`;
 
+            const isTodayArrival = b.checkin === currentDate;
+            const todayBadge = isTodayArrival
+                ? '<span class="wp-booking-fd-staying-today-badge">🟢 Ingresó Hoy</span>'
+                : '';
+
+            const cleanPhone = (b.guest_phone || '').replace(/[^0-9]/g, '');
+            const waMsg = encodeURIComponent(`¡Hola ${b.guest_name}! Esperamos que estés disfrutando tu estadía en ${b.property_name}. Si necesitas cualquier asistencia estamos a tu disposición.`);
+            const waLink = cleanPhone ? `https://wa.me/${cleanPhone}?text=${waMsg}` : '#';
+
             return `
                 <div class="wp-booking-fd-card">
                     <div class="wp-booking-fd-card-header">
-                        <div>${unitLabel}</div>
+                        <div>${unitLabel} ${todayBadge}</div>
                         <span class="wp-booking-fd-booking-id-tag">#${b.id}</span>
                     </div>
 
@@ -419,12 +448,78 @@
                         <div class="wp-booking-fd-guest-name">${escapeHtml(b.guest_name)}</div>
                         <div class="wp-booking-fd-guest-meta">
                             <span>Desde: ${formatDateDisplay(b.checkin)} hasta ${formatDateDisplay(b.checkout)}</span>
-                            <span>👥 ${b.adults} adultos${b.children ? `, ${b.children} niños` : ''}</span>
+                            <span>👥 ${b.adults} adultos${b.children ? `, ${b.children} niños` : ''} • ${escapeHtml(b.unit_name)}</span>
+                            ${b.guest_phone ? `<span>📞 ${escapeHtml(b.guest_phone)}</span>` : ''}
                         </div>
+                    </div>
+
+                    <div class="wp-booking-fd-financial-row">
+                        <span>Total: <strong>${formatCurrency(b.total_price_general)}</strong></span>
+                        <span>Saldo: <span class="wp-booking-fd-balance-tag ${hasDebt ? 'has-debt' : 'paid'}">
+                            ${hasDebt ? formatCurrency(b.balance) : '✅ Pagado'}
+                        </span></span>
+                    </div>
+
+                    <div class="wp-booking-fd-actions">
+                        ${hasDebt ? `
+                            <button type="button" class="button button-secondary wp-booking-fd-btn-collect" 
+                                data-booking-id="${b.id}" 
+                                data-guest="${escapeHtml(b.guest_name)}" 
+                                data-balance="${b.balance}">
+                                💵 Cobrar Saldo
+                            </button>
+                        ` : ''}
+
+                        ${cleanPhone ? `
+                            <a href="${waLink}" target="_blank" class="button button-whatsapp">
+                                💬 WhatsApp
+                            </a>
+                        ` : ''}
+
+                        ${isTodayArrival ? `
+                            <button type="button" class="button wp-booking-fd-btn-undo-checkin" 
+                                data-booking-id="${b.id}" 
+                                data-guest="${escapeHtml(b.guest_name)}"
+                                title="Revertir si se registró por error">
+                                ↩️ Deshacer Check-in
+                            </button>
+                        ` : ''}
                     </div>
                 </div>
             `;
         }).join('');
+
+        // Eventos de Cobro en Estancia
+        grid.querySelectorAll('.wp-booking-fd-btn-collect').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const bookingId = this.getAttribute('data-booking-id');
+                const guest = this.getAttribute('data-guest');
+                const balance = parseFloat(this.getAttribute('data-balance')) || 0;
+                openCollectModal(bookingId, guest, balance);
+            });
+        });
+
+        // Eventos para Deshacer Check-in
+        grid.querySelectorAll('.wp-booking-fd-btn-undo-checkin').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const bookingId = this.getAttribute('data-booking-id');
+                const guestName = this.getAttribute('data-guest') || '';
+
+                if (!confirm(`¿Deseas anular el ingreso de la reserva #${bookingId} (${guestName})?\n\nLa reserva volverá a la sección de "Llegadas Previstas".`)) {
+                    return;
+                }
+
+                this.disabled = true;
+                this.textContent = 'Revirtiendo...';
+                apiCall('frontdesk/undo-checkin', 'POST', { booking_id: parseInt(bookingId, 10) })
+                    .then(() => fetchDailyOverview(currentDate))
+                    .catch(err => {
+                        alert('Error al revertir check-in: ' + err.message);
+                        this.disabled = false;
+                        this.textContent = '↩️ Deshacer Check-in';
+                    });
+            });
+        });
     }
 
     // 🧹 RENDER: HOUSEKEEPING EXPRESS
@@ -436,15 +531,48 @@
         }
 
         grid.innerHTML = housekeepingList.map(hk => {
+            const occStatus = hk.occupancy_status || (
+                (hk.activity_today && hk.activity_today.includes('Ocupada')) ? 'occupied' :
+                (hk.activity_today && hk.activity_today.includes('Llega')) ? 'arriving' :
+                (hk.activity_today && hk.activity_today.includes('Sale')) ? 'departing' : 'vacant'
+            );
+
+            let occBadge = '';
+            let activityClass = '';
+            let activityHtml = '';
+
+            if (occStatus === 'occupied') {
+                occBadge = '<span class="wp-booking-hk-occ-badge occupied">🏡 Ocupada</span>';
+                activityClass = 'occ-occupied';
+                activityHtml = `👤 <strong>${escapeHtml(hk.guest_name ? `Ocupada (${hk.guest_name})` : hk.activity_today)}</strong>`;
+            } else if (occStatus === 'arriving') {
+                occBadge = '<span class="wp-booking-hk-occ-badge arriving">📥 Llega Hoy</span>';
+                activityClass = 'occ-arriving';
+                activityHtml = `📥 <strong>${escapeHtml(hk.activity_today)}</strong>`;
+            } else if (occStatus === 'departing') {
+                occBadge = '<span class="wp-booking-hk-occ-badge departing">📤 Sale Hoy</span>';
+                activityClass = 'occ-departing';
+                activityHtml = `📤 <strong>${escapeHtml(hk.activity_today)}</strong>`;
+            } else {
+                occBadge = '<span class="wp-booking-hk-occ-badge vacant">✨ Libre</span>';
+                activityClass = 'occ-vacant';
+                activityHtml = `✨ Disponible`;
+            }
+
             return `
-                <div class="wp-booking-fd-hk-item ${hk.status}">
+                <div class="wp-booking-fd-hk-item ${hk.status} occ-${occStatus}">
                     <div class="wp-booking-fd-hk-header">
-                        <span class="wp-booking-fd-hk-name">${escapeHtml(hk.unit_name)}</span>
-                        <span class="wp-booking-fd-hk-cat">${escapeHtml(hk.unit_category)}</span>
+                        <div class="wp-booking-fd-hk-title-group">
+                            <span class="wp-booking-fd-hk-name">${escapeHtml(hk.unit_name)}</span>
+                            <span class="wp-booking-fd-hk-cat">${escapeHtml(hk.unit_category)}</span>
+                        </div>
+                        <div class="wp-booking-fd-hk-badges">
+                            ${occBadge}
+                        </div>
                     </div>
 
-                    <div class="wp-booking-fd-hk-activity">
-                        ${escapeHtml(hk.activity_today)}
+                    <div class="wp-booking-fd-hk-activity ${activityClass}">
+                        ${activityHtml}
                     </div>
 
                     <div class="wp-booking-fd-hk-controls">

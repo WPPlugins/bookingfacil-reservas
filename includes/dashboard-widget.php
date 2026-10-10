@@ -213,7 +213,7 @@ function booking_facil_widget_get_overview()
 }
 
 /**
- * Obtener las novedades de la plataforma (caché 6 horas).
+ * Obtener las novedades de la plataforma (caché 1 hora).
  */
 function booking_facil_widget_get_news()
 {
@@ -225,7 +225,7 @@ function booking_facil_widget_get_news()
     $data = booking_facil_widget_remote_get('announcements', array('limit' => '4'), false);
     $news = (!empty($data['announcements']) && is_array($data['announcements'])) ? $data['announcements'] : array();
 
-    set_transient(BOOKING_FACIL_WIDGET_NEWS_TRANSIENT, $news, $news ? 6 * HOUR_IN_SECONDS : 15 * MINUTE_IN_SECONDS);
+    set_transient(BOOKING_FACIL_WIDGET_NEWS_TRANSIENT, $news, $news ? HOUR_IN_SECONDS : 15 * MINUTE_IN_SECONDS);
     return $news;
 }
 

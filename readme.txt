@@ -1,27 +1,29 @@
 === BookingFacil Reservations for Accommodations ===
 Contributors: pabloaronnabookingfacil
-Tags: booking, reservations, accommodation, payments, saas
+Tags: booking, reservations, accommodation, camping, campsite, parcels, payments, saas
 Requires at least: 5.8
 Tested up to: 7.1.2
 Requires PHP: 7.4
-Stable tag: 1.3.21
+Stable tag: 1.3.22
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Accept online guest reservations for your accommodations and manage rates, availability, payments, and confirmations from WordPress.
+Accept online reservations for accommodations and campsites. Manage rates, parcel occupancy, payments, and confirmations from WordPress.
 
 == Description ==
 
-BookingFacil Reservations for Accommodations connects WordPress accommodation websites with the BookingFacil SaaS platform. It lets property owners manage accommodation units, rates, availability, reservations, guests, and payment settings from WordPress.
+BookingFacil Reservations for Accommodations connects WordPress lodging and tourism websites with the BookingFacil SaaS platform. It lets property owners manage accommodation units (cabins, apartments, hotel rooms), campsite parcels, rates, availability, guest stays, and payment settings from WordPress.
 
 Features include:
 
-* Accommodation unit, rate, and availability management.
-* Reservations, booking blocks, and guest CRM.
-* Mercado Pago integration for online payments.
+* Accommodation unit, rate, and calendar availability management for cabins, hotels, and rentals.
+* Dedicated Camping & Parcel Management: operational frontdesk module to register campers, assign pitches/dorms, track vehicle license plates, and monitor real-time parcel occupancy.
+* Campsite Cash Flow & Collection Reports: support for partial deposits, pay-on-arrival, stay settlement, and date-filtered revenue breakdowns.
+* Reservations, booking blocks, and guest CRM with instant D.N.I. and name autocomplete search.
+* Mercado Pago integration for online payments (with 100% and partial deposit modes).
 * Shortcodes to display a search form and accommodation catalog on any page.
-* Housekeeping reporting.
-* Discount coupons.
+* Housekeeping reporting and daily frontdesk cockpit.
+* Discount coupons and multi-rate configuration.
 
 == Installation ==
 
@@ -31,6 +33,10 @@ Features include:
 4. Configure your property in “BookingFacil > Settings”.
 
 == Frequently Asked Questions ==
+
+= Can I manage campsites, pitches, and camper groups? =
+
+Yes! BookingFacil includes a dedicated Camping & Parcel Management module. You can register walk-in campers and scheduled arrivals, assign parcel numbers or dorms, track vehicle license plates, record group headcounts (adults and children), log partial payments or deposits, and generate date-filtered cash collection reports directly from your WordPress dashboard.
 
 = Do I need a license? =
 
@@ -80,6 +86,13 @@ This plugin connects to the following external services:
 8. Housekeeping control.
 
 == Changelog ==
+
+= 1.3.22 =
+* Frontdesk Daily Operations: added interactive confirmation alert prior to check-in registration to prevent accidental clicks.
+* Frontdesk Check-in Workflow: registering a check-in instantly moves the reservation from Scheduled Arrivals to In-House Guests, automatically updating stay counters and physical room occupancy in real time.
+* Frontdesk Reversible Check-in: introduced "Deshacer Check-in" action on today's in-house cards to restore reservations back to arrivals if registered by mistake.
+* Housekeeping Express Cards: added distinct visual atmospheres, status badges, and guest indicators distinguishing occupied lodging units (indigo night theme) from vacant/available units (clean neutral dark).
+* Housekeeping Occupancy Counters: added total occupied vs. vacant lodging unit counters to the Housekeeping header alongside clean/dirty status.
 
 = 1.3.21 =
 * Camping & Parcel Management: added dedicated operational module for campsites, pitches, and dorms with active stay tracking, group counts, vehicle registration, and custom notes.
@@ -237,6 +250,9 @@ This plugin connects to the following external services:
 * Responsive layout improvements for accommodation cards.
 
 == Upgrade Notice ==
+
+= 1.3.22 =
+* Recommended update: enhances Frontdesk check-in workflow with interactive confirmation, automatic transfer to In-House Guests, reversible check-in, and clear visual distinction between vacant and occupied units in Housekeeping Express.
 
 = 1.3.21 =
 * Recommended update: adds dedicated Camping & Parcels management module, financial collection reports, checkout confirmation flow, and enhanced live guest search in reservation and check-in forms.

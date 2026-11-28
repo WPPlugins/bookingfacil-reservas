@@ -101,6 +101,8 @@ function booking_facil_proxy_handler()
         'owner/emails/queue-stats',
         'frontdesk',
         'camping',
+        'events',
+        'events-public',
     );
     $endpoint_matched = false;
     foreach ($allowed_endpoints as $allowed) {
@@ -116,13 +118,14 @@ function booking_facil_proxy_handler()
 
     // S6: Clasificación de endpoints públicos vs administrativos para control de acceso
     $is_public = false;
-    if ($method === 'GET' && ($endpoint === 'properties' || $endpoint === 'owner/payment-settings' || preg_match('/^public\/precheckin\/[a-zA-Z0-9_\-]+$/', $endpoint))) {
+    if ($method === 'GET' && ($endpoint === 'properties' || $endpoint === 'owner/payment-settings' || preg_match('/^public\/precheckin\/[a-zA-Z0-9_\-]+$/', $endpoint) || preg_match('/^events-public(\/|$)/', $endpoint))) {
         $is_public = true;
     } elseif ($method === 'POST' && (
         $endpoint === 'bookings' ||
         $endpoint === 'bookings/check-quote' ||
         preg_match('/^properties\/[0-9]+\/search$/', $endpoint) ||
-        preg_match('/^public\/precheckin\/[a-zA-Z0-9_\-]+$/', $endpoint)
+        preg_match('/^public\/precheckin\/[a-zA-Z0-9_\-]+$/', $endpoint) ||
+        preg_match('/^events-public\/[0-9]+\/orders$/', $endpoint)
     )) {
         $is_public = true;
     }
@@ -158,6 +161,11 @@ function booking_facil_proxy_handler()
     if (!empty($api_key)) {
         $headers['X-Owner-Api-Key'] = $api_key;
         $headers['X-Owner-Email'] = $email;
+    }
+    // Auditoría: identificar qué usuario de WP disparó la acción (opcional, back-compatible)
+    $wp_user = wp_get_current_user();
+    if ($wp_user && $wp_user->ID && !empty($wp_user->user_email)) {
+        $headers['X-WP-User'] = $wp_user->user_email;
     }
     $args = array(
         'headers' => $headers,
@@ -210,7 +218,22 @@ function booking_facil_proxy_handler()
                 }
             }
         }
+        // La descripción del evento admite HTML del editor enriquecido (wp_editor).
+        // Solo en POST/PUT de 'events' y 'events/{id}' — endpoints admin que ya exigieron
+        // manage_options — y con wp_kses_post para descartar scripts/iframes y otros tags peligrosos.
+        // No aplica a 'events-public' ni a subrutas (tipos, órdenes) que siguen sanitizadas.
+        $raw_event_description = null;
+        if (isset($body_data['description']) && is_string($body_data['description'])) {
+            $raw_event_description = $body_data['description'];
+        }
         $body_data = booking_facil_sanitize_proxy_value($body_data);
+        if (
+            null !== $raw_event_description &&
+            in_array($method, array('POST', 'PUT', 'PATCH'), true) &&
+            preg_match('#^events(/\d+)?$#', $endpoint)
+        ) {
+            $body_data['description'] = wp_kses_post($raw_event_description);
+        }
         if (!empty($api_key)) {
             $body_data['api_key'] = $api_key;
             $body_data['email'] = $email;

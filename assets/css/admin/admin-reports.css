@@ -1,0 +1,348 @@
+/* ==========================================================================
+   CENTRO DE REPORTES — tema oscuro coherente con Camping/Operativa
+   ========================================================================== */
+
+.wp-booking-reports-wrap {
+    color: #e4e4e7;
+}
+
+/* ---------- Encabezado ---------- */
+.wp-booking-reports-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding: 20px 24px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-left: 4px solid #00b4b9;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+
+.wp-booking-reports-title {
+    font-size: 22px !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+    margin: 0 0 6px 0 !important;
+    letter-spacing: -0.3px !important;
+}
+
+.wp-booking-reports-subtitle {
+    font-size: 13px !important;
+    color: #a1a1aa !important;
+    margin: 0 !important;
+}
+
+.wp-booking-reports-header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+/* ---------- Puerta PIN ---------- */
+.wp-booking-reports-gate {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 420px;
+}
+
+.wp-booking-reports-gate-card {
+    background: var(--zc-surface-elevated, #17202e);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 36px 40px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+
+.wp-booking-reports-gate-icon {
+    font-size: 42px;
+    margin-bottom: 10px;
+}
+
+.wp-booking-reports-gate-card h2 {
+    color: #f8fafc;
+    margin: 0 0 8px;
+    font-size: 20px;
+}
+
+.wp-booking-reports-gate-desc {
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0 0 18px;
+}
+
+.wp-booking-reports-gate-card #wp-booking-reports-gate-unlock,
+.wp-booking-reports-gate-card #wp-booking-reports-gate-setup {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.wp-booking-reports-pin-input {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.05);
+    color: #f8fafc;
+    font-size: 16px;
+    text-align: center;
+    letter-spacing: 4px;
+    box-sizing: border-box;
+}
+
+.wp-booking-reports-pin-input:focus {
+    border-color: #00b4b9;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 180, 185, 0.15);
+}
+
+.wp-booking-reports-gate-note {
+    font-size: 11.5px;
+    color: #64748b;
+    margin: 6px 0 0;
+}
+
+.wp-booking-reports-gate-error {
+    color: #f87171;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin: 12px 0 0;
+}
+
+/* ---------- Filtros ---------- */
+.wp-booking-reports-filters {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--zc-surface-elevated, #17202e);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+}
+
+.wp-booking-reports-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.wp-booking-reports-filter-group label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #94a3b8;
+}
+
+.wp-booking-reports-filter-group input[type="date"] {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 7px;
+    color: #f8fafc;
+    padding: 6px 10px;
+    font-size: 13px;
+    color-scheme: dark;
+}
+
+.wp-booking-reports-presets {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.wp-booking-reports-presets .button {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #d4d4d8 !important;
+    font-size: 12px;
+}
+
+.wp-booking-reports-presets .button:hover {
+    border-color: rgba(0, 180, 185, 0.45) !important;
+    color: #22d3ee !important;
+}
+
+/* ---------- Pestañas ---------- */
+.wp-booking-reports-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.wp-rep-tab {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #d4d4d8;
+    border-radius: 9px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.wp-rep-tab:hover {
+    border-color: rgba(0, 180, 185, 0.4);
+    color: #22d3ee;
+}
+
+.wp-rep-tab.active {
+    background: #00b4b9;
+    border-color: #00b4b9;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(0, 180, 185, 0.35);
+}
+
+/* ---------- Paneles ---------- */
+.wp-rep-panel { display: none; }
+.wp-rep-panel.active { display: block; }
+
+#wp-booking-reports-loading {
+    text-align: center;
+    padding: 30px;
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+/* ---------- KPIs ---------- */
+.wp-booking-reports-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.wp-rep-kpi {
+    background: var(--zc-surface-elevated, #17202e);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 11px;
+    padding: 14px 16px;
+}
+
+.wp-rep-kpi-title {
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #94a3b8;
+    margin-bottom: 6px;
+}
+
+.wp-rep-kpi-value {
+    font-size: 22px;
+    font-weight: 800;
+    color: #f8fafc;
+    line-height: 1.1;
+}
+
+.wp-rep-kpi-sub {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 4px;
+}
+
+/* ---------- Métodos ---------- */
+.wp-rep-methods {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.wp-rep-method-chip {
+    background: rgba(0, 180, 185, 0.08);
+    border: 1px solid rgba(0, 180, 185, 0.25);
+    border-radius: 14px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: #a5f3fc;
+}
+
+.wp-rep-method-chip strong { color: #f8fafc; }
+
+/* ---------- Tablas ---------- */
+.wp-rep-section-title {
+    color: #f8fafc;
+    font-size: 14px;
+    font-weight: 700;
+    margin: 18px 0 8px;
+}
+
+.wp-rep-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    background: var(--zc-surface-elevated, #17202e);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.wp-rep-table th {
+    background: rgba(255, 255, 255, 0.05);
+    color: #94a3b8;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 9px 10px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wp-rep-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    color: #cbd5e1;
+    vertical-align: top;
+}
+
+.wp-rep-table tr:last-child td { border-bottom: none; }
+.wp-rep-table small { color: #64748b; }
+
+.wp-rep-num { text-align: right; white-space: nowrap; }
+.wp-rep-num strong { color: #f8fafc; }
+
+.wp-rep-debt { color: #f87171 !important; }
+.wp-rep-debt strong { color: #f87171 !important; }
+
+.wp-rep-empty {
+    color: #64748b;
+    text-align: center;
+    padding: 24px;
+    font-size: 13px;
+    background: var(--zc-surface-elevated, #17202e);
+    border-radius: 10px;
+    border: 1px dashed rgba(255, 255, 255, 0.12);
+}
+
+/* ---------- Modal PIN ---------- */
+.wp-booking-reports-pin-modal {
+    max-width: 420px !important;
+    width: 90% !important;
+}
+
+.wp-booking-reports-pin-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 782px) {
+    .wp-booking-reports-gate-card { padding: 26px 20px; }
+    .wp-booking-reports-filters { flex-direction: column; align-items: stretch; }
+    .wp-booking-reports-kpis { grid-template-columns: repeat(2, 1fr); }
+}

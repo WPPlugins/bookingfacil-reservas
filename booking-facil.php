@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: BookingFacil Reservations for Accommodations
- * Description: Accept online reservations for accommodations and campsites. Manage rates, parcel occupancy, payments, and confirmations from WordPress.
- * Version:     1.3.22
+ * Description: Accept online reservations for accommodations, campsites, and events. Manage rates, parcel occupancy, event tickets with QR check-in, payments, and confirmations from WordPress.
+ * Version:     2.2.6
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author:      BookingFacil
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Definir constantes del plugin
-define( 'BOOKING_FACIL_VERSION', '1.3.22' );
+define( 'BOOKING_FACIL_VERSION', '2.2.6' );
 define( 'BOOKING_FACIL_PATH', plugin_dir_path( __FILE__ ) );
 define( 'BOOKING_FACIL_URL', plugin_dir_url( __FILE__ ) );
 
@@ -76,6 +76,7 @@ require_once BOOKING_FACIL_PATH . 'includes/telemetry.php';
 // Cargar el módulo de administración y configuración
 require_once BOOKING_FACIL_PATH . 'admin-settings.php';
 require_once BOOKING_FACIL_PATH . 'shortcodes.php';
+require_once BOOKING_FACIL_PATH . 'shortcodes-events.php';
 
 // Cargar integración con Elementor cuando esté disponible
 function booking_facil_load_elementor_integration() {

@@ -155,6 +155,8 @@
 }
 
 .wp-booking-form-group input[type="text"],
+.wp-booking-form-group input[type="email"],
+.wp-booking-form-group input[type="tel"],
 .wp-booking-form-group input[type="number"],
 .wp-booking-form-group input[type="url"],
 .wp-booking-form-group input[type="date"],
@@ -348,6 +350,7 @@
 /* Formularios, Inputs y Selects */
 .wp-booking-saas-container input[type="text"],
 .wp-booking-saas-container input[type="email"],
+.wp-booking-saas-container input[type="tel"],
 .wp-booking-saas-container input[type="url"],
 .wp-booking-saas-container input[type="password"],
 .wp-booking-saas-container input[type="number"],
@@ -492,6 +495,8 @@
 }
 
 .wp-booking-admin-modal-content input[type="text"],
+.wp-booking-admin-modal-content input[type="email"],
+.wp-booking-admin-modal-content input[type="tel"],
 .wp-booking-admin-modal-content input[type="number"],
 .wp-booking-admin-modal-content input[type="date"],
 .wp-booking-admin-modal-content textarea {
@@ -4917,3 +4922,496 @@
     flex-shrink: 0;
     color: currentColor;
 }
+.wp-booking-capacity-total {
+    margin: -4px 0 12px;
+    font-weight: 600;
+}
+
+/* ==========================================================================
+   FILTROS DE FECHA Y PAGINACIÓN DE RESERVAS
+   ========================================================================== */
+.wp-booking-date-filter-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.wp-booking-date-filter-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #a1a1aa;
+    white-space: nowrap;
+}
+
+.wp-booking-date-filter-input {
+    height: 35px !important;
+    line-height: 33px !important;
+    background-color: rgba(255, 255, 255, 0.03) !important;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 6px !important;
+    padding: 0 10px !important;
+    box-sizing: border-box !important;
+    color-scheme: dark;
+}
+
+.wp-booking-date-filter-input:focus {
+    border-color: #00b4b9 !important;
+    outline: none !important;
+}
+
+.wp-booking-reservations-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    padding: 10px 4px 2px;
+}
+
+.wp-booking-res-pager-info {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #a1a1aa;
+}
+
+.wp-booking-res-pager-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.wp-booking-res-page-btn {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #d4d4d8 !important;
+    border-radius: 6px !important;
+    min-width: 34px;
+    height: 32px !important;
+    line-height: 30px !important;
+    padding: 0 10px !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    cursor: pointer;
+}
+
+.wp-booking-res-page-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.12) !important;
+    border-color: #00b4b9 !important;
+    color: #ffffff !important;
+}
+
+.wp-booking-res-page-btn.active {
+    background: #00b4b9 !important;
+    border-color: #00b4b9 !important;
+    color: #04191c !important;
+    font-weight: 700 !important;
+}
+
+.wp-booking-res-page-btn:disabled {
+    opacity: 0.4 !important;
+    cursor: not-allowed !important;
+}
+
+.wp-booking-res-pager-dots {
+    color: #71717a;
+    padding: 0 4px;
+    font-weight: 700;
+}
+
+/* Barra GPS de Puesta en Marcha (exclusiva de pantallas del plugin) */
+.wbf-guide-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 0 0 18px 0;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(24, 24, 27, 0.98) 0%, rgba(15, 23, 42, 0.98) 100%);
+    border: 1px solid rgba(0, 180, 185, 0.4);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    color: #f4f4f5;
+}
+
+.wbf-guide-bar--success {
+    border-color: rgba(52, 211, 153, 0.5);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(24, 24, 27, 0.98) 100%);
+}
+
+.wbf-guide-bar--celebration {
+    border-color: rgba(52, 211, 153, 0.6);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(0, 180, 185, 0.14) 100%);
+}
+
+.wbf-guide-bar__left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+}
+
+.wbf-guide-bar__pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(0, 180, 185, 0.14);
+    border: 1px solid rgba(0, 180, 185, 0.35);
+    color: #2dd4bf;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.wbf-guide-bar__pill--success {
+    background: rgba(52, 211, 153, 0.15);
+    border-color: rgba(52, 211, 153, 0.4);
+    color: #34d399;
+}
+
+.wbf-guide-bar__copy {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.wbf-guide-bar__title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.35;
+}
+
+.wbf-guide-bar__desc {
+    font-size: 12.5px;
+    color: #cbd5e1;
+    line-height: 1.4;
+}
+
+.wbf-guide-bar__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+.wbf-guide-bar__btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 7px;
+    background: #00b4b9;
+    color: #04191c !important;
+    font-size: 12.5px;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 0;
+}
+
+.wbf-guide-bar__btn-primary:hover {
+    filter: brightness(1.08);
+    color: #04191c !important;
+}
+
+.wbf-guide-bar__btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #e4e4e7 !important;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.wbf-guide-bar__btn-secondary:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff !important;
+}
+
+.wbf-guide-bar__btn-secondary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.wbf-guide-bar__btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #a1a1aa;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.wbf-guide-bar__btn-icon:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.wbf-guide-bar-min {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 0 14px 0;
+}
+
+.wbf-guide-bar-min__pill {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #18181b;
+    border: 1px solid rgba(0, 180, 185, 0.4);
+    font-size: 12.5px;
+    color: #e4e4e7;
+}
+
+.wbf-guide-bar-min__score {
+    font-weight: 700;
+    color: #2dd4bf;
+}
+
+.wbf-guide-bar-min__next {
+    color: #cbd5e1;
+    max-width: 240px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 782px) {
+    .wbf-guide-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .wbf-guide-bar__left {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .wbf-guide-bar__actions {
+        width: 100%;
+    }
+
+    .wbf-guide-bar__btn-primary {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .wbf-guide-bar-min {
+        justify-content: stretch;
+    }
+
+    .wbf-guide-bar-min__pill {
+        width: 100%;
+        justify-content: space-between;
+        border-radius: 10px;
+    }
+
+    .wbf-guide-bar-min__next {
+        max-width: 100%;
+    }
+}
+
+/* Editor de Plantillas de WhatsApp (Configuración General) */
+.wbf-wa-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 16px;
+}
+
+.wbf-wa-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.wbf-wa-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.wbf-wa-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+}
+
+.wbf-wa-title-row h3 {
+    margin: 0;
+    font-size: 15px;
+    color: #ffffff;
+}
+
+.wbf-wa-badge {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #2dd4bf;
+    background: rgba(0, 180, 185, 0.12);
+    border: 1px solid rgba(0, 180, 185, 0.35);
+}
+
+.wbf-wa-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.wbf-wa-toolbar-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #a1a1aa;
+    margin-right: 4px;
+}
+
+.wbf-wa-chip {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 180, 185, 0.35);
+    background: rgba(0, 180, 185, 0.1);
+    color: #2dd4bf;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.wbf-wa-chip:hover {
+    background: rgba(0, 180, 185, 0.22);
+}
+
+.wbf-wa-emoji-btn {
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.wbf-wa-emoji-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.wbf-wa-field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.wbf-wa-field-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #e4e4e7;
+}
+
+.wbf-wa-textarea {
+    width: 100%;
+    min-height: 92px;
+    padding: 10px 12px !important;
+    border-radius: 8px !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    background: rgba(9, 9, 11, 0.75) !important;
+    color: #f4f4f5 !important;
+    font-size: 13.5px !important;
+    line-height: 1.5 !important;
+    box-sizing: border-box;
+    resize: vertical;
+}
+
+.wbf-wa-textarea:focus {
+    border-color: #00b4b9 !important;
+    outline: none !important;
+}
+
+.wbf-wa-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.wbf-wa-counter {
+    font-size: 12px;
+    font-weight: 600;
+    color: #a1a1aa;
+}
+
+.wbf-wa-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wbf-wa-preview-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #94a3b8;
+}
+
+.wbf-wa-bubble {
+    align-self: flex-start;
+    max-width: 100%;
+    padding: 10px 14px;
+    border-radius: 12px 12px 12px 2px;
+    background: #005c4b;
+    color: #e9edef;
+    font-size: 13.5px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.wbf-wa-bubble-link {
+    color: #53bdeb;
+    text-decoration: underline;
+}
+

@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const addGlobalServiceBtn = document.getElementById('wp-booking-add-global-service-btn');
   const feedbackGlobalServices = document.getElementById('wp-booking-global-services-feedback');
   let allUnits = [];
+  let currentPropertyId = null;
 
   // Cargar si estamos en la vista de servicios
   if (document.getElementById('wp-booking-global-services-form')) {
@@ -27,7 +28,13 @@ document.addEventListener('DOMContentLoaded', function () {
     bookingFacilAdminFetch('properties', 'GET').then(data => {
       if (data.success && data.properties && data.properties.length > 0) {
         const property = data.properties[0];
+        currentPropertyId = property.id;
         allUnits = property.units || [];
+        if (Array.isArray(property.services) && property.services.length > 0) {
+          if (window.bookingFacilConfig) {
+            window.bookingFacilConfig.global_services = property.services;
+          }
+        }
       }
       renderGlobalServicesList();
     }).catch(err => {
@@ -630,11 +637,17 @@ document.addEventListener('DOMContentLoaded', function () {
         feedbackGlobalServices.innerHTML = 'Guardando servicios... <span class="wp-booking-admin-spinner"></span>';
       }
 
-      fetch(cfgObj.ajax_url, {
+      const saveAjax = fetch(cfgObj.ajax_url, {
         method: 'POST',
         body: formData
-      }).then(res => res.json()).then(data => {
-        if (data.success) {
+      }).then(res => res.json());
+
+      const saveSaas = currentPropertyId
+        ? bookingFacilAdminFetch(`properties/${currentPropertyId}`, 'PUT', { services }).catch(() => null)
+        : Promise.resolve(null);
+
+      Promise.all([saveAjax, saveSaas]).then(([data]) => {
+        if (data && data.success) {
           if (feedbackGlobalServices) {
             feedbackGlobalServices.className = 'wp-booking-admin-feedback success';
             feedbackGlobalServices.style.backgroundColor = '#e7f4ec';

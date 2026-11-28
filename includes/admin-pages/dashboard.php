@@ -53,34 +53,9 @@ function booking_facil_render_settings_page()
         delete_option('booking_facil_show_telemetry_opt_in');
     }
 
-    // Detectar si viene la clave API automáticamente desde el portal SaaS
-    if (isset($_GET['api_key'])) {
-        // Verificar nonce para prevenir CSRF en la inyección de API key via URL
-        $nonce = isset($_GET['_wpnonce']) ? sanitize_text_field(wp_unslash($_GET['_wpnonce'])) : '';
-        if (!wp_verify_nonce($nonce, 'booking_facil_activate_key')) {
-            // Sin nonce válido, no procesar ni guardar nada
-            wp_die(
-                __('Error de seguridad: Token de verificación inválido. Por favor, activa tu licencia desde el portal de Booking Fácil.', 'bookingfacil-reservas'),
-                __('Error de Seguridad', 'bookingfacil-reservas'),
-                array('response' => 403, 'back_link' => true)
-            );
-        }
-
-        $api_key = sanitize_text_field(wp_unslash($_GET['api_key']));
-        booking_facil_set_api_key($api_key);
-        
-        // Guardar también el email si viene en el retorno
-        if (isset($_GET['email'])) {
-            booking_facil_set_email(sanitize_email(wp_unslash($_GET['email'])));
-        }
-        
-        // Borrar transient para forzar validación inmediata
-        delete_transient('booking_facil_api_data');
-        
-        // Redirigir limpiando los query params
-        wp_safe_redirect(remove_query_arg(array('api_key', 'email', '_wpnonce')));
-        exit;
-    }
+    // La activación via GET (api_key + _wpnonce) se procesa en admin_init
+    // (booking_facil_process_activation_link en admin-menu.php), antes de que
+    // se envíen headers. Aquí solo leemos el resultado que dejó en transient.
 
     $saved_api_key = booking_facil_get_api_key();
     
@@ -94,7 +69,8 @@ function booking_facil_render_settings_page()
 
     $status = isset($api_data['status']) ? $api_data['status'] : 'inactive';
     $is_active = ('active' === $status || 'paused' === $status);
-    $has_preapproval = !empty($api_data['mp_preapproval_id']);
+    $is_trial = !empty($api_data['trial']['isTrial']);
+    $has_preapproval = !empty($api_data['mp_preapproval_id']) && !$is_trial;
     $was_active = ('inactive' === $status && !empty($api_data['owner_name']) && !empty($api_data['plan']));
 
     // Mostrar alerta de servidor caído antes de abrir el contenedor SaaS,
@@ -109,6 +85,56 @@ function booking_facil_render_settings_page()
         <?php
         $telemetry_preference_saved = (bool) get_option('booking_facil_telemetry_preference_saved');
         ?>
+
+        <?php
+        // Resultado del proceso de activación (seteado por booking_facil_process_activation_link)
+        $activation_result = get_transient('booking_facil_activation_result');
+        if (false !== $activation_result):
+            delete_transient('booking_facil_activation_result');
+            $act_status = isset($activation_result['status']) ? $activation_result['status'] : 'error';
+            if ('active' === $act_status || 'paused' === $act_status):
+                $act_owner = !empty($activation_result['owner_name']) ? $activation_result['owner_name'] : (isset($activation_result['email']) ? $activation_result['email'] : '');
+                $act_plan = !empty($activation_result['plan']) ? $activation_result['plan'] : '—';
+                $act_expires = !empty($activation_result['expires_at']) ? date_i18n(get_option('date_format'), strtotime($activation_result['expires_at'])) : '—';
+                ?>
+                <div class="notice notice-success is-dismissible wbf-own-notice">
+                    <p>
+                        ✅ <strong><?php esc_html_e('Licencia activada y verificada correctamente.', 'bookingfacil-reservas'); ?></strong><br>
+                        <?php
+                        printf(
+                            /* translators: 1: nombre del titular, 2: plan, 3: fecha de vencimiento */
+                            esc_html__('Cuenta: %1$s · Plan: %2$s · Válida hasta: %3$s', 'bookingfacil-reservas'),
+                            '<strong>' . esc_html($act_owner) . '</strong>',
+                            '<strong>' . esc_html($act_plan) . '</strong>',
+                            '<strong>' . esc_html($act_expires) . '</strong>'
+                        );
+                        ?>
+                    </p>
+                </div>
+            <?php elseif ('link_invalid' === $act_status): ?>
+                <div class="notice notice-error is-dismissible wbf-own-notice">
+                    <p>
+                        🔗 <strong><?php esc_html_e('El enlace de activación no pudo utilizarse.', 'bookingfacil-reservas'); ?></strong><br>
+                        <?php echo esc_html(isset($activation_result['message']) ? $activation_result['message'] : __('Enlace inválido.', 'bookingfacil-reservas')); ?><br>
+                        <?php esc_html_e('Pedile a soporte de Booking Fácil que te genere un enlace nuevo.', 'bookingfacil-reservas'); ?>
+                    </p>
+                </div>
+            <?php elseif ('invalid' === $act_status): ?>
+                <div class="notice notice-error is-dismissible wbf-own-notice">
+                    <p>
+                        ❌ <strong><?php esc_html_e('La clave fue rechazada por el servidor.', 'bookingfacil-reservas'); ?></strong><br>
+                        <?php echo esc_html(isset($activation_result['message']) ? $activation_result['message'] : __('Clave inválida.', 'bookingfacil-reservas')); ?>
+                    </p>
+                </div>
+            <?php else: ?>
+                <div class="notice notice-warning is-dismissible wbf-own-notice">
+                    <p>
+                        ⚠️ <strong><?php esc_html_e('La clave se guardó, pero no se pudo verificar con el servidor.', 'bookingfacil-reservas'); ?></strong><br>
+                        <?php echo esc_html(isset($activation_result['message']) ? $activation_result['message'] : __('Sin respuesta del servidor.', 'bookingfacil-reservas')); ?>
+                    </p>
+                </div>
+            <?php endif; ?>
+        <?php endif; ?>
 
         <?php if (get_option('booking_facil_show_telemetry_opt_in')): ?>
             <div class="wp-booking-tab-content wbf-style-9e2a8ffc">
@@ -134,9 +160,31 @@ function booking_facil_render_settings_page()
             <?php booking_facil_render_telemetry_preferences(); ?>
         <?php endif; ?>
 
-        <?php if ($is_active): ?>
+        <?php if ($is_active || $was_active): ?>
             <h1 class="wp-booking-admin-title">🔑 <?php esc_html_e( 'Licencia SaaS - Booking Fácil', 'bookingfacil-reservas' ); ?></h1>
             <p><?php esc_html_e( 'Vincula este WordPress con el servidor central para habilitar la sincronización de reservas e inventarios.', 'bookingfacil-reservas' ); ?></p>
+
+            <?php if ($was_active): ?>
+                <!-- AVISO DE REACTIVACION PARA SUSCRIPCIONES VENCIDAS -->
+                <div class="wp-booking-saas-reactivate-notice" style="margin-bottom: 24px;">
+                    <div class="wp-booking-saas-reactivate-notice__icon">🚨</div>
+                    <h2><?php esc_html_e( 'Tu suscripción de Booking Fácil se encuentra vencida', 'bookingfacil-reservas' ); ?></h2>
+                    <p><?php esc_html_e( 'La recepción de nuevas reservas online está pausada temporalmente. Tus cabañas, tarifas y reservas anteriores siguen guardadas. Seleccioná tu plan acá abajo y aboná con Mercado Pago para reactivar tu cuenta en el acto.', 'bookingfacil-reservas' ); ?></p>
+                    <div class="wp-booking-saas-reactivate-notice__details">
+                        <span>👤 <?php echo esc_html($api_data['owner_name']); ?></span>
+                        <span>📋 <?php printf(esc_html__('Plan: %s', 'bookingfacil-reservas'), esc_html($api_data['plan'])); ?></span>
+                        <?php if (!empty($api_data['expires_at'])):
+                            $reactivate_date = DateTime::createFromFormat('Y-m-d', $api_data['expires_at']);
+                            $reactivate_date = $reactivate_date ? $reactivate_date->format('d/m/Y') : esc_html($api_data['expires_at']);
+                        ?>
+                            <span>📅 <?php printf(esc_html__('Venció el: %s', 'bookingfacil-reservas'), esc_html($reactivate_date)); ?></span>
+                        <?php endif; ?>
+                    </div>
+                    <a href="#wp-booking-saas-change-plan-card" class="button wbf-btn-reactivate-danger">
+                        💳 <?php esc_html_e( 'Ir a pagar y reactivar mi plan ↓', 'bookingfacil-reservas' ); ?>
+                    </a>
+                </div>
+            <?php endif; ?>
 
             <div class="wbf-style-d001ce64">
 
@@ -240,8 +288,9 @@ function booking_facil_render_settings_page()
                                         case 'paused':
                                             echo wp_kses_post( '<span class="wbf-style-83442338">🟡 ' . esc_html__( 'CATÁLOGO (Sólo WhatsApp)', 'bookingfacil-reservas' ) . '</span>' );
                                             break;
+                                        case 'inactive':
                                         case 'invalid':
-                                            echo wp_kses_post( '<span class="wbf-style-1ed960e2">🔴 ' . esc_html__( 'INVÁLIDO / EXPIRADO', 'bookingfacil-reservas' ) . '</span>' );
+                                            echo wp_kses_post( '<span class="wbf-style-1ed960e2">🔴 ' . esc_html__( 'SUSCRIPCIÓN VENCIDA', 'bookingfacil-reservas' ) . '</span>' );
                                             break;
                                         case 'error':
                                             echo wp_kses_post( '<span class="wbf-style-1ed960e2">🔴 ' . esc_html__( 'ERROR CONEXIÓN', 'bookingfacil-reservas' ) . '</span>' );
@@ -313,13 +362,52 @@ function booking_facil_render_settings_page()
                         </button>
                         <div id="wp-booking-subscription-feedback" class="wbf-style-ea1aa16b"></div>
                     </div>
-                    <?php elseif ($status === 'active' && !$has_preapproval): ?>
-                    <!-- Suscripción activa por cupón/promoción: no hay preapproval para cancelar -->
+                    <?php elseif ($status === 'active' && !$has_preapproval):
+                        $trial_info = isset($api_data['trial']) && is_array($api_data['trial']) ? $api_data['trial'] : array();
+                        $tb_used = isset($trial_info['bookingsUsed']) ? intval($trial_info['bookingsUsed']) : 0;
+                        $tb_lim  = isset($trial_info['bookingsLimit']) && $trial_info['bookingsLimit'] !== null ? intval($trial_info['bookingsLimit']) : 5;
+                        $tt_used = isset($trial_info['ticketsUsed']) ? intval($trial_info['ticketsUsed']) : 0;
+                        $tt_lim  = isset($trial_info['ticketsLimit']) && $trial_info['ticketsLimit'] !== null ? intval($trial_info['ticketsLimit']) : 10;
+                    ?>
+                    <!-- Suscripción activa por período de prueba / cupón -->
                     <div id="wp-booking-subscription-management" class="wbf-style-e8cc43c3">
-                        <h3 class="wbf-style-fe09a015">🎁 <?php esc_html_e( 'Suscripción de Prueba Activa', 'bookingfacil-reservas' ); ?></h3>
+                        <h3 class="wbf-style-fe09a015">🧪 <?php esc_html_e( 'Período de Prueba Activo', 'bookingfacil-reservas' ); ?></h3>
                         <p class="wbf-style-1fef451b">
-                            <?php esc_html_e( 'Tu suscripción está activa por un período de prueba o código promocional. No hay cobros recurrentes de Mercado Pago configurados, por lo que no es necesario cancelar. Cuando finalice el período gratuito podrás contratar un plan de pago.', 'bookingfacil-reservas' ); ?>
+                            <?php esc_html_e( 'Tu cuenta está en período de prueba con todas las herramientas habilitadas. Al activar tu suscripción mensual o anual con Mercado Pago acá abajo, se liberan automáticamente las reservas y entradas ilimitadas de tu plan.', 'bookingfacil-reservas' ); ?>
                         </p>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px;">
+                            <div style="background: rgba(9, 9, 11, 0.55); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 10px 12px;">
+                                <div style="font-size: 11px; color: #a1a1aa; text-transform: uppercase; font-weight: 700;">
+                                    <?php esc_html_e( 'Reservas en prueba', 'bookingfacil-reservas' ); ?>
+                                </div>
+                                <div style="font-size: 18px; font-weight: 800; color: <?php echo esc_attr($tb_used >= $tb_lim ? '#ef4444' : '#00b4b9'); ?>; margin-top: 2px;">
+                                    <?php echo esc_html($tb_used . ' / ' . $tb_lim); ?>
+                                </div>
+                            </div>
+                            <div style="background: rgba(9, 9, 11, 0.55); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 10px 12px;">
+                                <div style="font-size: 11px; color: #a1a1aa; text-transform: uppercase; font-weight: 700;">
+                                    <?php esc_html_e( 'Entradas QR en prueba', 'bookingfacil-reservas' ); ?>
+                                </div>
+                                <div style="font-size: 18px; font-weight: 800; color: <?php echo esc_attr($tt_used >= $tt_lim ? '#ef4444' : '#fbbf24'); ?>; margin-top: 2px;">
+                                    <?php echo esc_html($tt_used . ' / ' . $tt_lim); ?>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="wbf-plan-footer-action-wrap">
+                            <a href="#wp-booking-saas-change-plan-card" class="button wbf-btn-upgrade-teal">
+                                💳 <?php esc_html_e( 'Pasar a Plan Pago con Mercado Pago ↓', 'bookingfacil-reservas' ); ?>
+                            </a>
+                        </div>
+                    </div>
+                    <?php elseif ($was_active): ?>
+                    <div id="wp-booking-subscription-management" class="wbf-style-e8cc43c3">
+                        <h3 class="wbf-style-fe09a015">💳 <?php esc_html_e( 'Reactivar Suscripción', 'bookingfacil-reservas' ); ?></h3>
+                        <p class="wbf-style-1fef451b">
+                            <?php esc_html_e( 'Tu período ha vencido. Elegí tu plan acá abajo para abonar con Mercado Pago y volver a habilitar la recepción de reservas online de forma inmediata.', 'bookingfacil-reservas' ); ?>
+                        </p>
+                        <a href="#wp-booking-saas-change-plan-card" class="button wbf-btn-reactivate-danger">
+                            💳 <?php esc_html_e( 'Elegir plan y pagar ahora ↓', 'bookingfacil-reservas' ); ?>
+                        </a>
                     </div>
                     <?php endif; ?>
                 </div>
@@ -344,22 +432,26 @@ function booking_facil_render_settings_page()
                     </div>
                 </div>
                 <p class="wbf-style-ad9c9e33">
-                    <?php esc_html_e( 'Selecciona uno de los planes disponibles para realizar un upgrade o downgrade directamente. Recuerda que no es posible utilizar cupones promocionales para cambios de plan.', 'bookingfacil-reservas' ); ?>
+                    <?php esc_html_e( 'Tu plan actual ya está preseleccionado. Podés activar tu suscripción sobre tu mismo plan o elegir otro plan superior o inferior antes de abonar con Mercado Pago.', 'bookingfacil-reservas' ); ?>
                 </p>
 
-                <!-- Contenedor dinámico de planes cargado por JS -->
-                <div class="wp-booking-saas-plans-list wbf-style-ffbeea3c" id="wp-booking-saas-change-plan-plans-container">
+                <!-- Contenedor dinámico de planes cargado por JS (3 Cards en Grilla Horizontal) -->
+                <div class="wp-booking-saas-plans-grid" id="wp-booking-saas-change-plan-plans-container">
                     <div class="wbf-style-2ee6304a">
                         <div class="wp-booking-admin-spinner wbf-style-6769114e"></div>
                         <p><?php esc_html_e( 'Cargando planes disponibles...', 'bookingfacil-reservas' ); ?></p>
                     </div>
                 </div>
 
-                <!-- Formulario/Controles del cambio de plan -->
-                <div id="wp-booking-saas-change-plan-controls" class="wbf-style-3955cf7a">
-                    <div id="wp-booking-saas-change-plan-feedback" class="wbf-style-3bc00dc6"></div>
+                <!-- Barra de confirmación de cambio de plan -->
+                <div id="wp-booking-saas-change-plan-controls" class="wbf-change-plan-confirmation-bar is-hidden">
+                    <div class="wbf-change-plan-summary-info">
+                        <div id="wp-booking-saas-change-plan-summary-title" class="wbf-change-plan-summary-title"></div>
+                        <p id="wp-booking-saas-change-plan-summary-desc" class="wbf-change-plan-summary-desc"></p>
+                    </div>
+                    <div id="wp-booking-saas-change-plan-feedback" class="is-hidden"></div>
 
-                    <button type="button" id="wp-booking-saas-confirm-change-plan-btn" class="wp-booking-saas-btn-primary wbf-style-dde204ed">
+                    <button type="button" id="wp-booking-saas-confirm-change-plan-btn" class="wbf-change-plan-primary-btn">
                         <?php esc_html_e( 'Activar suscripción', 'bookingfacil-reservas' ); ?>
                     </button>
                 </div>
@@ -479,11 +571,11 @@ function booking_facil_render_settings_page()
                                 </div>
 
                                 <div class="wp-booking-saas-form-group">
-                                    <label><?php esc_html_e( 'Teléfono de contacto', 'bookingfacil-reservas' ); ?></label>
-                                    <input type="tel" id="wp-booking-saas-owner-phone"
+                                    <label><?php esc_html_e( 'Teléfono / WhatsApp comercial *', 'bookingfacil-reservas' ); ?></label>
+                                    <input type="tel" id="wp-booking-saas-owner-phone" required
                                         placeholder="<?php esc_attr_e( 'Ej. +54 9 11 1234-5678', 'bookingfacil-reservas' ); ?>" />
                                     <p class="wbf-style-d9c9a75b">
-                                        <?php esc_html_e( 'Opcional. Nos ayuda a contactarte por WhatsApp si hay algún problema con tu facturación o suscripción.', 'bookingfacil-reservas' ); ?>
+                                        <?php esc_html_e( 'Obligatorio para validar la identidad de tu alojamiento y asistirte por WhatsApp.', 'bookingfacil-reservas' ); ?>
                                     </p>
                                 </div>
 
@@ -566,7 +658,7 @@ function booking_facil_render_settings_page()
                                 <div class="wp-booking-saas-form-group">
                                     <label><?php esc_html_e( '¿Tienes un cupón promocional?', 'bookingfacil-reservas' ); ?></label>
                                     <div class="wp-booking-saas-promo-row">
-                                        <input type="text" id="wp-booking-saas-promocode" placeholder="<?php esc_attr_e( 'Ej. BIENVENIDO30', 'bookingfacil-reservas' ); ?>" class="wbf-style-90fefe9a" />
+                                        <input type="text" id="wp-booking-saas-promocode" placeholder="<?php esc_attr_e( 'Ej. PRUEBA14', 'bookingfacil-reservas' ); ?>" class="wbf-style-90fefe9a" />
                                         <button type="button" id="wp-booking-saas-apply-promo-btn"
                                             class="wp-booking-saas-btn-secondary"><?php esc_html_e( 'Aplicar', 'bookingfacil-reservas' ); ?></button>
                                     </div>

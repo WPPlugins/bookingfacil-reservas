@@ -223,6 +223,48 @@ function booking_facil_check_api_status($api_key, $force_check = false)
 }
 
 /**
+ * Canjear un token de activación de un solo uso por la API key real.
+ * El enlace de reactivación lleva un token efímero en lugar de la api_key
+ * (que nunca debe viajar en una URL compartida).
+ *
+ * @return array Respuesta del servidor: success + api_key/email, o success=false + message.
+ */
+function booking_facil_redeem_activation_token($token)
+{
+    $url = booking_facil_get_api_url() . '/activate-token';
+    $response = wp_remote_post($url, array(
+        'body' => wp_json_encode(array(
+            'token'        => $token,
+            'install_uuid' => function_exists('booking_facil_get_install_uuid') ? booking_facil_get_install_uuid() : '',
+        )),
+        'headers' => array(
+            'Content-Type'  => 'application/json',
+            'X-WP-Site-URL' => site_url(),
+        ),
+        'timeout' => 15,
+        'data_format' => 'body',
+    ));
+
+    if (is_wp_error($response)) {
+        booking_facil_log('[Booking Fácil] Error canjeando token de activación: ' . $response->get_error_message());
+        return array(
+            'success' => false,
+            'message' => sprintf( esc_html__( 'Error al conectar con el servidor SaaS: %s', 'bookingfacil-reservas' ), esc_html( $response->get_error_message() ) )
+        );
+    }
+
+    $data = json_decode(wp_remote_retrieve_body($response), true);
+    if (!is_array($data)) {
+        booking_facil_log('[Booking Fácil] Respuesta inválida al canjear token. HTTP ' . wp_remote_retrieve_response_code($response));
+        return array('success' => false, 'message' => __('Respuesta inválida del servidor.', 'bookingfacil-reservas'));
+    }
+    if (empty($data['success'])) {
+        booking_facil_log('[Booking Fácil] Canje de token rechazado: ' . (isset($data['message']) ? $data['message'] : 'sin mensaje'));
+    }
+    return $data;
+}
+
+/**
  * Helper para verificar la conexión SaaS antes de permitir el acceso a submenús
  */
 function booking_facil_check_connection_or_abort($api_data = null)
@@ -236,29 +278,52 @@ function booking_facil_check_connection_or_abort($api_data = null)
     $status = isset($api_data['status']) ? $api_data['status'] : 'inactive';
     $is_connected = ('active' === $status || 'paused' === $status);
 
-    // Actualizar los límites en bookingFacilConfig desde la respuesta real del servidor.
-    if ($is_connected && !empty($api_data['limits']) && wp_script_is('booking-facil-admin-common', 'enqueued')) {
+    // Actualizar los límites, estado de suscripción y datos de trial en bookingFacilConfig
+    if ($is_connected && wp_script_is('booking-facil-admin-common', 'enqueued')) {
+        $license_url = admin_url('admin.php?page=booking-license#wp-booking-saas-change-plan-card');
+        $inline_js = 'bookingFacilConfig.subscription_status = ' . wp_json_encode($status) . ';';
+        $inline_js .= 'bookingFacilConfig.license_url = ' . wp_json_encode($license_url) . ';';
+        if (!empty($api_data['limits'])) {
+            $inline_js .= 'bookingFacilConfig.limits = ' . wp_json_encode($api_data['limits']) . ';';
+        }
+        if (!empty($api_data['trial'])) {
+            $inline_js .= 'bookingFacilConfig.trial = ' . wp_json_encode($api_data['trial']) . ';';
+        }
         wp_add_inline_script(
             'booking-facil-admin-common',
-            'if (typeof bookingFacilConfig !== "undefined") { bookingFacilConfig.limits = ' . wp_json_encode($api_data['limits']) . '; }',
+            'if (typeof bookingFacilConfig !== "undefined") { ' . $inline_js . ' }',
             'after'
         );
     }
 
     if (!$is_connected) {
+        $was_active_notice = ('inactive' === $status && !empty($api_data['owner_name']) && !empty($api_data['plan']));
+        $target_license_url = $was_active_notice
+            ? admin_url('admin.php?page=booking-license#wp-booking-saas-change-plan-card')
+            : admin_url('admin.php?page=booking-license');
         ?>
         <div class="wrap wp-booking-admin-wrap wp-booking-restricted-page">
             <hr class="wp-header-end wbf-style-224b51a7">
             <div class="wp-booking-restricted-container">
-                <div class="wbf-style-db5be873"><?php echo esc_html( 'error' === $status ? '⚠️' : '🔑' ); ?></div>
+                <div class="wbf-style-db5be873"><?php echo esc_html( 'error' === $status ? '⚠️' : ($was_active_notice ? '🚨' : '🔑') ); ?></div>
                 <h1 class="wp-booking-restricted-title">
-                    <?php echo esc_html( 'error' === $status ? __( 'Servidor central no disponible', 'bookingfacil-reservas' ) : __( 'Activación Requerida', 'bookingfacil-reservas' ) ); ?>
+                    <?php
+                    if ('error' === $status) {
+                        echo esc_html__( 'Servidor central no disponible', 'bookingfacil-reservas' );
+                    } elseif ($was_active_notice) {
+                        echo esc_html__( 'Suscripción Vencida — Reactivación Requerida', 'bookingfacil-reservas' );
+                    } else {
+                        echo esc_html__( 'Activación Requerida', 'bookingfacil-reservas' );
+                    }
+                    ?>
                 </h1>
                 <p class="wp-booking-restricted-subtitle">
                     <?php if ('error' === $status): ?>
                         <?php esc_html_e( 'No pudimos conectar con el servidor central.', 'bookingfacil-reservas' ); ?><br>
                         La página se actualizará automáticamente en <span id="wp-booking-retry-countdown">10</span> segundos.<br>
                         <small class="wbf-style-262f8074">Si el problema persiste, verificá que el servidor SaaS esté en ejecución.</small>
+                    <?php elseif ($was_active_notice): ?>
+                        <?php esc_html_e( 'Tu período de prueba o abono mensual ha finalizado y la recepción de nuevas reservas online está pausada temporalmente. Tus cabañas, tarifas y reservas anteriores siguen 100% guardadas.', 'bookingfacil-reservas' ); ?>
                     <?php else: ?>
                         <?php esc_html_e( 'Para comenzar a utilizar Booking Fácil y recibir reservas directamente en tu sitio, necesitas activar tu licencia.', 'bookingfacil-reservas' ); ?>
                     <?php endif; ?>
@@ -266,9 +331,11 @@ function booking_facil_check_connection_or_abort($api_data = null)
                 
                 <div class="wp-booking-restricted-grid">
                     <div class="wp-booking-restricted-col wbf-style-cb69598e">
-                        <h3>🚀 <?php esc_html_e( '¿Primera vez activando el plugin?', 'bookingfacil-reservas' ); ?></h3>
+                        <h3>🚀 <?php echo $was_active_notice ? esc_html__( '¿Cómo reactivo mi cuenta?', 'bookingfacil-reservas' ) : esc_html__( '¿Primera vez activando el plugin?', 'bookingfacil-reservas' ); ?></h3>
                         <p>
-                            Al activar tu licencia, conectarás este WordPress con el servidor central de Booking Fácil. Esto te permitirá gestionar unidades, tarifas y cobros automáticos mediante Mercado Pago sin comisiones.
+                            <?php echo $was_active_notice
+                                ? esc_html__( 'Hacé clic en el botón de abajo para elegir tu plan y abonar con Mercado Pago. En cuanto se confirme el pago, tu cuenta se reactiva automáticamente sin perder ningún dato.', 'bookingfacil-reservas' )
+                                : esc_html__( 'Al activar tu licencia, conectarás este WordPress con el servidor central de Booking Fácil. Esto te permitirá gestionar unidades, tarifas y cobros automáticos mediante Mercado Pago sin comisiones.', 'bookingfacil-reservas' ); ?>
                         </p>
                     </div>
                     <div class="wp-booking-restricted-col wbf-style-f2f04c27">
@@ -279,8 +346,8 @@ function booking_facil_check_connection_or_abort($api_data = null)
                     </div>
                 </div>
 
-                <a href="<?php echo esc_url( admin_url('admin.php?page=booking-license') ); ?>" class="wp-booking-restricted-btn">
-                    <?php esc_html_e( 'Ir a Licencia', 'bookingfacil-reservas' ); ?>
+                <a href="<?php echo esc_url( $target_license_url ); ?>" class="wp-booking-restricted-btn">
+                    <?php echo $was_active_notice ? '💳 ' . esc_html__( 'Ir a Pagar y Reactivar Suscripción', 'bookingfacil-reservas' ) : esc_html__( 'Ir a Licencia', 'bookingfacil-reservas' ); ?>
                 </a>
             </div>
         </div>

@@ -200,6 +200,36 @@ function booking_facil_render_frontdesk_page()
 
         </div>
 
+        <!-- MODAL FINALIZAR ESTADÍA (CHECK-OUT / SALIDA ANTICIPADA) -->
+        <div id="wp-booking-fd-finish-modal" class="wp-booking-fd-modal">
+            <div class="wp-booking-fd-modal-content">
+                <span class="wp-booking-fd-modal-close" id="wp-booking-fd-finish-close">&times;</span>
+                <h3 class="wp-booking-fd-modal-title">🏁 <?php esc_html_e('Finalizar Estadía', 'bookingfacil-reservas'); ?></h3>
+                <hr class="wp-booking-fd-modal-divider">
+
+                <div id="wp-booking-fd-finish-details" class="wp-booking-fd-modal-details">
+                    <!-- Inyectado por JS -->
+                </div>
+
+                <div id="wp-booking-fd-finish-debt-alert" class="wp-booking-fd-finish-alert wp-booking-fd-finish-alert-debt">
+                    <!-- Aviso de saldo pendiente inyectado por JS -->
+                </div>
+
+                <label id="wp-booking-fd-finish-shorten-wrap" class="wp-booking-fd-finish-shorten">
+                    <input type="checkbox" id="wp-booking-fd-finish-shorten" />
+                    <span id="wp-booking-fd-finish-shorten-text"></span>
+                </label>
+
+                <p class="wp-booking-fd-finish-note"><?php esc_html_e('Al finalizar se registra el egreso y la unidad asignada pasa a "Sucia" para el equipo de limpieza.', 'bookingfacil-reservas'); ?></p>
+
+                <div class="wp-booking-fd-modal-actions">
+                    <button type="button" class="button" id="wp-booking-fd-finish-cancel"><?php esc_html_e('Cancelar', 'bookingfacil-reservas'); ?></button>
+                    <button type="button" class="button button-secondary" id="wp-booking-fd-finish-collect">💵 <?php esc_html_e('Cobrar Saldo', 'bookingfacil-reservas'); ?></button>
+                    <button type="button" class="button button-primary wp-booking-fd-modal-submit-btn" id="wp-booking-fd-finish-confirm">🏁 <?php esc_html_e('Finalizar', 'bookingfacil-reservas'); ?></button>
+                </div>
+            </div>
+        </div>
+
         <!-- MODAL RÁPIDO PARA COBRAR SALDO EN MOSTRADOR -->
         <div id="wp-booking-fd-collect-modal" class="wp-booking-fd-modal">
             <div class="wp-booking-fd-modal-content">

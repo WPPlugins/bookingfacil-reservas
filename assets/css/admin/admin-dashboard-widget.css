@@ -949,3 +949,108 @@
 	color: var(--bf-muted);
 }
 
+
+/* ==========================================================================
+   Widget Eventos y Entradas (bf-ev)
+   ========================================================================== */
+
+.bf-ev-header {
+	background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(139, 92, 246, 0));
+}
+
+.bf-ev-logo {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 8px;
+	background: #8b5cf6;
+	color: #fff;
+	font-size: 20px;
+}
+
+.bf-ev-kpis {
+	padding: 12px 12px 0;
+}
+
+.bf-ev-list {
+	padding: 10px 12px 4px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.bf-ev-item {
+	border: 1px solid var(--bf-border);
+	border-radius: 8px;
+	padding: 10px 12px;
+	background: #fff;
+	transition: border-color .15s ease;
+}
+
+.bf-ev-item:hover {
+	border-color: #c4b5fd;
+}
+
+.bf-ev-item--live {
+	border-color: #8b5cf6;
+	background: linear-gradient(135deg, rgba(139, 92, 246, .05), rgba(139, 92, 246, 0));
+}
+
+.bf-ev-item-top {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 8px;
+	margin-bottom: 8px;
+	flex-wrap: wrap;
+}
+
+.bf-ev-item-name {
+	font-weight: 700;
+	font-size: 13px;
+	color: #1f2937;
+}
+
+.bf-ev-live {
+	display: inline-block;
+	margin-left: 6px;
+	font-size: 10px;
+	font-weight: 700;
+	color: #8b5cf6;
+	text-transform: uppercase;
+	letter-spacing: .04em;
+}
+
+.bf-ev-item--live .bf-ev-live {
+	animation: bf-ev-live-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes bf-ev-live-pulse {
+	0%, 100% { opacity: 1; }
+	50% { opacity: .4; }
+}
+
+.bf-ev-item-date {
+	font-size: 11px;
+	color: var(--bf-muted);
+	white-space: nowrap;
+}
+
+.bf-ev-progress {
+	margin-bottom: 6px;
+}
+
+.bf-ev-item-meta {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	font-size: 11px;
+	color: var(--bf-muted);
+}
+
+.bf-ev-revenue {
+	font-weight: 700;
+	color: #059669;
+}

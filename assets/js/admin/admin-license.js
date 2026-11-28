@@ -11,7 +11,7 @@ function bookingFacilInitLicenseModule() {
     initSaaSActivation();
   } else if (document.getElementById('wp-booking-saas-change-plan-plans-container')) {
     initSaaSPlanChange();
-  } else {}
+  } else { }
   function initSaaSActivation() {
     if (typeof bookingFacilAdminFetch !== 'function') {
       return;
@@ -149,6 +149,14 @@ function bookingFacilInitLicenseModule() {
                             <span>Cantidad de cabañas/habitaciones físicas en total: <strong>${plan.maxTotalRooms === null ? 'Ilimitado' : 'Hasta ' + plan.maxTotalRooms}</strong></span>
                         </div>
                         <div class="wp-booking-saas-plan-feature-item">
+                            <span>🎟️</span>
+                            <span>Eventos publicados por mes: <strong>${plan.maxEventsPerMonth === null || plan.maxEventsPerMonth === undefined ? 'Ilimitado' : 'Hasta ' + plan.maxEventsPerMonth}</strong></span>
+                        </div>
+                        <div class="wp-booking-saas-plan-feature-item">
+                            <span>🎫</span>
+                            <span>Entradas por evento: <strong>${plan.maxTicketsPerEvent === null || plan.maxTicketsPerEvent === undefined ? 'Ilimitado' : 'Hasta ' + plan.maxTicketsPerEvent}</strong></span>
+                        </div>
+                        <div class="wp-booking-saas-plan-feature-item">
                             <span>⚡</span>
                             <span>Generación de API Key y activación automática al instante.</span>
                         </div>
@@ -272,7 +280,7 @@ function bookingFacilInitLicenseModule() {
           updateSubmitButtonText();
         });
       });
-    } else {}
+    } else { }
     const resetLicenseBtn = document.getElementById('wp-booking-saas-reset-license-btn');
     const resetFeedback = document.getElementById('wp-booking-saas-reset-feedback');
     if (resetLicenseBtn) {
@@ -459,12 +467,16 @@ function bookingFacilInitLicenseModule() {
     let billingCycle = 'monthly';
     let currentLimits = null;
     let hasPreapproval = false;
+    let isTrialAccount = false;
+    let isExpiredAccount = false;
     bookingFacilAdminFetch('validate-key', 'POST').then(validateData => {
       if (!validateData.success) throw new Error(validateData.message || 'API Key no válida.');
       currentLimits = validateData.limits;
       currentPlan = validateData.plan;
       currentBillingCycle = validateData.billing_cycle === 'annual' ? 'annual' : 'monthly';
-      hasPreapproval = !!validateData.mp_preapproval_id;
+      isTrialAccount = Boolean(validateData.trial && validateData.trial.isTrial);
+      isExpiredAccount = validateData.status === 'inactive';
+      hasPreapproval = Boolean(validateData.mp_preapproval_id) && !isTrialAccount && !isExpiredAccount;
       billingCycle = currentBillingCycle;
       updateBillingCycleUI();
       return bookingFacilAdminFetch('plans', 'GET');
@@ -472,6 +484,12 @@ function bookingFacilInitLicenseModule() {
       if (data.success && data.plans && data.plans.length > 0) {
         plans = data.plans;
         renderChangePlans(plans);
+        if (!hasPreapproval) {
+          const initialPlan = plans.find(p => p.name.toLowerCase() === (currentPlan || '').toLowerCase()) || plans[0];
+          if (initialPlan) {
+            selectChangePlan(initialPlan.id, true);
+          }
+        }
       } else {
         throw new Error('No se encontraron planes configurados.');
       }
@@ -487,13 +505,13 @@ function bookingFacilInitLicenseModule() {
     function renderChangePlans(plansList) {
       if (!plansContainer) return;
       plansContainer.innerHTML = '';
-      const currentPlanObj = plansList.find(p => p.name.toLowerCase() === currentPlan.toLowerCase());
+      const currentPlanObj = plansList.find(p => p.name.toLowerCase() === (currentPlan || '').toLowerCase());
       const currentPrice = (currentPlanObj && hasPreapproval) ? Number(currentBillingCycle === 'annual' ? currentPlanObj.annualPrice || currentPlanObj.price * 12 : currentPlanObj.price) : 0;
       plansList.forEach(plan => {
         const card = document.createElement('div');
-        card.className = 'wp-booking-saas-plan-card';
+        card.className = 'wp-booking-saas-grid-card';
         card.dataset.planId = plan.id;
-        const isExactPlanCycle = plan.name.toLowerCase() === currentPlan.toLowerCase() && billingCycle === currentBillingCycle;
+        const isExactPlanCycle = plan.name.toLowerCase() === (currentPlan || '').toLowerCase() && billingCycle === currentBillingCycle;
         const isCurrentActiveWithPayment = isExactPlanCycle && hasPreapproval;
         const isCurrentOnPromo = isExactPlanCycle && !hasPreapproval;
         const priceValue = billingCycle === 'annual' ? plan.annualPrice || plan.price * 12 : plan.price;
@@ -505,10 +523,10 @@ function bookingFacilInitLicenseModule() {
         const period = billingCycle === 'annual' ? '/año' : '/mes';
         const isDowngrade = hasPreapproval && Number(priceValue) < currentPrice;
         const isUpgrade = !hasPreapproval || Number(priceValue) >= currentPrice;
-        const discountBadge = billingCycle === 'annual' && plan.annualDiscount ? `<div class="wbf-style-92d2fa0f">Ahorrá ${plan.annualDiscount}%</div>` : '';
+        const discountBadge = billingCycle === 'annual' && plan.annualDiscount ? `<div class="wbf-plan-discount-badge">Ahorrá ${plan.annualDiscount}%</div>` : '';
         let isBlocked = false;
         let blockReason = '';
-        if (isDowngrade && currentLimits) {
+        if (!isCurrentActiveWithPayment && currentLimits) {
           const unitsExceeded = plan.maxUnits !== null && currentLimits.currentUnits > plan.maxUnits;
           const roomsExceeded = plan.maxTotalRooms !== null && currentLimits.currentTotalRooms > plan.maxTotalRooms;
           if (unitsExceeded || roomsExceeded) {
@@ -519,125 +537,187 @@ function bookingFacilInitLicenseModule() {
           }
         }
         if (isBlocked) {
-          card.classList.add('blocked');
-          card.style.opacity = '0.5';
-          card.style.cursor = 'not-allowed';
+          card.classList.add('is-blocked');
+        } else if (isCurrentActiveWithPayment) {
+          card.classList.add('is-current-active');
+        }
+        if (selectedPlan && selectedPlan.id === plan.id) {
+          card.classList.add('is-selected');
         }
 
         let currentBadge = '';
         if (isCurrentActiveWithPayment) {
-          currentBadge = '<span class="wp-booking-saas-plan-badge current wbf-style-12af7ab6">Plan Actual (Activo)</span>';
+          currentBadge = '<span class="wbf-plan-badge-tag wbf-plan-badge-tag--active">Plan Actual (Activo)</span>';
         } else if (isCurrentOnPromo) {
-          currentBadge = '<span class="wp-booking-saas-plan-badge promo wbf-style-12af7ab6" style="background:#7c3aed;color:#ffffff;">Plan en Prueba / Cupón</span>';
+          currentBadge = `<span class="wbf-plan-badge-tag ${isExpiredAccount ? 'wbf-plan-badge-tag--expired' : 'wbf-plan-badge-tag--promo'}">${isExpiredAccount ? 'Plan Vencido' : 'Plan en Prueba / Cupón'}</span>`;
         }
+        const selectedBadge = '<span class="wbf-plan-badge-tag wbf-plan-badge-tag--selected">✓ Seleccionado</span>';
+
+        const actionBtnHtml = isBlocked
+          ? `<div class="wbf-plan-alert-blocked">⚠️ ${blockReason}</div>`
+          : isCurrentActiveWithPayment
+          ? `<div class="wbf-plan-current-paid-status">✅ Tu Plan Pago Actual</div>`
+          : `<button type="button" class="wbf-card-action-btn ${selectedPlan && selectedPlan.id === plan.id ? 'wbf-card-action-btn--selected' : 'wbf-card-action-btn--unselected'}">
+               ${selectedPlan && selectedPlan.id === plan.id
+                 ? (isDowngrade ? `⬇️ Confirmar cambio a Plan ${plan.name}` : `💳 Pagar y activar Plan ${plan.name} →`)
+                 : (isCurrentOnPromo ? '💳 Seleccionar mi plan actual para pagar' : isDowngrade ? `⬇️ Seleccionar Plan ${plan.name}` : `💳 Elegir Plan ${plan.name}`)}
+             </button>`;
 
         card.innerHTML = `
-                    <div class="wp-booking-saas-plan-header">
-                        <h3 class="wp-booking-saas-plan-name">
-                            Plan ${plan.name}
-                            ${currentBadge}
-                            <span class="wp-booking-saas-plan-badge selected-badge" style="display: none;">Seleccionado</span>
-                        </h3>
-                        <div class="wp-booking-saas-plan-price-box">
-                            <span class="wp-booking-saas-plan-price">${priceFormatted}</span>
-                            <span class="wp-booking-saas-plan-period">${period}</span>
-                            ${discountBadge}
-                        </div>
-                    </div>
-                    <div class="wp-booking-saas-plan-features">
-                        <div class="wp-booking-saas-plan-feature-item">
-                            <span>🏠</span>
-                            <span>Tipos de unidad habitacional diferente: <strong>${plan.maxUnits === null ? 'Ilimitado' : 'Hasta ' + plan.maxUnits}</strong></span>
-                        </div>
-                        <div class="wp-booking-saas-plan-feature-item">
-                            <span>🔑</span>
-                            <span>Cantidad de cabañas/habitaciones físicas en total: <strong>${plan.maxTotalRooms === null ? 'Ilimitado' : 'Hasta ' + plan.maxTotalRooms}</strong></span>
-                        </div>
-                        ${isBlocked ? `
-                        <div class="wbf-style-917647ed">
-                            ⚠️ ${blockReason}
-                        </div>
-                        ` : ''}
-                    </div>
-                `;
+          <div>
+            <div class="wbf-plan-header-row">
+              <div class="wbf-plan-title-col">
+                <h3 class="wbf-plan-title">Plan ${plan.name}</h3>
+                ${currentBadge}
+                ${selectedBadge}
+              </div>
+              <div class="wbf-plan-price-col">
+                <div class="wbf-plan-price-val">${priceFormatted}</div>
+                <div class="wbf-plan-price-period">${period}</div>
+                ${discountBadge}
+              </div>
+            </div>
+            <div class="wbf-plan-features-list">
+              <span>🏠 Tipos de unidad: <strong>${plan.maxUnits === null ? 'Ilimitado' : 'hasta ' + plan.maxUnits}</strong></span>
+              <span>🛏️ Cabañas físicas: <strong>${plan.maxTotalRooms === null ? 'Ilimitado' : 'hasta ' + plan.maxTotalRooms}</strong></span>
+              <span>🎪 Eventos: <strong>${plan.maxEventsPerMonth === null || plan.maxEventsPerMonth === undefined ? 'Ilimitado' : plan.maxEventsPerMonth + '/mes'}</strong></span>
+              <span>🎟️ Entradas/evento: <strong>${plan.maxTicketsPerEvent === null || plan.maxTicketsPerEvent === undefined ? 'Ilimitado' : 'hasta ' + plan.maxTicketsPerEvent}</strong></span>
+            </div>
+          </div>
+          <div class="wbf-plan-card-footer">
+            ${actionBtnHtml}
+          </div>
+        `;
+
         if (!isCurrentActiveWithPayment && !isBlocked) {
-          card.addEventListener('click', () => {
+          card.addEventListener('click', (e) => {
+            const clickedBtn = e.target.closest('.wbf-card-action-btn');
+            if (clickedBtn && selectedPlan && selectedPlan.id === plan.id && confirmBtn && !confirmBtn.disabled) {
+              confirmBtn.click();
+              return;
+            }
             selectChangePlan(plan.id, isUpgrade);
           });
-        } else if (isCurrentActiveWithPayment) {
-          card.style.border = '2px solid #e7f4ec';
-          card.style.cursor = 'default';
         }
         plansContainer.appendChild(card);
       });
     }
+
     function selectChangePlan(planId, isUpgrade) {
       selectedPlan = plans.find(p => p.id === parseInt(planId));
-      const cards = plansContainer.querySelectorAll('.wp-booking-saas-plan-card');
+      if (!selectedPlan) return;
+
+      const currentPlanObj = plans.find(p => p.name.toLowerCase() === (currentPlan || '').toLowerCase());
+      const currentPrice = (currentPlanObj && hasPreapproval) ? Number(currentBillingCycle === 'annual' ? currentPlanObj.annualPrice || currentPlanObj.price * 12 : currentPlanObj.price) : 0;
+      const targetPrice = Number(billingCycle === 'annual' ? selectedPlan.annualPrice || selectedPlan.price * 12 : selectedPlan.price);
+      const isDowngrade = hasPreapproval && targetPrice < currentPrice;
+
+      const cards = plansContainer.querySelectorAll('.wp-booking-saas-grid-card');
       cards.forEach(c => {
-        c.classList.remove('selected');
-        const badge = c.querySelector('.selected-badge');
-        if (badge) badge.style.display = 'none';
+        const cid = parseInt(c.dataset.planId);
+        const cp = plans.find(x => x.id === cid);
+        const isThisSelected = cid === selectedPlan.id;
+
+        c.classList.toggle('is-selected', isThisSelected);
+
+        const btn = c.querySelector('.wbf-card-action-btn');
+        if (btn && cp) {
+          if (isThisSelected) {
+            btn.className = 'wbf-card-action-btn wbf-card-action-btn--selected';
+            btn.textContent = isDowngrade
+              ? `⬇️ Confirmar cambio a Plan ${cp.name}`
+              : `💳 Pagar y activar Plan ${cp.name} →`;
+          } else {
+            btn.className = 'wbf-card-action-btn wbf-card-action-btn--unselected';
+            const cpIsExact = cp.name.toLowerCase() === (currentPlan || '').toLowerCase() && billingCycle === currentBillingCycle;
+            const cpIsPromo = cpIsExact && !hasPreapproval;
+            const cpPrice = Number(billingCycle === 'annual' ? cp.annualPrice || cp.price * 12 : cp.price);
+            const cpIsDown = hasPreapproval && cpPrice < currentPrice;
+            btn.textContent = cpIsPromo
+              ? '💳 Seleccionar mi plan actual para pagar'
+              : cpIsDown
+              ? `⬇️ Seleccionar Plan ${cp.name}`
+              : `💳 Elegir Plan ${cp.name}`;
+          }
+        }
       });
-      const selectedCSSCard = plansContainer.querySelector(`.wp-booking-saas-plan-card[data-plan-id="${planId}"]`);
-      if (selectedCSSCard) {
-        selectedCSSCard.classList.add('selected');
-        const badge = selectedCSSCard.querySelector('.selected-badge');
-        if (badge) badge.style.display = 'inline-block';
-      }
+
       if (controlsContainer) {
-        controlsContainer.style.display = 'block';
+        controlsContainer.classList.remove('is-hidden');
       }
-      if (isUpgrade) {
-        if (paymentGroup) paymentGroup.style.display = 'block';
-        if (confirmBtn) {
-          confirmBtn.textContent = `💳 Activar Suscripción a Plan ${selectedPlan.name} (${billingCycle === 'annual' ? 'Anual' : 'Mensual'})`;
-        }
-      } else {
-        if (paymentGroup) paymentGroup.style.display = 'none';
-        if (confirmBtn) {
-          confirmBtn.textContent = `⬇️ Confirmar Cambio a Plan ${selectedPlan.name} ${billingCycle === 'annual' ? 'Anual' : 'Mensual'} (Gratuito)`;
-        }
+
+      const priceVal = billingCycle === 'annual' ? selectedPlan.annualPrice || selectedPlan.price * 12 : selectedPlan.price;
+      const priceFmt = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(priceVal);
+      const cycleText = billingCycle === 'annual' ? 'Anual' : 'Mensual';
+      const periodText = billingCycle === 'annual' ? '/año' : '/mes';
+
+      const summaryTitleEl = document.getElementById('wp-booking-saas-change-plan-summary-title');
+      const summaryDescEl = document.getElementById('wp-booking-saas-change-plan-summary-desc');
+
+      if (summaryTitleEl) {
+        summaryTitleEl.innerHTML = `Plan seleccionado: <span class="wbf-text-cyan">Plan ${selectedPlan.name}</span> (${cycleText}) — <span class="wbf-text-emerald">${priceFmt}${periodText}</span>`;
       }
-      feedbackContainer.style.display = 'none';
-      feedbackContainer.innerHTML = '';
+
+      if (summaryDescEl) {
+        summaryDescEl.textContent = isDowngrade
+          ? 'Cambio a plan inferior: se aplica gratis al instante.'
+          : isExpiredAccount
+          ? 'Al confirmar te redirigiremos a Mercado Pago para reactivar tu suscripción en el acto.'
+          : isTrialAccount
+          ? 'Al confirmar te redirigiremos a Mercado Pago para activar tu suscripción y liberar todos los límites de prueba.'
+          : 'Cambio a plan superior: abonás tu nueva suscripción a través de Mercado Pago.';
+      }
+
+      if (confirmBtn) {
+        confirmBtn.textContent = isDowngrade
+          ? '⬇️ Confirmar cambio a plan inferior'
+          : `💳 Pagar con Mercado Pago (${priceFmt}${periodText}) →`;
+      }
+
+      if (feedbackContainer) {
+        feedbackContainer.classList.add('is-hidden');
+        feedbackContainer.innerHTML = '';
+      }
     }
+
     function updateBillingCycleUI() {
       const monthlyRadio = document.querySelector('input[name="saas_change_billing_cycle"][value="monthly"]');
       const annualRadio = document.querySelector('input[name="saas_change_billing_cycle"][value="annual"]');
       if (monthlyRadio) monthlyRadio.checked = billingCycle === 'monthly';
       if (annualRadio) annualRadio.checked = billingCycle === 'annual';
-      document.getElementById('label-change-billing-monthly').classList.toggle('checked', billingCycle === 'monthly');
-      document.getElementById('label-change-billing-monthly').style.background = billingCycle === 'monthly' ? '#00b4b9' : 'transparent';
-      document.getElementById('label-change-billing-monthly').style.color = billingCycle === 'monthly' ? '#000000' : '#a1a1aa';
-      document.getElementById('label-change-billing-annual').classList.toggle('checked', billingCycle === 'annual');
-      document.getElementById('label-change-billing-annual').style.background = billingCycle === 'annual' ? '#00b4b9' : 'transparent';
-      document.getElementById('label-change-billing-annual').style.color = billingCycle === 'annual' ? '#000000' : '#a1a1aa';
+      const monthlyLabel = document.getElementById('label-change-billing-monthly');
+      const annualLabel = document.getElementById('label-change-billing-annual');
+      if (monthlyLabel) monthlyLabel.classList.toggle('checked', billingCycle === 'monthly');
+      if (annualLabel) annualLabel.classList.toggle('checked', billingCycle === 'annual');
     }
+
     const billingCycleRadios = document.getElementsByName('saas_change_billing_cycle');
     billingCycleRadios.forEach(radio => {
       radio.addEventListener('change', e => {
+        const prevSelectedId = selectedPlan ? selectedPlan.id : null;
         billingCycle = e.target.value;
         updateBillingCycleUI();
         selectedPlan = null;
-        if (controlsContainer) controlsContainer.style.display = 'none';
-        if (paymentGroup) paymentGroup.style.display = 'none';
+        if (controlsContainer) controlsContainer.classList.add('is-hidden');
         renderChangePlans(plans);
+        const fallbackPlan = plans.find(p => p.id === prevSelectedId) || plans.find(p => p.name.toLowerCase() === (currentPlan || '').toLowerCase()) || plans[0];
+        if (fallbackPlan) {
+          selectChangePlan(fallbackPlan.id, true);
+        }
       });
     });
-    function updateUpgradeButtonText() {
-      if (!confirmBtn || !selectedPlan) return;
-      confirmBtn.textContent = 'Activar suscripción';
-    }
+
     if (confirmBtn) {
       confirmBtn.addEventListener('click', () => {
         if (!selectedPlan) return;
         confirmBtn.disabled = true;
         const originalText = confirmBtn.textContent;
         confirmBtn.textContent = 'Procesando cambio de plan...';
-        feedbackContainer.style.display = 'none';
-        feedbackContainer.className = '';
-        feedbackContainer.innerHTML = '';
+        if (feedbackContainer) {
+          feedbackContainer.classList.add('is-hidden');
+          feedbackContainer.className = 'wbf-change-plan-feedback is-hidden';
+          feedbackContainer.innerHTML = '';
+        }
         const currentPlanObj = plans.find(p => p.name.toLowerCase() === currentPlan.toLowerCase());
         const currentPrice = (currentPlanObj && hasPreapproval) ? Number(currentBillingCycle === 'annual' ? currentPlanObj.annualPrice || currentPlanObj.price * 12 : currentPlanObj.price) : 0;
         const targetPrice = Number(billingCycle === 'annual' ? selectedPlan.annualPrice || selectedPlan.price * 12 : selectedPlan.price);
@@ -654,7 +734,7 @@ function bookingFacilInitLicenseModule() {
             if (data.activated) {
               feedbackContainer.className = 'wp-booking-saas-feedback success';
               feedbackContainer.innerHTML = `✅ ${data.message || 'Plan actualizado con éxito.'}`;
-              feedbackContainer.style.display = 'block';
+              feedbackContainer.classList.remove('is-hidden');
               setTimeout(() => {
                 const url = new URL(window.location.href);
                 url.searchParams.set('force_check', '1');
@@ -663,7 +743,7 @@ function bookingFacilInitLicenseModule() {
             } else if (data.payment_url) {
               feedbackContainer.className = 'wp-booking-saas-feedback success';
               feedbackContainer.innerHTML = '💳 Redirigiendo a Mercado Pago para completar el pago...';
-              feedbackContainer.style.display = 'block';
+              feedbackContainer.classList.remove('is-hidden');
               setTimeout(() => {
                 window.location.href = data.payment_url;
               }, 1500);
@@ -676,7 +756,7 @@ function bookingFacilInitLicenseModule() {
           confirmBtn.textContent = originalText;
           feedbackContainer.className = 'wp-booking-saas-feedback error';
           feedbackContainer.innerHTML = `❌ Error: ${err.message}`;
-          feedbackContainer.style.display = 'block';
+          feedbackContainer.classList.remove('is-hidden');
         });
       });
     }

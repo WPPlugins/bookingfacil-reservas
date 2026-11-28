@@ -53,7 +53,7 @@ function booking_facil_render_passenger_book_page() {
                 <strong id="wp-booking-pb-stat-minors" class="wp-booking-pb-metric-value wp-booking-pb-metric-value-minors">0</strong>
             </div>
             <div class="wp-booking-pb-metric-card">
-                <span class="wp-booking-pb-metric-label"><?php esc_html_e( 'Reservas / Habitaciones', 'bookingfacil-reservas' ); ?></span>
+                <span class="wp-booking-pb-metric-label"><?php esc_html_e( 'Reservas / Parcelas', 'bookingfacil-reservas' ); ?></span>
                 <strong id="wp-booking-pb-stat-bookings" class="wp-booking-pb-metric-value">0</strong>
             </div>
         </div>
@@ -92,6 +92,16 @@ function booking_facil_render_passenger_book_page() {
                         <option value="checkin"><?php esc_html_e( 'Ingresos (Check-in en el período)', 'bookingfacil-reservas' ); ?></option>
                         <option value="active"><?php esc_html_e( 'Ocupación Activa (Pernoctando en el período)', 'bookingfacil-reservas' ); ?></option>
                         <option value="checkout"><?php esc_html_e( 'Egresos (Check-out en el período)', 'bookingfacil-reservas' ); ?></option>
+                    </select>
+                </div>
+
+                <!-- Origen de los registros -->
+                <div class="wp-booking-pb-filter-group">
+                    <label for="wp-booking-pb-source" class="wp-booking-pb-filter-label"><?php esc_html_e( 'Origen:', 'bookingfacil-reservas' ); ?></label>
+                    <select id="wp-booking-pb-source" class="wp-booking-pb-input">
+                        <option value="all"><?php esc_html_e( 'Todos (Alojamiento + Camping)', 'bookingfacil-reservas' ); ?></option>
+                        <option value="booking"><?php esc_html_e( 'Solo Alojamiento (reservas)', 'bookingfacil-reservas' ); ?></option>
+                        <option value="camping"><?php esc_html_e( 'Solo Camping (parcelas)', 'bookingfacil-reservas' ); ?></option>
                     </select>
                 </div>
 

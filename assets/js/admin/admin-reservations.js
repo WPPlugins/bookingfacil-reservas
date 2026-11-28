@@ -19,11 +19,15 @@ document.addEventListener('DOMContentLoaded', function () {
   const searchInput = document.getElementById('wp-booking-search-input');
   const filterStatusSelect = document.getElementById('wp-booking-filter-status-select');
   const filterUnitSelect = document.getElementById('wp-booking-filter-unit-select');
+  const filterDateFromInput = document.getElementById('wp-booking-filter-date-from');
+  const filterDateToInput = document.getElementById('wp-booking-filter-date-to');
   const viewSelect = document.getElementById('wp-booking-view-select');
   const clearFiltersBtn = document.getElementById('wp-booking-clear-filters-btn');
+  const paginationContainer = document.getElementById('wp-booking-reservations-pagination');
   const calPrevBtn = document.getElementById('wp-booking-cal-prev-btn');
   const calNextBtn = document.getElementById('wp-booking-cal-next-btn');
   const calTodayBtn = document.getElementById('wp-booking-cal-today-btn');
+  const calZoomBtns = document.querySelectorAll('.wbf-cal-zoom-btn');
   const assignModal = document.getElementById('wp-booking-assign-unit-modal');
   const closeAssignModalBtn = document.getElementById('wp-booking-assign-modal-close');
   const formAssign = document.getElementById('wp-booking-assign-form');
@@ -85,6 +89,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
   let cachedGuestsList = [];
   let currentManualQuote = null;
+  let currentManualForced = false;
+  let manualUnitStatus = {};
+  const manualUnitCards = document.getElementById('wp-booking-manual-unit-cards');
   let currentManualGrandTotal = 0;
   let manualQuoteDebounce = null;
   let manualGuestSearchDebounce = null;
@@ -95,8 +102,53 @@ document.addEventListener('DOMContentLoaded', function () {
   let allUnits = [];
   let currentYear = new Date().getFullYear();
   let currentMonth = new Date().getMonth();
+  let calWindowMode = 'month'; // '7' | '15' | 'month'
+  let calWindowStartDate = null;
+  let calResizeDebounce = null;
+  const CAL_WINDOW_STORAGE_KEY = 'bf_wp_cal_window_mode';
+
+  function calStartOfDay(d) {
+    const dt = new Date(d);
+    dt.setHours(0, 0, 0, 0);
+    return dt;
+  }
+
+  function calAddDays(d, n) {
+    const dt = calStartOfDay(d);
+    dt.setDate(dt.getDate() + n);
+    return dt;
+  }
+
+  function calDefaultWindowStart(mode) {
+    const today = calStartOfDay(new Date());
+    if (mode === '7') return calAddDays(today, -1);
+    if (mode === '15') return calAddDays(today, -3);
+    return new Date(today.getFullYear(), today.getMonth(), 1);
+  }
+
+  function calSyncZoomButtons() {
+    calZoomBtns.forEach(btn => {
+      const w = btn.getAttribute('data-window');
+      btn.classList.toggle('is-active', w === calWindowMode);
+    });
+  }
+
+  try {
+    const savedMode = window.localStorage.getItem(CAL_WINDOW_STORAGE_KEY);
+    if (savedMode === '7' || savedMode === '15' || savedMode === 'month') {
+      calWindowMode = savedMode;
+      if (savedMode !== 'month') {
+        calWindowStartDate = calDefaultWindowStart(savedMode);
+      }
+    }
+  } catch (e) {
+    // Ignorar errores de almacenamiento
+  }
+  calSyncZoomButtons();
   let currentKpiFilter = 'all';
-  let currentViewFilter = 'all';
+  let currentViewFilter = 'important';
+  let currentPage = 1;
+  const BOOKINGS_PAGE_SIZE = 12;
 
   // Variable global local del módulo para el folio actual
   let currentFolioData = {
@@ -169,7 +221,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     if (activeCard) activeCard.classList.add('active-kpi-card');
     currentKpiFilter = filterName;
-    filterBookings();
+    filterBookings(true);
   }
   function setViewFilter(viewName) {
     currentViewFilter = viewName;
@@ -179,8 +231,10 @@ document.addEventListener('DOMContentLoaded', function () {
     setActiveKpiCard(kpiAll, 'all');
   }
   if (kpiAll) kpiAll.addEventListener('click', function () {
-    if (viewSelect) viewSelect.value = 'all';
-    setViewFilter('all');
+    if (filterDateFromInput) filterDateFromInput.value = '';
+    if (filterDateToInput) filterDateToInput.value = '';
+    if (viewSelect) viewSelect.value = 'important';
+    setViewFilter('important');
   });
   if (kpiUnassigned) kpiUnassigned.addEventListener('click', function () {
     if (viewSelect) viewSelect.value = 'all';
@@ -191,7 +245,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (kpiPending) kpiPending.addEventListener('click', function () {
     if (viewSelect) viewSelect.value = 'all';
     currentViewFilter = 'all';
-    if (filterStatusSelect) filterStatusSelect.value = 'pending_payment';
+    if (filterStatusSelect) filterStatusSelect.value = '';
     setActiveKpiCard(kpiPending, 'pending');
   });
   if (kpiBlocked) kpiBlocked.addEventListener('click', function () {
@@ -203,45 +257,108 @@ document.addEventListener('DOMContentLoaded', function () {
   if (viewSelect) viewSelect.addEventListener('change', function () {
     setViewFilter(viewSelect.value);
   });
-  if (searchInput) searchInput.addEventListener('input', filterBookings);
-  if (filterStatusSelect) filterStatusSelect.addEventListener('change', filterBookings);
-  if (filterUnitSelect) filterUnitSelect.addEventListener('change', filterBookings);
+  if (searchInput) searchInput.addEventListener('input', () => filterBookings(true));
+  if (filterStatusSelect) filterStatusSelect.addEventListener('change', () => filterBookings(true));
+  if (filterUnitSelect) filterUnitSelect.addEventListener('change', () => filterBookings(true));
+  if (filterDateFromInput) filterDateFromInput.addEventListener('change', () => filterBookings(true));
+  if (filterDateToInput) filterDateToInput.addEventListener('change', () => filterBookings(true));
   if (clearFiltersBtn) {
     clearFiltersBtn.addEventListener('click', function () {
       if (searchInput) searchInput.value = '';
       if (filterStatusSelect) filterStatusSelect.value = '';
       if (filterUnitSelect) filterUnitSelect.value = '';
+      if (filterDateFromInput) filterDateFromInput.value = '';
+      if (filterDateToInput) filterDateToInput.value = '';
       if (viewSelect) viewSelect.value = 'important';
       setViewFilter('important');
     });
   }
   if (calPrevBtn) {
     calPrevBtn.addEventListener('click', function () {
-      currentMonth--;
-      if (currentMonth < 0) {
-        currentMonth = 11;
-        currentYear--;
+      hideSchedulerPopover();
+      if (calWindowMode === 'month') {
+        currentMonth--;
+        if (currentMonth < 0) {
+          currentMonth = 11;
+          currentYear--;
+        }
+      } else {
+        const base = calWindowStartDate || calDefaultWindowStart(calWindowMode);
+        calWindowStartDate = calAddDays(base, -7);
+        currentYear = calWindowStartDate.getFullYear();
+        currentMonth = calWindowStartDate.getMonth();
       }
       renderScheduler();
     });
   }
   if (calNextBtn) {
     calNextBtn.addEventListener('click', function () {
-      currentMonth++;
-      if (currentMonth > 11) {
-        currentMonth = 0;
-        currentYear++;
+      hideSchedulerPopover();
+      if (calWindowMode === 'month') {
+        currentMonth++;
+        if (currentMonth > 11) {
+          currentMonth = 0;
+          currentYear++;
+        }
+      } else {
+        const base = calWindowStartDate || calDefaultWindowStart(calWindowMode);
+        calWindowStartDate = calAddDays(base, 7);
+        currentYear = calWindowStartDate.getFullYear();
+        currentMonth = calWindowStartDate.getMonth();
       }
       renderScheduler();
     });
   }
   if (calTodayBtn) {
     calTodayBtn.addEventListener('click', function () {
-      currentYear = new Date().getFullYear();
-      currentMonth = new Date().getMonth();
+      hideSchedulerPopover();
+      const now = new Date();
+      currentYear = now.getFullYear();
+      currentMonth = now.getMonth();
+      if (calWindowMode !== 'month') {
+        calWindowStartDate = calDefaultWindowStart(calWindowMode);
+      }
       renderScheduler();
     });
   }
+  if (calZoomBtns && calZoomBtns.length) {
+    calZoomBtns.forEach(btn => {
+      btn.addEventListener('click', function () {
+        const nextMode = this.getAttribute('data-window');
+        if (!nextMode || nextMode === calWindowMode) return;
+        hideSchedulerPopover();
+        const prevMode = calWindowMode;
+        calWindowMode = nextMode;
+        calSyncZoomButtons();
+        try {
+          window.localStorage.setItem(CAL_WINDOW_STORAGE_KEY, calWindowMode);
+        } catch (e) {
+          // Ignorar errores de almacenamiento
+        }
+        const now = new Date();
+        if (calWindowMode === 'month') {
+          if (calWindowStartDate) {
+            currentYear = calWindowStartDate.getFullYear();
+            currentMonth = calWindowStartDate.getMonth();
+          }
+        } else {
+          if (currentYear === now.getFullYear() && currentMonth === now.getMonth()) {
+            calWindowStartDate = calDefaultWindowStart(calWindowMode);
+          } else if (prevMode === 'month' || !calWindowStartDate) {
+            calWindowStartDate = new Date(currentYear, currentMonth, 1);
+          }
+        }
+        renderScheduler();
+      });
+    });
+  }
+  window.addEventListener('resize', function () {
+    if (!calendarView || calendarView.style.display === 'none') return;
+    if (calResizeDebounce) clearTimeout(calResizeDebounce);
+    calResizeDebounce = setTimeout(function () {
+      renderScheduler();
+    }, 150);
+  });
   if (closeAssignModalBtn) {
     closeAssignModalBtn.addEventListener('click', () => {
       if (assignModal) assignModal.style.display = 'none';
@@ -338,6 +455,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const cleanCheckout = booking.checkout ? booking.checkout.substring(0, 10) : '';
         bookingFacilSetDateValue('wp-booking-assign-checkin', cleanCheckin);
         bookingFacilSetDateValue('wp-booking-assign-checkout', cleanCheckout);
+        const qtyInput = document.getElementById('wp-booking-assign-qty');
+        if (qtyInput) qtyInput.value = booking.quantity || 1;
       }
       hideStayDateEditPanel();
     });
@@ -370,14 +489,27 @@ document.addEventListener('DOMContentLoaded', function () {
         if (data.success) {
           booking.checkin = checkin;
           booking.checkout = checkout;
-          if (data.total_price !== undefined) booking.total_price = data.total_price;
+          booking.quantity = Number(qty) || 1;
+          if (data.booking && data.booking.total_price !== undefined) {
+            booking.total_price = data.booking.total_price;
+          } else if (data.total_price !== undefined) {
+            booking.total_price = data.total_price;
+          }
+          const qtyLabelEl = document.getElementById('wp-booking-assign-qty-label');
+          if (qtyLabelEl) {
+            const qNum = Number(booking.quantity || 1);
+            qtyLabelEl.innerHTML = qNum > 1
+              ? `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(245,158,11,0.18);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);">${qNum} unidades (Reserva múltiple)</span>`
+              : '1 unidad';
+          }
           updateStayDatesLabels(checkin, checkout);
           hideStayDateEditPanel();
           loadPhysicalUnitsSelect(booking, checkin, checkout);
+          renderBookingsTable();
           if (feedbackAssign) {
             feedbackAssign.className = 'wp-booking-admin-feedback success';
             feedbackAssign.style.display = 'block';
-            feedbackAssign.textContent = data.message || 'Fechas actualizadas correctamente.';
+            feedbackAssign.textContent = data.message || 'Estadía y cantidad actualizadas correctamente.';
           }
           bookingFacilAdminFetch(`bookings/${bookingId}/folio`, 'GET').then(folioData => {
             if (folioData.success) {
@@ -1322,7 +1454,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function updateKpis() {
     const allCount = allBookings.filter(b => b.status !== 'cancelled').length;
     const unassignedCount = allBookings.filter(b => (b.status === 'confirmed' || b.status === 'pending_payment') && !b.assigned_unit_name).length;
-    const pendingCount = allBookings.filter(b => b.status === 'pending_payment').length;
+    const pendingCount = allBookings.filter(b => b.status !== 'cancelled' && b.status !== 'blocked' && (b.status === 'pending_payment' || Number(b.balance) > 0)).length;
     const blockedCount = allBookings.filter(b => b.status === 'blocked').length;
     const allCountEl = document.getElementById('wp-booking-kpi-all-count');
     const unassignedCountEl = document.getElementById('wp-booking-kpi-unassigned-count');
@@ -1333,10 +1465,14 @@ document.addEventListener('DOMContentLoaded', function () {
     if (pendingCountEl) pendingCountEl.textContent = pendingCount;
     if (blockedCountEl) blockedCountEl.textContent = blockedCount;
   }
-  function filterBookings() {
+  function getFilteredBookings() {
     const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
     const statusFilter = filterStatusSelect ? filterStatusSelect.value : '';
     const unitFilter = filterUnitSelect ? filterUnitSelect.value : '';
+    const dateFrom = filterDateFromInput ? filterDateFromInput.value : '';
+    const dateTo = filterDateToInput ? filterDateToInput.value : '';
+    const hasExplicitBypass = Boolean(query) || Boolean(dateFrom) || Boolean(dateTo) || statusFilter === 'cancelled' || statusFilter === 'blocked' || currentKpiFilter === 'blocked';
+
     const filtered = allBookings.filter(b => {
       const matchesQuery = !query || (
         (b.guest_name && b.guest_name.toLowerCase().includes(query)) ||
@@ -1345,13 +1481,17 @@ document.addEventListener('DOMContentLoaded', function () {
         (b.id && b.id.toString().includes(query))
       );
 
+      const cleanCheckin = b.checkin ? String(b.checkin).substring(0, 10) : '';
+      if (dateFrom && (!cleanCheckin || cleanCheckin < dateFrom)) return false;
+      if (dateTo && (!cleanCheckin || cleanCheckin > dateTo)) return false;
+
       // Si el operador selecciona un estado en el desplegable (ej. 'cancelled' o 'confirmed'), se respeta.
-      // Si el operador realiza una búsqueda por texto (ej. busca a un huésped cancelado), se incluye.
+      // Si el operador realiza una búsqueda por texto o fechas, se incluye el histórico/canceladas según corresponda.
       // Por defecto en cualquier vista normal, las canceladas se excluyen automáticamente para evitar ruido operativo.
       let matchesStatus = true;
       if (statusFilter) {
         matchesStatus = b.status === statusFilter;
-      } else if (!query) {
+      } else if (!query && !dateFrom && !dateTo) {
         matchesStatus = b.status !== 'cancelled';
       }
 
@@ -1360,13 +1500,13 @@ document.addEventListener('DOMContentLoaded', function () {
       if (currentKpiFilter === 'unassigned') {
         matchesKpi = (b.status === 'confirmed' || b.status === 'pending_payment') && !b.assigned_unit_name;
       } else if (currentKpiFilter === 'pending') {
-        matchesKpi = b.status === 'pending_payment';
+        matchesKpi = b.status !== 'cancelled' && b.status !== 'blocked' && (b.status === 'pending_payment' || Number(b.balance) > 0);
       } else if (currentKpiFilter === 'blocked') {
         matchesKpi = b.status === 'blocked';
       }
       let matchesView = true;
       if (currentViewFilter === 'important') {
-        matchesView = b.needs_attention;
+        matchesView = hasExplicitBypass ? true : b.needs_attention;
       } else if (currentViewFilter === 'future') {
         matchesView = b.time_category === 'future';
       } else if (currentViewFilter === 'current') {
@@ -1379,27 +1519,262 @@ document.addEventListener('DOMContentLoaded', function () {
       return matchesQuery && matchesStatus && matchesUnit && matchesKpi && matchesView;
     });
 
-    // Ordenar según la vista: activas de más cercana a más lejana, histórico de más reciente a más antiguo
-    const cleanDate = str => str ? str.substring(0, 10) : '';
-    if (currentViewFilter === 'history') {
-      filtered.sort((a, b) => cleanDate(b.checkout).localeCompare(cleanDate(a.checkout)));
-    } else {
-      filtered.sort((a, b) => cleanDate(a.checkin).localeCompare(cleanDate(b.checkin)));
+    // Ordenamiento por prioridad operativa hotelera unificada
+    function getBookingPriorityWeight(b) {
+      if (b.status === 'cancelled') return 6;
+      if (b.status === 'blocked') return 5;
+
+      const isPast = b.time_category === 'past' || Boolean(b.is_historical);
+      const isUnassigned = !b.assigned_unit_name && !isPast;
+      const isCurrent = b.time_category === 'current';
+      const hasDebt = Number(b.balance || 0) > 0;
+      const isFuture = b.time_category === 'future';
+
+      // 1. Sin asignar activas (prioridad máxima para recepción)
+      if (isUnassigned) return 1;
+      // 2. En curso (alojados actualmente)
+      if (isCurrent) return 2;
+      // 3. Pasadas con deuda pendiente vencida
+      if (isPast && hasDebt) return 3;
+      // 4. Futuras asignadas (saldadas o con saldo de seña pendiente, ordenadas por check-in)
+      if (isFuture) return 4;
+      // 5. Histórico saldado
+      return 5;
     }
-    renderBookingsTable(filtered);
+
+    const cleanDate = str => (str ? str.substring(0, 10) : '');
+
+    filtered.sort((a, b) => {
+      if (currentViewFilter === 'history') {
+        const outComp = cleanDate(b.checkout).localeCompare(cleanDate(a.checkout));
+        return outComp !== 0 ? outComp : b.id - a.id;
+      }
+
+      const weightA = getBookingPriorityWeight(a);
+      const weightB = getBookingPriorityWeight(b);
+
+      if (weightA !== weightB) {
+        return weightA - weightB;
+      }
+
+      const cleanA = cleanDate(a.checkin);
+      const cleanB = cleanDate(b.checkin);
+      const cleanOutA = cleanDate(a.checkout);
+      const cleanOutB = cleanDate(b.checkout);
+
+      if (weightA === 1) {
+        // Sin asignar: primero las que ingresan antes; a igualdad, la más reciente (id DESC)
+        const dateComp = cleanA.localeCompare(cleanB);
+        return dateComp !== 0 ? dateComp : b.id - a.id;
+      }
+
+      if (weightA === 2) {
+        // En curso: primero las que hacen check-out antes (salidas inmediatas)
+        const dateComp = cleanOutA.localeCompare(cleanOutB);
+        return dateComp !== 0 ? dateComp : cleanA.localeCompare(cleanB);
+      }
+
+      if (weightA === 3) {
+        // Pasadas con deuda: mayor importe adeudado primero; si empatan, salida más reciente
+        const balanceComp = Number(b.balance || 0) - Number(a.balance || 0);
+        if (balanceComp !== 0) return balanceComp;
+        return cleanOutB.localeCompare(cleanOutA);
+      }
+
+      if (weightA === 4) {
+        // Futuras: orden cronológico estricto por fecha de check-in (próximos check-ins primero)
+        const dateComp = cleanA.localeCompare(cleanB);
+        if (dateComp !== 0) return dateComp;
+        const outComp = cleanOutA.localeCompare(cleanOutB);
+        return outComp !== 0 ? outComp : a.id - b.id;
+      }
+
+      // Histórico / Bloqueos / Canceladas: más recientes primero
+      const dateComp = cleanOutB.localeCompare(cleanOutA);
+      return dateComp !== 0 ? dateComp : b.id - a.id;
+    });
+
+    return filtered;
+  }
+  function filterBookings(resetPage = true) {
+    if (resetPage === true) {
+      currentPage = 1;
+    }
+    renderBookingsTable(getFilteredBookings());
     if (calendarView && calendarView.style.display === 'block') {
       renderScheduler();
     }
   }
+
+  // Impresión / PDF del listado de reservas tal como se está viendo (documento propio, horizontal)
+  function printBookingsList() {
+    const statusFilter = filterStatusSelect ? filterStatusSelect.value : '';
+    const dateFrom = filterDateFromInput ? filterDateFromInput.value : '';
+    const dateTo = filterDateToInput ? filterDateToInput.value : '';
+    const showBlocks = statusFilter === 'blocked' || currentKpiFilter === 'blocked';
+    // Los bloqueos (manuales y de mantenimiento) no forman parte del parte impreso salvo que se filtren explícitamente
+    const list = getFilteredBookings().filter(b => showBlocks || b.status !== 'blocked');
+    const esc = v => escapeHtml(String(v === undefined || v === null ? '' : v));
+    const money = v => '$' + Number(v || 0).toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    const selText = sel => (sel && sel.selectedOptions && sel.selectedOptions[0]) ? sel.selectedOptions[0].textContent.trim() : '';
+    const statusLabels = { confirmed: 'Confirmada', pending_payment: 'Pendiente de pago', cancelled: 'Cancelada', blocked: 'Bloqueo' };
+    const kpiLabels = { unassigned: 'Sin asignar', pending: 'Pendientes de pago', blocked: 'Bloqueos' };
+    const cfg = (window.bookingFacilConfig && window.bookingFacilConfig.property_config) || {};
+    const propName = cfg.name || 'Booking Fácil';
+
+    const filtersDesc = [
+      `Vista: ${selText(viewSelect) || 'Activas'}`,
+      `Estado: ${selText(filterStatusSelect) || 'Todos los Estados'}`,
+      `Unidad: ${selText(filterUnitSelect) || 'Todas las Unidades'}`,
+      dateFrom ? `Ingreso desde: ${bookingFacilFormatDate(dateFrom)}` : '',
+      dateTo ? `Ingreso hasta: ${bookingFacilFormatDate(dateTo)}` : '',
+      currentKpiFilter && currentKpiFilter !== 'all' ? `Indicador: ${kpiLabels[currentKpiFilter] || currentKpiFilter}` : '',
+      searchInput && searchInput.value.trim() ? `Búsqueda: "${searchInput.value.trim()}"` : ''
+    ].filter(Boolean).join(' · ');
+
+    let totalSum = 0;
+    let balanceSum = 0;
+    let unassigned = 0;
+    const rows = list.map(b => {
+      const isActive = b.status === 'confirmed' || b.status === 'pending_payment';
+      const needsAssign = isActive && !b.assigned_unit_name;
+      if (needsAssign) unassigned++;
+      const isCancelled = b.status === 'cancelled';
+      const total = Number(b.total_price_general) || Number(b.total_price) || 0;
+      const balance = Number(b.balance) || 0;
+      if (!isCancelled && b.status !== 'blocked') { totalSum += total; balanceSum += balance; }
+      const guests = (b.adults !== undefined && b.adults !== null)
+        ? `${b.adults} ad.${Number(b.children) > 0 ? ' + ' + b.children + ' niñ.' : ''}`
+        : '-';
+      const isBlock = b.status === 'blocked';
+      return `<tr class="${isCancelled ? 'cancelled' : ''}">
+        <td>#${esc(b.id)}</td>
+        <td><strong>${isBlock ? 'Bloqueo de calendario' : esc(b.guest_name)}</strong>${isBlock ? '' : `<br><small>${esc(b.guest_phone || '')}${b.guest_email ? ' · ' + esc(b.guest_email) : ''}</small>`}</td>
+        <td>${esc(b.unit_name)}${b.assigned_unit_name ? `<br><small>Asignada: ${esc(b.assigned_unit_name)}</small>` : (needsAssign ? '<br><small class="warn">⚠ Sin asignar</small>' : '')}</td>
+        <td>${bookingFacilFormatDate(b.checkin)}</td>
+        <td>${bookingFacilFormatDate(b.checkout)}</td>
+        <td>${esc(guests)}</td>
+        <td>${esc(statusLabels[b.status] || b.status)}</td>
+        <td class="num">${isBlock ? '-' : money(total)}</td>
+        <td class="num ${balance > 0 ? 'debt' : ''}">${isBlock || isCancelled ? '-' : (balance > 0 ? money(balance) : 'Saldada')}</td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="9" class="empty">No hay reservas para los filtros aplicados.</td></tr>';
+
+    const now = new Date();
+    const stamp = `${bookingFacilFormatDate(getLocalDateString(now))} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const w = window.open('', '_blank');
+    if (!w) {
+      alert('Por favor habilite los popups en su navegador para imprimir el listado.');
+      return;
+    }
+    w.document.open();
+    w.document.write(`<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><title>Listado de Reservas - ${esc(propName)}</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1f2937; padding: 24px; font-size: 12px; line-height: 1.4; }
+  .header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #e5e7eb; padding-bottom: 12px; margin-bottom: 14px; }
+  .header h1 { font-size: 20px; color: #1e3a8a; }
+  .header .meta { text-align: right; color: #6b7280; font-size: 11px; }
+  .filters { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 8px 12px; margin-bottom: 12px; color: #374151; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { text-align: left; font-size: 10px; text-transform: uppercase; color: #6b7280; border-bottom: 2px solid #e5e7eb; padding: 6px 5px; }
+  tbody td { padding: 6px 5px; border-bottom: 1px solid #f3f4f6; vertical-align: top; }
+  tbody tr { page-break-inside: avoid; }
+  tr.cancelled td { color: #9ca3af; text-decoration: line-through; }
+  small { color: #6b7280; font-size: 10px; }
+  small.warn { color: #b45309; font-weight: 700; }
+  .num { text-align: right; white-space: nowrap; }
+  th.num { text-align: right; }
+  .debt { color: #b91c1c; font-weight: 700; }
+  td.empty { text-align: center; color: #9ca3af; padding: 24px; }
+  .summary { margin-top: 14px; display: flex; gap: 24px; justify-content: flex-end; font-size: 13px; }
+  .summary strong { font-size: 14px; }
+  .footer { margin-top: 18px; border-top: 1px solid #e5e7eb; padding-top: 8px; font-size: 10px; color: #9ca3af; display: flex; justify-content: space-between; }
+  @media print { body { padding: 0; } @page { size: A4 landscape; margin: 12mm; } thead { display: table-header-group; } }
+</style></head><body>
+  <div class="header">
+    <div><h1>${esc(propName)}</h1><div style="color:#6b7280">Listado de reservas</div></div>
+    <div class="meta">Generado el ${stamp}</div>
+  </div>
+  <div class="filters"><strong>Filtros aplicados:</strong> ${esc(filtersDesc)}</div>
+  <table>
+    <thead><tr><th>ID</th><th>Huésped</th><th>Alojamiento</th><th>Ingreso</th><th>Egreso</th><th>Personas</th><th>Estado</th><th class="num">Total</th><th class="num">Saldo</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+  <div class="summary">
+    <span>Reservas: <strong>${list.length}</strong></span>
+    ${unassigned > 0 ? `<span style="color:#b45309">Sin asignar: <strong>${unassigned}</strong></span>` : ''}
+    <span>Total: <strong>${money(totalSum)}</strong></span>
+    <span>Pendiente de cobro: <strong class="${balanceSum > 0 ? 'debt' : ''}">${money(balanceSum)}</strong></span>
+  </div>
+  <div class="footer"><span>Booking Fácil</span><span>${showBlocks ? '' : 'No incluye bloqueos de calendario'}</span></div>
+<script>window.onload = function () { setTimeout(function () { window.print(); }, 300); };<\/script>
+</body></html>`);
+    w.document.close();
+  }
+  const printListBtn = document.getElementById('wp-booking-print-list-btn');
+  if (printListBtn) printListBtn.addEventListener('click', printBookingsList);
+  if (paginationContainer) {
+    paginationContainer.addEventListener('click', function (e) {
+      const btn = e.target.closest('.wp-booking-res-page-btn');
+      if (!btn || btn.disabled || !btn.dataset.page) return;
+      currentPage = Number(btn.dataset.page) || 1;
+      filterBookings(false);
+    });
+  }
+
+  function renderBookingsPagination(total, totalPages, fromRow, toRow) {
+    if (!paginationContainer) return;
+    if (total === 0) {
+      paginationContainer.innerHTML = '';
+      return;
+    }
+    const infoHtml = `<span class="wp-booking-res-pager-info">Mostrando ${fromRow}–${toRow} de ${total} reserva${total !== 1 ? 's' : ''}</span>`;
+    if (totalPages <= 1) {
+      paginationContainer.innerHTML = infoHtml;
+      return;
+    }
+    const pages = [];
+    if (totalPages <= 7) {
+      for (let i = 1; i <= totalPages; i++) pages.push(i);
+    } else {
+      pages.push(1);
+      if (currentPage > 3) pages.push('dots');
+      for (let p = Math.max(2, currentPage - 1); p <= Math.min(totalPages - 1, currentPage + 1); p++) pages.push(p);
+      if (currentPage < totalPages - 2) pages.push('dots');
+      pages.push(totalPages);
+    }
+    let btnsHtml = `<button type="button" class="button wp-booking-res-page-btn" data-page="${currentPage - 1}" ${currentPage <= 1 ? 'disabled' : ''}>« Anterior</button>`;
+    pages.forEach(item => {
+      if (item === 'dots') {
+        btnsHtml += `<span class="wp-booking-res-pager-dots">…</span>`;
+      } else {
+        btnsHtml += `<button type="button" class="button wp-booking-res-page-btn${item === currentPage ? ' active' : ''}" data-page="${item}">${item}</button>`;
+      }
+    });
+    btnsHtml += `<button type="button" class="button wp-booking-res-page-btn" data-page="${currentPage + 1}" ${currentPage >= totalPages ? 'disabled' : ''}>Siguiente »</button>`;
+    paginationContainer.innerHTML = `${infoHtml}<div class="wp-booking-res-pager-controls">${btnsHtml}</div>`;
+  }
+
   function renderBookingsTable(bookings) {
     const container = document.getElementById('wp-booking-bookings-list');
     if (!container) return;
     if (bookings.length === 0) {
       container.innerHTML = '<tr><td colspan="7">No se encontraron reservas con los filtros aplicados.</td></tr>';
+      renderBookingsPagination(0, 1, 0, 0);
       return;
     }
+    const total = bookings.length;
+    const totalPages = Math.max(1, Math.ceil(total / BOOKINGS_PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+    const startIdx = (currentPage - 1) * BOOKINGS_PAGE_SIZE;
+    const endIdx = Math.min(startIdx + BOOKINGS_PAGE_SIZE, total);
+    const pageRows = bookings.slice(startIdx, endIdx);
+
     container.innerHTML = '';
-    bookings.forEach(b => {
+    pageRows.forEach(b => {
       let badgeClass = 'pending_payment';
       let statusLabel = 'Pendiente Seña';
       if (b.status === 'confirmed') {
@@ -1455,10 +1830,13 @@ document.addEventListener('DOMContentLoaded', function () {
       } else {
         actionButtons = '<span class="wbf-style-2cd4800b">Sin acciones</span>';
       }
+      const qtyBadge = Number(b.quantity) > 1
+        ? ` <span style="display:inline-block;background:rgba(0,180,185,0.18);color:#00b4b9;border:1px solid rgba(0,180,185,0.35);padding:1px 6px;border-radius:4px;font-size:11px;font-weight:700;vertical-align:middle;">x${b.quantity} un.</span>`
+        : '';
       const tr = document.createElement('tr');
       tr.innerHTML = `
                 <td>#${b.id}</td>
-                <td><strong>${b.unit_name}</strong>${assignedText}</td>
+                <td><strong>${b.unit_name}</strong>${qtyBadge}${assignedText}</td>
                 <td>${guestInfo}</td>
                 <td><strong>Desde:</strong> ${bookingFacilFormatDate(b.checkin)}<br><strong>Hasta:</strong> ${bookingFacilFormatDate(b.checkout)}</td>
                 <td>${priceText}</td>
@@ -1472,6 +1850,7 @@ document.addEventListener('DOMContentLoaded', function () {
       container.appendChild(tr);
     });
     registerBookingActions();
+    renderBookingsPagination(total, totalPages, startIdx + 1, endIdx);
   }
   function registerBookingActions() {
     document.querySelectorAll('.wp-booking-action-btn').forEach(btn => {
@@ -1516,6 +1895,13 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('wp-booking-assign-booking-id').value = booking.id;
     document.getElementById('wp-booking-assign-guest-name').textContent = booking.guest_name || 'Bloqueo Administrativo';
     document.getElementById('wp-booking-assign-unit-type').textContent = booking.unit_name;
+    const qtyLabelEl = document.getElementById('wp-booking-assign-qty-label');
+    if (qtyLabelEl) {
+      const qNum = Number(booking.quantity || 1);
+      qtyLabelEl.innerHTML = qNum > 1
+        ? `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(245,158,11,0.18);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);">${qNum} unidades (Reserva múltiple)</span>`
+        : '1 unidad';
+    }
 
     // Preseleccionar el método de cobro según el método de la reserva
     const paymentMethodSelect = document.getElementById('wp-booking-payment-method');
@@ -1644,6 +2030,7 @@ document.addEventListener('DOMContentLoaded', function () {
       inputCheckin.onchange = handleInputsChange;
       inputCheckout.onchange = handleInputsChange;
       inputQty.onchange = handleInputsChange;
+      inputQty.oninput = handleInputsChange;
     }
     if (assignModal) assignModal.style.display = 'flex';
   }
@@ -1844,21 +2231,234 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // ==========================================
-  // SCHEDULER: RENDERIZADOR DEL CALENDARIO DE OCUPACIÓN
+  // SCHEDULER: TARJETA FLOTANTE Y RENDERIZADOR DEL CALENDARIO
   // ==========================================
+  let schedulerPopoverEl = null;
+
+  function formatShortDM(dateStr) {
+    if (!dateStr) return '-';
+    const parts = String(dateStr).slice(0, 10).split('-');
+    if (parts.length !== 3) return String(dateStr);
+    return `${parts[2]}/${parts[1]}`;
+  }
+
+  function formatDateWithWeekday(dateStr) {
+    if (!dateStr) return '-';
+    const clean = String(dateStr).slice(0, 10);
+    const dt = new Date(clean + 'T00:00:00');
+    if (isNaN(dt.getTime())) return bookingFacilFormatDate(clean);
+    const wd = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][dt.getDay()];
+    return `${wd} ${bookingFacilFormatDate(clean)}`;
+  }
+
+  function formatCurrencyAR(amount) {
+    const num = Number(amount || 0);
+    return new Intl.NumberFormat('es-AR', {
+      style: 'currency',
+      currency: 'ARS',
+      maximumFractionDigits: num % 1 === 0 ? 0 : 2
+    }).format(num);
+  }
+
+  function hideSchedulerPopover() {
+    if (schedulerPopoverEl) {
+      schedulerPopoverEl.classList.add('is-hidden');
+    }
+  }
+
+  function ensureSchedulerPopover() {
+    if (schedulerPopoverEl && schedulerPopoverEl.parentNode) return schedulerPopoverEl;
+    schedulerPopoverEl = document.createElement('div');
+    schedulerPopoverEl.id = 'wbf-scheduler-popover';
+    schedulerPopoverEl.className = 'wbf-cal-popover is-hidden';
+    schedulerPopoverEl.setAttribute('role', 'tooltip');
+    document.body.appendChild(schedulerPopoverEl);
+    window.addEventListener('scroll', hideSchedulerPopover, { passive: true });
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') hideSchedulerPopover();
+    });
+    return schedulerPopoverEl;
+  }
+
+  function appendPopoverLine(parent, text, className) {
+    const div = document.createElement('div');
+    if (className) div.className = className;
+    div.textContent = text;
+    parent.appendChild(div);
+    return div;
+  }
+
+  function showSchedulerPopover(blockEl, b, unitName, physName) {
+    const pop = ensureSchedulerPopover();
+    while (pop.firstChild) pop.removeChild(pop.firstChild);
+
+    const isBlock = b.status === 'blocked';
+    const isMaintenance = isBlock && b.guest_email === 'mantenimiento@housekeeping.local';
+    const isConfirmed = b.status === 'confirmed';
+
+    const head = document.createElement('div');
+    head.className = 'wbf-cal-popover__head';
+    const badge = document.createElement('span');
+    badge.className = 'wbf-cal-popover__badge ' + (
+      isMaintenance ? 'is-maintenance' : isBlock ? 'is-blocked' : isConfirmed ? 'is-confirmed' : 'is-pending'
+    );
+    badge.textContent = isMaintenance
+      ? 'Mantenimiento'
+      : isBlock
+        ? 'Bloqueo manual'
+        : isConfirmed
+          ? 'Confirmada'
+          : 'Pendiente de pago';
+    const idTag = document.createElement('span');
+    idTag.className = 'wbf-cal-popover__id';
+    idTag.textContent = '#' + b.id;
+    head.appendChild(badge);
+    head.appendChild(idTag);
+    pop.appendChild(head);
+
+    const guestWrap = document.createElement('div');
+    appendPopoverLine(
+      guestWrap,
+      isMaintenance ? 'Unidad en Mantenimiento' : isBlock ? 'Bloqueo Administrativo' : (b.guest_name || ('Reserva #' + b.id)),
+      'wbf-cal-popover__guest'
+    );
+    if (!isBlock && b.guest_phone) {
+      appendPopoverLine(guestWrap, '📞 ' + b.guest_phone, 'wbf-cal-popover__phone');
+    }
+    pop.appendChild(guestWrap);
+
+    const meta = document.createElement('div');
+    meta.className = 'wbf-cal-popover__meta';
+    appendPopoverLine(meta, '🚪 ' + (physName || 'Unidad') + (unitName ? ' · ' + unitName : ''));
+
+    const ci = calStartOfDay(new Date(String(b.checkin).slice(0, 10) + 'T00:00:00'));
+    const co = calStartOfDay(new Date(String(b.checkout).slice(0, 10) + 'T00:00:00'));
+    const nights = Math.max(1, Math.round((co.getTime() - ci.getTime()) / 86400000));
+    const datesRow = document.createElement('div');
+    datesRow.appendChild(document.createTextNode(`📅 ${formatDateWithWeekday(b.checkin)} → ${formatDateWithWeekday(b.checkout)} `));
+    const nightsSpan = document.createElement('span');
+    nightsSpan.className = 'wbf-cal-popover__nights';
+    nightsSpan.textContent = `(${nights} ${nights === 1 ? 'noche' : 'noches'})`;
+    datesRow.appendChild(nightsSpan);
+    meta.appendChild(datesRow);
+
+    if (!isBlock) {
+      const adults = Number(b.adults || 1);
+      const children = Number(b.children || 0);
+      let guestsTxt = `👥 ${adults} ${adults === 1 ? 'adulto' : 'adultos'}`;
+      if (children > 0) {
+        guestsTxt += ` · ${children} ${children === 1 ? 'menor' : 'menores'}`;
+      }
+      appendPopoverLine(meta, guestsTxt);
+    }
+    pop.appendChild(meta);
+
+    if (!isBlock) {
+      const total = Number(b.total_price_general ?? b.total_price ?? 0);
+      const paid = Number(b.total_paid ?? 0);
+      const balance = (b.balance !== undefined && b.balance !== null) ? Number(b.balance) : Math.max(0, total - paid);
+
+      const money = document.createElement('div');
+      money.className = 'wbf-cal-popover__money';
+      const leftTxt = document.createElement('span');
+      leftTxt.textContent = `Total ${formatCurrencyAR(total)}` + (paid > 0 ? ` · Pagó ${formatCurrencyAR(paid)}` : '');
+      const balSpan = document.createElement('span');
+      balSpan.className = 'wbf-cal-popover__balance ' + (balance <= 0 ? 'is-paid' : 'is-pending');
+      balSpan.textContent = balance <= 0 ? '✓ Saldado' : `Saldo ${formatCurrencyAR(balance)}`;
+      money.appendChild(leftTxt);
+      money.appendChild(balSpan);
+      pop.appendChild(money);
+    }
+
+    appendPopoverLine(
+      pop,
+      isMaintenance
+        ? 'Gestioná este bloqueo desde Limpieza'
+        : isBlock
+          ? 'Clic para liberar bloqueo'
+          : 'Clic para gestionar esta reserva',
+      'wbf-cal-popover__hint'
+    );
+
+    pop.classList.remove('is-hidden');
+    const rect = blockEl.getBoundingClientRect();
+    const popWidth = 280;
+    const winW = window.innerWidth || 1200;
+    const centerX = rect.left + rect.width / 2;
+    const leftPos = Math.max(12, Math.min(winW - popWidth - 12, centerX - popWidth / 2));
+    const popHeight = pop.offsetHeight || 190;
+    const showAbove = rect.top > popHeight + 20;
+    const topPos = showAbove ? (rect.top - popHeight - 10) : (rect.bottom + 10);
+
+    pop.style.left = Math.round(leftPos) + 'px';
+    pop.style.top = Math.round(Math.max(12, topPos)) + 'px';
+  }
+
   function renderScheduler() {
+    hideSchedulerPopover();
     const container = document.querySelector('.wp-booking-scheduler-container');
     const monthTitle = document.getElementById('wp-booking-cal-month-title');
     const pendingBar = document.getElementById('wp-booking-pending-assignment-bar');
     const pendingList = document.getElementById('wp-booking-pending-assignment-list');
     if (!container) return;
+
     const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-    if (monthTitle) {
-      monthTitle.textContent = `${monthNames[currentMonth]} ${currentYear}`;
+    const monthNamesShort = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    const daysNamesShort = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+    const daysNamesWeek = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+
+    let windowStart;
+    let totalDays;
+    if (calWindowMode === '7' || calWindowMode === '15') {
+      totalDays = calWindowMode === '7' ? 7 : 15;
+      windowStart = calStartOfDay(calWindowStartDate || calDefaultWindowStart(calWindowMode));
+      calWindowStartDate = windowStart;
+    } else {
+      windowStart = new Date(currentYear, currentMonth, 1);
+      windowStart.setHours(0, 0, 0, 0);
+      totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
     }
-    const firstDayDate = new Date(currentYear, currentMonth, 1);
-    const lastDayDate = new Date(currentYear, currentMonth + 1, 0);
-    const totalDays = lastDayDate.getDate();
+    const windowEndExclusive = calAddDays(windowStart, totalDays);
+    const todayObj = calStartOfDay(new Date());
+
+    const visibleDays = [];
+    for (let i = 0; i < totalDays; i++) {
+      const dateObj = calAddDays(windowStart, i);
+      const dayOfWeek = dateObj.getDay();
+      visibleDays.push({
+        date: dateObj,
+        day: dateObj.getDate(),
+        month: dateObj.getMonth(),
+        year: dateObj.getFullYear(),
+        isWeekend: dayOfWeek === 0 || dayOfWeek === 6,
+        isToday: dateObj.getTime() === todayObj.getTime(),
+        dayShort: daysNamesShort[dayOfWeek],
+        dayWeek: daysNamesWeek[dayOfWeek],
+        isMonthStart: calWindowMode !== 'month' && (dateObj.getDate() === 1 || i === 0),
+        monthShort: monthNamesShort[dateObj.getMonth()]
+      });
+    }
+
+    if (monthTitle) {
+      if (calWindowMode === 'month') {
+        monthTitle.textContent = `${monthNames[currentMonth]} ${currentYear}`;
+      } else {
+        const firstDay = visibleDays[0];
+        const lastDay = visibleDays[visibleDays.length - 1];
+        if (firstDay.year === lastDay.year && firstDay.month === lastDay.month) {
+          monthTitle.textContent = `${monthNames[firstDay.month]} ${firstDay.year}`;
+        } else if (firstDay.year === lastDay.year) {
+          monthTitle.textContent = `${firstDay.day} ${firstDay.monthShort} — ${lastDay.day} ${lastDay.monthShort} ${firstDay.year}`;
+        } else {
+          monthTitle.textContent = `${firstDay.day} ${firstDay.monthShort} ${firstDay.year} — ${lastDay.day} ${lastDay.monthShort} ${lastDay.year}`;
+        }
+      }
+    }
+
+    const minCellWidth = calWindowMode === '7' ? 120 : calWindowMode === '15' ? 72 : 42;
+    const availWidth = Math.max(0, (container.clientWidth || 0) - 224);
+    const cellWidth = availWidth > 0 ? Math.max(minCellWidth, Math.floor(availWidth / totalDays)) : minCellWidth;
+
     const unassignedBookings = allBookings.filter(b => {
       return (b.status === 'confirmed' || b.status === 'pending_payment') && !b.assigned_unit_name && b.status !== 'cancelled';
     });
@@ -1871,7 +2471,7 @@ document.addEventListener('DOMContentLoaded', function () {
           btn.type = 'button';
           btn.className = 'pending-badge';
           const icon = b.status === 'confirmed' ? '⚠️' : '⏳';
-          btn.innerHTML = `<span>${icon} <strong>#${b.id}</strong>: ${b.guest_name} (${bookingFacilFormatDate(b.checkin)} al ${bookingFacilFormatDate(b.checkout)})</span>`;
+          btn.innerHTML = `<span>${icon} <strong>#${b.id}</strong>: ${escapeHtml(b.guest_name)} (${escapeHtml(bookingFacilFormatDate(b.checkin))} al ${escapeHtml(bookingFacilFormatDate(b.checkout))})</span>`;
           btn.addEventListener('click', () => openAssignUnitModal(b.id));
           pendingList.appendChild(btn);
         });
@@ -1885,23 +2485,19 @@ document.addEventListener('DOMContentLoaded', function () {
     html += '</div>';
     html += '<div class="wp-booking-scheduler-timeline">';
     html += '<div class="wp-booking-scheduler-header">';
-    for (let day = 1; day <= totalDays; day++) {
-      const dateObj = new Date(currentYear, currentMonth, day);
-      const dayOfWeek = dateObj.getDay();
-      const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-      const daysNamesShort = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
-      const dayName = daysNamesShort[dayOfWeek];
-      const todayObj = new Date();
-      const isToday = todayObj.getDate() === day && todayObj.getMonth() === currentMonth && todayObj.getFullYear() === currentYear;
-      const weekendClass = isWeekend ? 'weekend' : '';
-      const todayClass = isToday ? 'today' : '';
+    visibleDays.forEach(dObj => {
+      const weekendClass = dObj.isWeekend ? 'weekend' : '';
+      const todayClass = dObj.isToday ? 'today' : '';
+      const monthTagClass = dObj.isMonthStart ? 'has-month-tag' : '';
+      const dayLabel = cellWidth >= 68 ? dObj.dayWeek : dObj.dayShort;
       html += `
-                <div class="wp-booking-scheduler-day-header-cell ${weekendClass} ${todayClass}">
-                    <span class="wbf-style-584c4645">${dayName}</span>
-                    <strong>${day}</strong>
+                <div class="wp-booking-scheduler-day-header-cell ${weekendClass} ${todayClass} ${monthTagClass}">
+                    ${dObj.isMonthStart ? `<span class="wbf-cal-day-month-tag">${dObj.monthShort}</span>` : ''}
+                    <span class="wbf-style-584c4645">${dayLabel}</span>
+                    <strong>${dObj.day}</strong>
                 </div>
             `;
-    }
+    });
     html += '</div>';
     const sidebar = [];
     const rowsHtml = [];
@@ -1914,17 +2510,14 @@ document.addEventListener('DOMContentLoaded', function () {
     unitsToRender.forEach(unit => {
       sidebar.push(`
                 <div class="wp-booking-scheduler-sidebar-row unit-type-header">
-                    ${unit.name}
+                    ${escapeHtml(unit.name)}
                 </div>
             `);
       let headerCells = '<div class="wp-booking-scheduler-cells-row unit-type-header-cells">';
-      for (let d = 1; d <= totalDays; d++) {
-        const dateObj = new Date(currentYear, currentMonth, d);
-        const dayOfWeek = dateObj.getDay();
-        const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-        const weekendClass = isWeekend ? 'weekend' : '';
+      visibleDays.forEach(dObj => {
+        const weekendClass = dObj.isWeekend ? 'weekend' : '';
         headerCells += `<div class="wp-booking-scheduler-day-column ${weekendClass}"></div>`;
-      }
+      });
       headerCells += '</div>';
       rowsHtml.push(headerCells);
       let physicalUnits = [];
@@ -1985,64 +2578,73 @@ document.addEventListener('DOMContentLoaded', function () {
         }
       });
       physicalUnits.forEach(physName => {
+        const safeUnitName = escapeHtml(unit.name || '');
+        const safePhysName = escapeHtml(physName || '');
         sidebar.push(`
                     <div class="wp-booking-scheduler-sidebar-row physical-unit-row">
-                        🚪 ${physName}
+                        🚪 ${safePhysName}
                     </div>
                 `);
-        let cellsHtml = `<div class="wp-booking-scheduler-cells-row" data-unit-id="${unit.id}" data-unit-name="${physName}">`;
-        for (let day = 1; day <= totalDays; day++) {
-          const dateObj = new Date(currentYear, currentMonth, day);
-          const dayOfWeek = dateObj.getDay();
-          const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-          const todayObj = new Date();
-          const isToday = todayObj.getDate() === day && todayObj.getMonth() === currentMonth && todayObj.getFullYear() === currentYear;
-          const weekendClass = isWeekend ? 'weekend' : '';
-          const todayClass = isToday ? 'today' : '';
+        let cellsHtml = `<div class="wp-booking-scheduler-cells-row" data-unit-id="${unit.id}" data-unit-name="${safePhysName}">`;
+        visibleDays.forEach(dObj => {
+          const weekendClass = dObj.isWeekend ? 'weekend' : '';
+          const todayClass = dObj.isToday ? 'today' : '';
           cellsHtml += `<div class="wp-booking-scheduler-day-column ${weekendClass} ${todayClass}"></div>`;
-        }
+        });
         const rowBookings = (assignmentsByPhysicalUnit[physName] || []).filter(b => {
-          const checkinDate = new Date(b.checkin + 'T00:00:00');
-          const checkoutDate = new Date(b.checkout + 'T00:00:00');
-          const monthStart = new Date(currentYear, currentMonth, 1);
-          const monthEnd = new Date(currentYear, currentMonth + 1, 0);
-          return checkinDate <= monthEnd && checkoutDate >= monthStart;
+          const checkinDate = calStartOfDay(new Date(String(b.checkin).slice(0, 10) + 'T00:00:00'));
+          const checkoutDate = calStartOfDay(new Date(String(b.checkout).slice(0, 10) + 'T00:00:00'));
+          return checkinDate < windowEndExclusive && checkoutDate > windowStart;
         });
         rowBookings.forEach(b => {
-          const checkinDate = new Date(b.checkin + 'T00:00:00');
-          const checkoutDate = new Date(b.checkout + 'T00:00:00');
-          const monthStart = new Date(currentYear, currentMonth, 1);
-          const monthEnd = new Date(currentYear, currentMonth + 1, 0);
-          const startShowDate = checkinDate < monthStart ? monthStart : checkinDate;
-          const nextMonthStart = new Date(currentYear, currentMonth + 1, 1);
-          const endShowDate = checkoutDate > monthEnd ? nextMonthStart : checkoutDate;
-          const startDay = startShowDate.getDate();
-          const endDay = endShowDate.getDate();
-          const nights = (checkoutDate - checkinDate) / (1000 * 60 * 60 * 24);
-          const showNights = Math.max(1, (endShowDate - startShowDate) / (1000 * 60 * 60 * 24));
-          const cellWidth = 40;
-          const leftOffset = (startDay - 1) * cellWidth;
-          let width = showNights * cellWidth;
-          if (width < 20) width = 20;
+          const checkinDate = calStartOfDay(new Date(String(b.checkin).slice(0, 10) + 'T00:00:00'));
+          const checkoutDate = calStartOfDay(new Date(String(b.checkout).slice(0, 10) + 'T00:00:00'));
+          const startShowDate = checkinDate < windowStart ? windowStart : checkinDate;
+          const endShowDate = checkoutDate > windowEndExclusive ? windowEndExclusive : checkoutDate;
+          const startsBefore = checkinDate < windowStart;
+          const endsAfter = checkoutDate > windowEndExclusive;
+          const startOffsetDays = Math.round((startShowDate.getTime() - windowStart.getTime()) / 86400000);
+          const showNights = Math.max(1, Math.round((endShowDate.getTime() - startShowDate.getTime()) / 86400000));
+          const totalNights = Math.max(1, Math.round((checkoutDate.getTime() - checkinDate.getTime()) / 86400000));
+          const leftOffset = startOffsetDays * cellWidth;
+          const width = Math.max(26, showNights * cellWidth - 3);
+
           let badgeClass = 'pending_payment';
           if (b.status === 'confirmed') badgeClass = 'confirmed';
           if (b.status === 'blocked') {
-            if (b.guest_email === 'mantenimiento@housekeeping.local') {
-              badgeClass = 'maintenance-block';
-            } else {
-              badgeClass = 'blocked';
-            }
+            badgeClass = b.guest_email === 'mantenimiento@housekeeping.local' ? 'maintenance-block' : 'blocked';
           }
-          const isMaintenance = b.guest_email === 'mantenimiento@housekeeping.local';
-          const label = isMaintenance ? '🛠️ Mantenimiento' : b.status === 'blocked' ? '🔒 Bloqueado' : b.guest_name;
-          const datesStr = `${bookingFacilFormatDate(b.checkin)} al ${bookingFacilFormatDate(b.checkout)}`;
+          const isMaintenance = b.status === 'blocked' && b.guest_email === 'mantenimiento@housekeeping.local';
+          const isBlock = b.status === 'blocked';
+          const rawLabel = isMaintenance
+            ? (width < 75 ? '🛠️ Mant.' : '🛠️ Mantenimiento')
+            : isBlock
+              ? (width < 46 ? '🔒' : width < 85 ? '🔒 Bloq.' : '🔒 Bloqueado')
+              : ((b.guest_name && b.guest_name.trim()) ? b.guest_name.trim() : ('#' + b.id));
+          const safeLabel = escapeHtml(rawLabel);
+          const compactDates = escapeHtml(`${formatShortDM(b.checkin)} → ${formatShortDM(b.checkout)} (${totalNights}n)`);
+          const isCompact = width < 70;
+          const isSingleLine = width < 125;
+          const extraClasses = [
+            isCompact ? 'is-compact' : '',
+            isSingleLine ? 'is-single-line' : '',
+            startsBefore ? 'starts-before' : '',
+            endsAfter ? 'ends-after' : ''
+          ].filter(Boolean).join(' ');
+
           cellsHtml += `
-                        <div class="wp-booking-scheduler-reservation-block ${badgeClass}" 
-                             data-left="${leftOffset}" data-width="${width - 2}" 
+                        <div class="wp-booking-scheduler-reservation-block ${badgeClass} ${extraClasses}"
+                             tabindex="0"
+                             data-left="${leftOffset}" data-width="${width}"
                              data-id="${b.id}"
-                             title="${label} (${bookingFacilFormatDate(b.checkin)} a ${bookingFacilFormatDate(b.checkout)})">
-                            <span class="block-guest">${label}</span>
-                            <span class="block-dates">${datesStr}</span>
+                             data-unit-label="${safeUnitName}"
+                             data-phys-name="${safePhysName}">
+                            <span class="block-guest">
+                                ${startsBefore ? '<span class="block-arrow">◀</span>' : ''}
+                                <span class="block-guest-name">${safeLabel}</span>
+                                ${endsAfter ? '<span class="block-arrow">▶</span>' : ''}
+                            </span>
+                            ${!isSingleLine ? `<span class="block-dates">${compactDates}</span>` : ''}
                         </div>
                     `;
         });
@@ -2054,6 +2656,12 @@ document.addEventListener('DOMContentLoaded', function () {
     html += '</div>';
     html += '</div>';
     container.innerHTML = html;
+
+    const gridEl = container.querySelector('.wp-booking-scheduler-grid');
+    if (gridEl) {
+      gridEl.style.setProperty('--wbf-cell-width', cellWidth + 'px');
+    }
+
     container.querySelectorAll('[data-left]').forEach(el => {
       el.style.left = el.dataset.left + 'px';
       el.style.width = el.dataset.width + 'px';
@@ -2062,7 +2670,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (sidebarContainer) {
       sidebarContainer.innerHTML = '<div class="wp-booking-scheduler-sidebar-header">Unidad Física</div>' + sidebar.join('');
     }
-    const cellWidth = 40;
     const totalGridWidth = totalDays * cellWidth;
     const timeline = container.querySelector('.wp-booking-scheduler-timeline');
     if (timeline) {
@@ -2073,15 +2680,31 @@ document.addEventListener('DOMContentLoaded', function () {
         innerWrap.appendChild(timeline.firstChild);
       }
       timeline.appendChild(innerWrap);
+      timeline.addEventListener('scroll', hideSchedulerPopover, { passive: true });
     }
     container.querySelectorAll('.wp-booking-scheduler-cells-row, .wp-booking-scheduler-header').forEach(row => {
       row.style.width = totalGridWidth + 'px';
       row.style.minWidth = totalGridWidth + 'px';
     });
     container.querySelectorAll('.wp-booking-scheduler-reservation-block').forEach(block => {
+      const id = block.getAttribute('data-id');
+      const unitLabel = block.getAttribute('data-unit-label') || '';
+      const physLabel = block.getAttribute('data-phys-name') || '';
+
+      block.addEventListener('mouseenter', function () {
+        const booking = allBookings.find(b => b.id == id);
+        if (booking) showSchedulerPopover(this, booking, unitLabel, physLabel);
+      });
+      block.addEventListener('mouseleave', hideSchedulerPopover);
+      block.addEventListener('focus', function () {
+        const booking = allBookings.find(b => b.id == id);
+        if (booking) showSchedulerPopover(this, booking, unitLabel, physLabel);
+      });
+      block.addEventListener('blur', hideSchedulerPopover);
+
       block.addEventListener('click', function (e) {
         e.stopPropagation();
-        const id = this.getAttribute('data-id');
+        hideSchedulerPopover();
         const booking = allBookings.find(b => b.id == id);
         if (!booking) return;
         if (booking.status === 'blocked') {
@@ -2380,31 +3003,43 @@ document.addEventListener('DOMContentLoaded', function () {
       children
     }).then(data => {
       const searchResults = data && data.success && Array.isArray(data.results) ? data.results : [];
+      const unavailableList = data && Array.isArray(data.unavailable_units) ? data.unavailable_units : [];
       const currentSelectedUnitId = manualUnitSelect ? manualUnitSelect.value : '';
       let hasAvailableSelected = false;
+
+      // Estado por unidad: disponible (con precio) o no disponible (con motivo)
+      manualUnitStatus = {};
+      allUnits.forEach(u => {
+        const match = searchResults.find(r => Number(r.id) === Number(u.id));
+        const why = unavailableList.find(x => Number(x.id) === Number(u.id));
+        if (match && match.available && match.total_price !== null) {
+          manualUnitStatus[u.id] = { available: true, price: Number(match.total_price) };
+        } else {
+          manualUnitStatus[u.id] = {
+            available: false,
+            reason: why || { code: 'unknown', overridable: false, message: 'No disponible para las fechas seleccionadas.' }
+          };
+        }
+      });
 
       if (manualUnitSelect) {
         manualUnitSelect.innerHTML = '';
         allUnits.forEach(u => {
-          const match = searchResults.find(r => Number(r.id) === Number(u.id));
+          const st = manualUnitStatus[u.id];
           const opt = document.createElement('option');
           opt.value = u.id;
-          const uCapacity = u.capacity ? u.capacity.adults : u.adultsCapacity || 2;
-
-          if (match && match.available && match.total_price !== null) {
-            opt.textContent = `🟢 ${u.name} — Disponible ($${Number(match.total_price).toLocaleString('es-AR')} total)`;
-            if (Number(u.id) === Number(currentSelectedUnitId)) hasAvailableSelected = true;
-          } else {
-            opt.textContent = `🔴 ${u.name} — Sin disponibilidad (Capacidad: ${uCapacity} pers.)`;
-          }
+          opt.textContent = st.available ? `${u.name} — Disponible` : `${u.name} — ${st.reason.message}`;
           manualUnitSelect.appendChild(opt);
+          if (st.available && Number(u.id) === Number(currentSelectedUnitId)) hasAvailableSelected = true;
         });
 
-        // Si la unidad actual no estaba disponible o no había seleccionada, elegir la primera disponible
+        // Si la unidad actual no está disponible, elegir la primera disponible (el operador puede elegir otra a mano)
         if (!hasAvailableSelected) {
-          const firstAvailable = searchResults.find(r => r.available && r.total_price !== null);
+          const firstAvailable = allUnits.find(u => manualUnitStatus[u.id].available);
           if (firstAvailable) {
             manualUnitSelect.value = firstAvailable.id;
+          } else if (currentSelectedUnitId && allUnits.some(u => Number(u.id) === Number(currentSelectedUnitId))) {
+            manualUnitSelect.value = currentSelectedUnitId;
           } else if (allUnits.length > 0) {
             manualUnitSelect.value = allUnits[0].id;
           }
@@ -2412,12 +3047,50 @@ document.addEventListener('DOMContentLoaded', function () {
           manualUnitSelect.value = currentSelectedUnitId;
         }
 
+        renderManualUnitCards();
         updateManualUnitServicesAndPhysical(manualUnitSelect.value);
       }
 
       calculateManualQuote();
     }).catch(() => {
       calculateManualQuote();
+    });
+  }
+
+  function renderManualUnitCards() {
+    if (!manualUnitCards || !manualUnitSelect) return;
+    const selectedId = manualUnitSelect.value;
+    manualUnitCards.innerHTML = '';
+    allUnits.forEach(u => {
+      const st = manualUnitStatus[u.id];
+      if (!st) return;
+      const isSelected = Number(u.id) === Number(selectedId);
+      const cap = u.capacity ? u.capacity.adults : u.adultsCapacity || 2;
+      const capKids = u.capacity ? u.capacity.children : u.childrenCapacity || 0;
+      const card = document.createElement('div');
+      card.className = 'wp-booking-unit-card ' + (st.available ? 'is-available' : 'is-unavailable') + (isSelected ? ' is-selected' : '');
+      card.setAttribute('role', 'radio');
+      card.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+      card.tabIndex = 0;
+      card.dataset.unitId = u.id;
+      let statusHtml;
+      if (st.available) {
+        statusHtml = `<span class="wp-booking-unit-card-badge ok">🟢 Disponible</span><span class="wp-booking-unit-card-price">$${st.price.toLocaleString('es-AR')} total</span>`;
+      } else {
+        const tag = st.reason.overridable ? 'Reservable bajo responsabilidad' : 'No reservable';
+        statusHtml = `<span class="wp-booking-unit-card-badge no">🔴 Sin disponibilidad</span>` +
+          `<span class="wp-booking-unit-card-reason">${escapeHtml(st.reason.message)}</span>` +
+          `<span class="wp-booking-unit-card-hint ${st.reason.overridable ? 'warn' : ''}">${tag}</span>`;
+      }
+      card.innerHTML = `<div class="wp-booking-unit-card-head"><strong>${escapeHtml(u.name)}</strong><small>👥 ${cap} ad.${capKids ? ' + ' + capKids + ' niños' : ''}</small></div>${statusHtml}`;
+      const choose = () => {
+        manualUnitSelect.value = u.id;
+        manualUnitSelect.dispatchEvent(new Event('change'));
+        renderManualUnitCards();
+      };
+      card.addEventListener('click', choose);
+      card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); } });
+      manualUnitCards.appendChild(card);
     });
   }
 
@@ -2437,13 +3110,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (!unitId || !checkin || !checkout) {
       manualQuotePreview.innerHTML = '<div class="wp-booking-quote-empty-msg">Selecciona fechas y unidad habitacional para cotizar automáticamente.</div>';
-      if (manualSaveBtn) manualSaveBtn.disabled = true;
-      return;
-    }
-
-    const todayStr = getLocalDateString(new Date());
-    if (checkin < todayStr) {
-      manualQuotePreview.innerHTML = '<div class="wp-booking-quote-error-msg">⚠️ La fecha de check-in no puede ser anterior a hoy.</div>';
       if (manualSaveBtn) manualSaveBtn.disabled = true;
       return;
     }
@@ -2468,7 +3134,8 @@ document.addEventListener('DOMContentLoaded', function () {
       adults,
       children,
       quantity,
-      extra_services: extraServices
+      extra_services: extraServices,
+      admin_preview: true
     }).then(data => {
       if (data.success) {
         currentManualQuote = data;
@@ -2497,7 +3164,25 @@ document.addEventListener('DOMContentLoaded', function () {
     const { total: extraServicesTotal, items: extraItems } = calculateExtraServicesTotal(selectedServices, nightsCount, totalGuests);
     const finalGrandTotal = baseAccommodation + extraServicesTotal;
 
-    if (data.available) {
+    // Aviso (no bloqueante) para carga de reservas atrasadas
+    const checkinVal = manualCheckinInput ? manualCheckinInput.value : '';
+    const isPastCheckin = checkinVal && checkinVal < getLocalDateString(new Date());
+    const pastNoticeHtml = isPastCheckin
+      ? `<div class="wp-booking-quote-past-notice">🕓 Estás cargando una reserva con ingreso anterior a hoy (${escapeHtml(checkinVal.split('-').reverse().join('/'))}). Se registrará como carga atrasada.</div>`
+      : '';
+
+    const unav = data.unavailability;
+    const forceable = !data.available && !!unav && unav.overridable === true && data.has_full_coverage !== false;
+    currentManualForced = forceable;
+
+    const overrideWarningHtml = forceable ? `
+      <div class="wp-booking-quote-override-warning">
+        <strong>⚠️ Reserva fuera de la disponibilidad validada por el sistema</strong>
+        <p>${escapeHtml(unav.message)}</p>
+        <p>Podés registrar la reserva de todos modos. Es responsabilidad del operador verificar la disponibilidad real del establecimiento y asignar manualmente a los pasajeros en la reserva (unidad física, fechas o alojamiento alternativo), evitando superposiciones con otras estadías.</p>
+      </div>` : '';
+
+    if (data.available || forceable) {
       let extrasHtml = '';
       if (extraItems.length > 0) {
         extrasHtml = '<div class="wp-booking-quote-extras-list">';
@@ -2507,11 +3192,11 @@ document.addEventListener('DOMContentLoaded', function () {
         extrasHtml += '</div>';
       }
 
-      manualQuotePreview.innerHTML = `
+      manualQuotePreview.innerHTML = pastNoticeHtml + overrideWarningHtml + `
         <div class="wp-booking-quote-card-success">
           <div class="wp-booking-quote-header">
-            <strong>✅ ¡Estadía Disponible! (${nightsCount} noche${nightsCount !== 1 ? 's' : ''})</strong>
-            <span class="wp-booking-badge-success">Disponible</span>
+            <strong>${forceable ? '⚠️ Cotización de la estadía' : '✅ ¡Estadía Disponible!'} (${nightsCount} noche${nightsCount !== 1 ? 's' : ''})</strong>
+            <span class="wp-booking-badge-success">${forceable ? 'Sin disponibilidad' : 'Disponible'}</span>
           </div>
           <div class="wp-booking-quote-body">
             <p>• Alojamiento (${nightsCount} noche${nightsCount !== 1 ? 's' : ''}): <strong>$${baseAccommodation.toLocaleString('es-AR', { minimumFractionDigits: 2 })}</strong></p>
@@ -2529,12 +3214,23 @@ document.addEventListener('DOMContentLoaded', function () {
       updateManualFinancialSummary();
     } else {
       currentManualGrandTotal = 0;
-      manualQuotePreview.innerHTML = `
+      const noRates = data.has_full_coverage === false;
+      const blockMsg = unav && unav.message ? `<br><small>${escapeHtml(unav.message)}</small>` : '';
+      manualQuotePreview.innerHTML = pastNoticeHtml + (!noRates && !forceable && unav ? `
+        <div class="wp-booking-quote-card-error">
+          <strong>⚠️ No se puede registrar esta reserva</strong>${blockMsg}
+        </div>
+      ` : noRates ? `
+        <div class="wp-booking-quote-card-error">
+          <strong>⚠️ No hay tarifas cargadas</strong> para todas las noches seleccionadas.${blockMsg}<br>
+          <small>Cargá una tarifa que cubra esas fechas en "Tarifas" para poder registrar la reserva${isPastCheckin ? ' (también aplica a fechas pasadas)' : ''}.</small>
+        </div>
+      ` : `
         <div class="wp-booking-quote-card-error">
           <strong>⚠️ Sin disponibilidad suficiente</strong> para las fechas solicitadas.<br>
-          <small>Capacidad disponible en este período: ${data.min_availability !== undefined ? data.min_availability : 0} unidad(es).</small>
+          <small>Capacidad disponible en este período: ${data.available_count !== undefined ? data.available_count : 0} unidad(es).</small>
         </div>
-      `;
+      `);
       if (manualSaveBtn) manualSaveBtn.disabled = true;
       updateManualFinancialSummary();
     }
@@ -2669,7 +3365,7 @@ document.addEventListener('DOMContentLoaded', function () {
         altInput: true,
         altFormat: 'd/m/Y',
         allowInput: false,
-        minDate: 'today',
+        // Sin fecha mínima: los propietarios necesitan cargar reservas atrasadas (fechas anteriores a hoy)
         onChange: function (selectedDates) {
           if (selectedDates.length > 0 && manualCheckoutFp) {
             const nextDay = new Date(selectedDates[0]);
@@ -2732,10 +3428,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const tomorrowStr = getLocalDateString(tomorrow);
 
     if (manualCheckinFp) {
-      manualCheckinFp.set('minDate', 'today');
       manualCheckinFp.setDate(today, false);
     } else if (manualCheckinInput) {
-      manualCheckinInput.min = todayStr;
+      manualCheckinInput.removeAttribute('min');
       manualCheckinInput.value = todayStr;
     }
 
@@ -2786,13 +3481,27 @@ document.addEventListener('DOMContentLoaded', function () {
     manualClearGuestBtn.addEventListener('click', clearManualGuestSelection);
   }
 
+  // Si la estadía ya finalizó (carga atrasada), no tiene sentido enviar la confirmación al huésped
+  function isManualStayFinished() {
+    const out = manualCheckoutInput ? manualCheckoutInput.value : '';
+    return !!out && out <= getLocalDateString(new Date());
+  }
+
   if (manualGuestEmailInput && manualSendGuestEmailCheck) {
     manualGuestEmailInput.addEventListener('input', function () {
-      if (this.value.trim().length > 0) {
+      if (this.value.trim().length > 0 && !isManualStayFinished()) {
         manualSendGuestEmailCheck.checked = true;
       }
     });
   }
+
+  [manualCheckinInput, manualCheckoutInput].forEach(input => {
+    if (input && manualSendGuestEmailCheck) {
+      input.addEventListener('change', function () {
+        if (isManualStayFinished()) manualSendGuestEmailCheck.checked = false;
+      });
+    }
+  });
 
   function showManualSearchResults() {
     if (!manualSearchResults) return;
@@ -2892,6 +3601,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (manualUnitSelect) {
     manualUnitSelect.addEventListener('change', function () {
+      renderManualUnitCards();
       updateManualUnitServicesAndPhysical(this.value);
       debounceCalculateManualQuote();
     });
@@ -2900,10 +3610,6 @@ document.addEventListener('DOMContentLoaded', function () {
   if (manualCheckinInput) {
     manualCheckinInput.addEventListener('change', function () {
       const todayStr = getLocalDateString(new Date());
-      this.min = todayStr;
-      if (this.value && this.value < todayStr) {
-        this.value = todayStr;
-      }
       const inVal = this.value || todayStr;
       const inDate = new Date(inVal + 'T00:00:00');
       const nextDay = new Date(inDate);
@@ -2987,14 +3693,16 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
       }
 
+      // Carga atrasada: se permite registrar reservas con ingreso anterior a hoy, previa confirmación
       const todayStr = getLocalDateString(new Date());
       if (checkin < todayStr) {
-        if (feedbackManual) {
-          feedbackManual.className = 'wp-booking-admin-feedback error';
-          feedbackManual.style.display = 'block';
-          feedbackManual.textContent = 'La fecha de check-in no puede ser anterior al día de hoy.';
-        }
-        return;
+        const fmt = s => s.split('-').reverse().join('/');
+        const stayFinished = checkout <= todayStr;
+        const pastMsg = `Estás registrando una reserva con fecha de ingreso anterior a hoy:\n\n` +
+          `Check-in: ${fmt(checkin)}  →  Check-out: ${fmt(checkout)}\n` +
+          (stayFinished ? `\nLa estadía ya finalizó.` : `\nLa estadía está en curso.`) +
+          `\n\n¿Confirmás la carga de esta reserva atrasada?`;
+        if (!confirm(pastMsg)) return;
       }
 
       if (checkout <= checkin) {
@@ -3004,6 +3712,15 @@ document.addEventListener('DOMContentLoaded', function () {
           feedbackManual.textContent = 'La fecha de check-out debe ser posterior al check-in.';
         }
         return;
+      }
+
+      if (currentManualForced) {
+        const reasonTxt = currentManualQuote && currentManualQuote.unavailability ? currentManualQuote.unavailability.message : 'La unidad no tiene disponibilidad para el período seleccionado.';
+        const forceMsg = `ATENCIÓN: RESERVA SIN DISPONIBILIDAD VALIDADA\n\n` +
+          `El sistema indica que esta unidad no está disponible para el período seleccionado:\n• ${reasonTxt}\n\n` +
+          `Si continúa, la reserva se registrará de todos modos. Es responsabilidad del operador verificar la disponibilidad real del establecimiento y asignar a los pasajeros en la reserva (unidad física, fechas o alojamiento alternativo) para evitar superposiciones con otras estadías.\n\n` +
+          `¿Desea registrar la reserva de todos modos?`;
+        if (!confirm(forceMsg)) return;
       }
 
       if (paymentMode !== 'none' && payAmount <= 0) {
@@ -3049,6 +3766,7 @@ document.addEventListener('DOMContentLoaded', function () {
         extra_services: extraServices,
         payment_method: 'destino',
         is_admin_manual: true,
+        allow_unavailable: currentManualForced === true,
         send_guest_email: (manualSendGuestEmailCheck && guestEmail.length > 0) ? manualSendGuestEmailCheck.checked : false,
         status: paymentMode === 'none' ? 'pending_payment' : 'confirmed',
         initial_payment: paymentMode !== 'none' && payAmount > 0 ? {

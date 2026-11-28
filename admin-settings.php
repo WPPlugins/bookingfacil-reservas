@@ -17,6 +17,7 @@ require_once BOOKING_FACIL_PATH . 'includes/api-client.php';
 
 // 2. Incluir el controlador AJAX Proxy
 require_once BOOKING_FACIL_PATH . 'includes/ajax-proxy.php';
+require_once BOOKING_FACIL_PATH . 'includes/ajax-reports-gate.php';
 
 // 2b. Incluir el endpoint de test de credenciales de Mercado Pago
 require_once BOOKING_FACIL_PATH . 'includes/mp-test.php';
@@ -44,6 +45,9 @@ require_once BOOKING_FACIL_PATH . 'includes/admin-pages/support.php';
 require_once BOOKING_FACIL_PATH . 'includes/admin-pages/emails.php';
 require_once BOOKING_FACIL_PATH . 'includes/admin-pages/license-legal.php';
 require_once BOOKING_FACIL_PATH . 'includes/admin-pages/camping.php';
+require_once BOOKING_FACIL_PATH . 'includes/admin-pages/events.php';
+require_once BOOKING_FACIL_PATH . 'includes/admin-pages/reports.php';
+require_once BOOKING_FACIL_PATH . 'includes/admin-pages/checkin.php';
 
 // 4. Incluir la definición de menús y encolador de scripts de administración
 require_once BOOKING_FACIL_PATH . 'includes/admin-menu.php';

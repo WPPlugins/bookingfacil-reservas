@@ -33,9 +33,13 @@ function booking_facil_elementor_register_widgets($widgets_manager)
 {
     require_once __DIR__ . '/elementor/widgets/search-widget.php';
     require_once __DIR__ . '/elementor/widgets/catalog-widget.php';
+    require_once __DIR__ . '/elementor/widgets/events-widget.php';
+    require_once __DIR__ . '/elementor/widgets/event-widget.php';
 
     $widgets_manager->register(new \Booking_Facil_Search_Widget());
     $widgets_manager->register(new \Booking_Facil_Catalog_Widget());
+    $widgets_manager->register(new \Booking_Facil_Events_Widget());
+    $widgets_manager->register(new \Booking_Facil_Event_Widget());
 }
 add_action('elementor/widgets/register', 'booking_facil_elementor_register_widgets');
 
@@ -60,10 +64,14 @@ function booking_facil_elementor_enqueue_editor_assets()
     if (function_exists('booking_facil_register_assets')) {
         booking_facil_register_assets();
     }
+    if (function_exists('booking_facil_register_events_assets')) {
+        booking_facil_register_events_assets();
+    }
 
     wp_enqueue_style('booking-facil-frontend-common-style');
     wp_enqueue_style('booking-facil-frontend-search-style');
     wp_enqueue_style('booking-facil-frontend-detail-style');
+    wp_enqueue_style('booking-facil-frontend-events-style');
 }
 add_action('elementor/frontend/after_enqueue_styles', 'booking_facil_elementor_enqueue_editor_assets');
 add_action('elementor/preview/enqueue_styles', 'booking_facil_elementor_enqueue_editor_assets');

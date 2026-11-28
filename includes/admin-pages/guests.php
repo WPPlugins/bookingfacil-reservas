@@ -99,8 +99,8 @@ function booking_facil_render_guests_page()
                     </div>
 
                     <div class="wp-booking-form-group wbf-style-b0473a88">
-                        <label for="wp-booking-guest-email"><?php esc_html_e( 'Correo Electrónico *', 'bookingfacil-reservas' ); ?></label>
-                        <input type="email" id="wp-booking-guest-email" required placeholder="<?php esc_attr_e( 'Ej: juan.perez@email.com', 'bookingfacil-reservas' ); ?>" />
+                        <label for="wp-booking-guest-email"><?php esc_html_e( 'Correo Electrónico (opcional si cargás el documento)', 'bookingfacil-reservas' ); ?></label>
+                        <input type="email" id="wp-booking-guest-email" placeholder="<?php esc_attr_e( 'Ej: juan.perez@email.com', 'bookingfacil-reservas' ); ?>" />
                     </div>
 
                     <div class="wp-booking-form-group wbf-style-b0473a88">

@@ -21,6 +21,7 @@ define('BOOKING_FACIL_WIDGET_NEWS_TRANSIENT', 'booking_facil_widget_news');
 define('BOOKING_FACIL_WIDGET_RATES_HEALTH_TRANSIENT', 'booking_facil_widget_rates_health');
 define('BOOKING_FACIL_WIDGET_RADAR_TRANSIENT', 'booking_facil_widget_radar');
 define('BOOKING_FACIL_WIDGET_CAMPING_TRANSIENT', 'booking_facil_widget_camping');
+define('BOOKING_FACIL_WIDGET_EVENTS_TRANSIENT', 'booking_facil_widget_events');
 
 /**
  * Registrar los widgets del Escritorio (solo administradores).
@@ -60,6 +61,17 @@ function booking_facil_register_dashboard_widget()
         'core'
     );
 
+    // 4. Widget de Eventos y Entradas: progreso de ventas y check-in (columna 4)
+    wp_add_dashboard_widget(
+        'booking_facil_events_widget',
+        esc_html__('Booking Fácil — Eventos y Entradas', 'bookingfacil-reservas'),
+        'booking_facil_render_events_widget',
+        null,
+        null,
+        'column4',
+        'core'
+    );
+
     // Ubicar los widgets arriba de todo en sus respectivas columnas
     global $wp_meta_boxes;
     if (isset($wp_meta_boxes['dashboard']['normal']['core']['booking_facil_dashboard_widget'])) {
@@ -81,6 +93,13 @@ function booking_facil_register_dashboard_widget()
         $ours_col3 = array('booking_facil_radar_widget' => $col3['booking_facil_radar_widget']);
         unset($col3['booking_facil_radar_widget']);
         $wp_meta_boxes['dashboard']['column3']['core'] = array_merge($ours_col3, $col3);
+    }
+
+    if (isset($wp_meta_boxes['dashboard']['column4']['core']['booking_facil_events_widget'])) {
+        $col4 = $wp_meta_boxes['dashboard']['column4']['core'];
+        $ours_col4 = array('booking_facil_events_widget' => $col4['booking_facil_events_widget']);
+        unset($col4['booking_facil_events_widget']);
+        $wp_meta_boxes['dashboard']['column4']['core'] = array_merge($ours_col4, $col4);
     }
 }
 add_action('wp_dashboard_setup', 'booking_facil_register_dashboard_widget');
@@ -116,6 +135,7 @@ function booking_facil_dashboard_widget_maybe_refresh()
     delete_transient(BOOKING_FACIL_WIDGET_RATES_HEALTH_TRANSIENT);
     delete_transient(BOOKING_FACIL_WIDGET_RADAR_TRANSIENT);
     delete_transient(BOOKING_FACIL_WIDGET_CAMPING_TRANSIENT);
+    delete_transient(BOOKING_FACIL_WIDGET_EVENTS_TRANSIENT);
     booking_facil_log('[Booking Fácil Widget] Caché de los widgets del Escritorio limpiada manualmente.');
     wp_safe_redirect(admin_url('index.php'));
     exit;
@@ -344,7 +364,10 @@ function booking_facil_render_dashboard_widget()
             ?>
             <div class="bf-dw-alert bf-dw-alert--info">
                 <span class="dashicons dashicons-cloud" aria-hidden="true"></span>
-                <div><?php esc_html_e('No pudimos conectar con el servidor de Booking Fácil. Reintentaremos en unos minutos.', 'bookingfacil-reservas'); ?></div>
+                <div>
+                    <div><?php esc_html_e('No pudimos conectar con el servidor de Booking Fácil. Reintentaremos en unos minutos.', 'bookingfacil-reservas'); ?></div>
+                    <a href="<?php echo esc_url($refresh_url); ?>"><?php esc_html_e('Reintentar ahora', 'bookingfacil-reservas'); ?> →</a>
+                </div>
             </div>
             <?php
         endif;
@@ -421,7 +444,10 @@ function booking_facil_render_dashboard_widget()
                 <?php
             else :
                 ?>
-                <p class="bf-dw-muted bf-dw-empty"><?php esc_html_e('No se pudo cargar la operativa del día en este momento.', 'bookingfacil-reservas'); ?></p>
+                <div class="bf-dw-alert bf-dw-alert--info">
+                    <span class="dashicons dashicons-cloud" aria-hidden="true"></span>
+                    <div><?php esc_html_e('No pudimos conectar con el servidor de Booking Fácil. Reintentaremos en unos minutos.', 'bookingfacil-reservas'); ?></div>
+                </div>
                 <?php
             endif;
         endif;
@@ -593,11 +619,11 @@ function booking_facil_render_rates_health_widget()
 
         if (empty($health_data['success'])) :
             ?>
-            <div class="bf-dw-alert bf-dw-alert--neutral">
-                <span class="dashicons dashicons-info" aria-hidden="true"></span>
+            <div class="bf-dw-alert bf-dw-alert--info">
+                <span class="dashicons dashicons-cloud" aria-hidden="true"></span>
                 <div>
-                    <strong><?php esc_html_e('No se pudo sincronizar la salud de tarifas en este momento.', 'bookingfacil-reservas'); ?></strong>
-                    <a href="<?php echo esc_url($refresh_url); ?>"><?php esc_html_e('Reintentar', 'bookingfacil-reservas'); ?></a>
+                    <div><?php esc_html_e('No pudimos conectar con el servidor de Booking Fácil. Reintentaremos en unos minutos.', 'bookingfacil-reservas'); ?></div>
+                    <a href="<?php echo esc_url($refresh_url); ?>"><?php esc_html_e('Reintentar ahora', 'bookingfacil-reservas'); ?> →</a>
                 </div>
             </div>
             <?php
@@ -815,11 +841,11 @@ function booking_facil_render_radar_widget()
 
         if (empty($radar_data['success'])) :
             ?>
-            <div class="bf-dw-alert bf-dw-alert--neutral">
-                <span class="dashicons dashicons-info" aria-hidden="true"></span>
+            <div class="bf-dw-alert bf-dw-alert--info">
+                <span class="dashicons dashicons-cloud" aria-hidden="true"></span>
                 <div>
-                    <strong><?php esc_html_e('No se pudo sincronizar el radar semanal en este momento.', 'bookingfacil-reservas'); ?></strong>
-                    <a href="<?php echo esc_url($refresh_url); ?>"><?php esc_html_e('Reintentar', 'bookingfacil-reservas'); ?></a>
+                    <div><?php esc_html_e('No pudimos conectar con el servidor de Booking Fácil. Reintentaremos en unos minutos.', 'bookingfacil-reservas'); ?></div>
+                    <a href="<?php echo esc_url($refresh_url); ?>"><?php esc_html_e('Reintentar ahora', 'bookingfacil-reservas'); ?> →</a>
                 </div>
             </div>
             <?php
@@ -975,6 +1001,176 @@ function booking_facil_render_radar_widget()
             <a href="<?php echo esc_url($reservations_url); ?>"><?php esc_html_e('Todas las Reservas', 'bookingfacil-reservas'); ?></a>
             <span aria-hidden="true">|</span>
             <a href="<?php echo esc_url(admin_url('admin.php?page=booking-passenger-book')); ?>"><?php esc_html_e('Libro Pasajeros', 'bookingfacil-reservas'); ?></a>
+            <span aria-hidden="true">|</span>
+            <a href="<?php echo esc_url($refresh_url); ?>"><span class="dashicons dashicons-update" aria-hidden="true"></span><?php esc_html_e('Actualizar', 'bookingfacil-reservas'); ?></a>
+        </div>
+    </div>
+    <?php
+}
+
+/**
+ * Obtener el resumen de eventos y entradas (caché 5 minutos).
+ */
+function booking_facil_widget_get_events()
+{
+    $cached = get_transient(BOOKING_FACIL_WIDGET_EVENTS_TRANSIENT);
+    if (false !== $cached) {
+        return $cached;
+    }
+
+    $data = booking_facil_widget_remote_get('events/dashboard');
+
+    if (empty($data['success'])) {
+        set_transient(BOOKING_FACIL_WIDGET_EVENTS_TRANSIENT, array('success' => false), MINUTE_IN_SECONDS);
+        return array('success' => false);
+    }
+
+    set_transient(BOOKING_FACIL_WIDGET_EVENTS_TRANSIENT, $data, 5 * MINUTE_IN_SECONDS);
+    return $data;
+}
+
+/**
+ * Renderizar el contenido del widget de Eventos y Entradas.
+ */
+function booking_facil_render_events_widget()
+{
+    $api_key  = booking_facil_get_api_key();
+    $api_data = !empty($api_key) ? booking_facil_check_api_status($api_key) : array('status' => 'inactive');
+    $status   = isset($api_data['status']) ? $api_data['status'] : 'inactive';
+
+    $events_url  = admin_url('admin.php?page=booking-events');
+    $checkin_url = admin_url('admin.php?page=booking-checkin');
+    $refresh_url = wp_nonce_url(admin_url('index.php?bf_widget_refresh=1'), 'booking_facil_widget_refresh');
+    ?>
+    <div class="bf-dw bf-ev">
+        <div class="bf-dw-header bf-ev-header">
+            <span class="bf-ev-logo dashicons dashicons-tickets-alt" aria-hidden="true"></span>
+            <div class="bf-dw-header-text">
+                <strong class="bf-dw-brand"><?php esc_html_e('Eventos y Entradas', 'bookingfacil-reservas'); ?></strong>
+                <span class="bf-dw-version"><?php esc_html_e('Ventas y Check-in', 'bookingfacil-reservas'); ?></span>
+            </div>
+            <a class="button button-primary bf-dw-cta" href="<?php echo esc_url($checkin_url); ?>">
+                🎫 <?php esc_html_e('Check-in', 'bookingfacil-reservas'); ?>
+            </a>
+        </div>
+
+        <?php
+        if ('error' === $status) :
+            ?>
+            <div class="bf-dw-alert bf-dw-alert--info">
+                <span class="dashicons dashicons-cloud" aria-hidden="true"></span>
+                <div>
+                    <div><?php esc_html_e('No pudimos conectar con el servidor de Booking Fácil. Reintentaremos en unos minutos.', 'bookingfacil-reservas'); ?></div>
+                    <a href="<?php echo esc_url($refresh_url); ?>"><?php esc_html_e('Reintentar ahora', 'bookingfacil-reservas'); ?> →</a>
+                </div>
+            </div>
+            <?php
+        elseif ('inactive' === $status || empty($api_key)) :
+            ?>
+            <div class="bf-dw-alert bf-dw-alert--danger">
+                <span class="dashicons dashicons-dismiss" aria-hidden="true"></span>
+                <div>
+                    <strong><?php esc_html_e('Tu licencia está inactiva o es inválida.', 'bookingfacil-reservas'); ?></strong>
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=booking-license')); ?>"><?php esc_html_e('Solucionar ahora', 'bookingfacil-reservas'); ?> →</a>
+                </div>
+            </div>
+            <?php
+        else :
+            $events_data = booking_facil_widget_get_events();
+            if (empty($events_data['success'])) :
+                ?>
+                <div class="bf-dw-alert bf-dw-alert--info">
+                    <span class="dashicons dashicons-cloud" aria-hidden="true"></span>
+                    <div>
+                        <div><?php esc_html_e('No pudimos conectar con el servidor de Booking Fácil. Reintentaremos en unos minutos.', 'bookingfacil-reservas'); ?></div>
+                        <a href="<?php echo esc_url($refresh_url); ?>"><?php esc_html_e('Reintentar ahora', 'bookingfacil-reservas'); ?> →</a>
+                    </div>
+                </div>
+                <?php
+            else :
+                $kpis         = isset($events_data['kpis']) ? $events_data['kpis'] : array();
+                $upcoming     = isset($kpis['upcoming']) ? (int) $kpis['upcoming'] : 0;
+                $sold_month   = isset($kpis['soldMonth']) ? (int) $kpis['soldMonth'] : 0;
+                $revenue_mo   = isset($kpis['revenueMonth']) ? (float) $kpis['revenueMonth'] : 0;
+                $events_list  = isset($events_data['events']) && is_array($events_data['events']) ? $events_data['events'] : array();
+                ?>
+                <div class="bf-wr-kpis bf-ev-kpis">
+                    <div class="bf-wr-kpi-card">
+                        <div class="bf-wr-kpi-value bf-wr-kpi-value--indigo"><?php echo (int) $upcoming; ?></div>
+                        <div class="bf-wr-kpi-label"><?php esc_html_e('Eventos activos', 'bookingfacil-reservas'); ?></div>
+                    </div>
+                    <div class="bf-wr-kpi-card">
+                        <div class="bf-wr-kpi-value"><?php echo (int) $sold_month; ?></div>
+                        <div class="bf-wr-kpi-label"><?php esc_html_e('Entradas del mes', 'bookingfacil-reservas'); ?></div>
+                    </div>
+                    <div class="bf-wr-kpi-card">
+                        <div class="bf-wr-kpi-value bf-wr-kpi-value--success">$<?php echo esc_html(number_format_i18n($revenue_mo, 0)); ?></div>
+                        <div class="bf-wr-kpi-label"><?php esc_html_e('Recaudado del mes', 'bookingfacil-reservas'); ?></div>
+                    </div>
+                </div>
+
+                <?php if (empty($events_list)) : ?>
+                    <div class="bf-wr-empty-state">
+                        <span class="dashicons dashicons-tickets-alt" aria-hidden="true"></span>
+                        <p><?php esc_html_e('No hay eventos publicados próximos.', 'bookingfacil-reservas'); ?></p>
+                        <a href="<?php echo esc_url($events_url); ?>" class="button button-secondary button-small"><?php esc_html_e('Crear evento', 'bookingfacil-reservas'); ?> →</a>
+                    </div>
+                <?php else : ?>
+                    <div class="bf-ev-list">
+                        <?php foreach ($events_list as $ev) :
+                            $ev_sold     = isset($ev['sold']) ? (int) $ev['sold'] : 0;
+                            $ev_used     = isset($ev['used']) ? (int) $ev['used'] : 0;
+                            $ev_used_pct = isset($ev['usedPct']) ? (int) $ev['usedPct'] : 0;
+                            $ev_capacity = isset($ev['capacity']) && null !== $ev['capacity'] ? (int) $ev['capacity'] : null;
+                            $ev_revenue  = isset($ev['revenue']) ? (float) $ev['revenue'] : 0;
+                            $ev_date     = !empty($ev['startAt']) ? date_i18n('d/m H:i', strtotime($ev['startAt'])) : '';
+                            $sold_pct    = $ev_capacity ? min(100, (int) round(($ev_sold / max(1, $ev_capacity)) * 100)) : null;
+                            $fill_class  = null === $sold_pct ? 'bf-rh-progress-bar-fill--high' : ($sold_pct >= 80 ? 'bf-rh-progress-bar-fill--high' : ($sold_pct >= 40 ? 'bf-rh-progress-bar-fill--medium' : 'bf-rh-progress-bar-fill--low'));
+                            ?>
+                            <div class="bf-ev-item<?php echo !empty($ev['inProgress']) ? ' bf-ev-item--live' : ''; ?>">
+                                <div class="bf-ev-item-top">
+                                    <div class="bf-ev-item-name">
+                                        <?php echo esc_html($ev['name']); ?>
+                                        <?php if (!empty($ev['inProgress'])) : ?>
+                                            <span class="bf-ev-live">● <?php esc_html_e('En curso', 'bookingfacil-reservas'); ?></span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="bf-ev-item-date"><?php echo esc_html($ev_date); ?><?php echo !empty($ev['venueName']) ? ' · ' . esc_html($ev['venueName']) : ''; ?></div>
+                                </div>
+                                <div class="bf-rh-progress-wrapper bf-ev-progress">
+                                    <div class="bf-rh-progress-header">
+                                        <span class="bf-rh-progress-title">
+                                            <?php
+                                            if (null !== $ev_capacity) {
+                                                /* translators: 1: vendidas, 2: capacidad total */
+                                                printf(esc_html__('Vendidas %1$d / %2$d', 'bookingfacil-reservas'), $ev_sold, $ev_capacity);
+                                            } else {
+                                                /* translators: %d: entradas vendidas */
+                                                printf(esc_html__('Vendidas %d', 'bookingfacil-reservas'), $ev_sold);
+                                            }
+                                            ?>
+                                        </span>
+                                        <span class="bf-rh-progress-percentage"><?php echo null !== $sold_pct ? esc_html($sold_pct . '%') : '∞'; ?></span>
+                                    </div>
+                                    <div class="bf-rh-progress-bar-bg">
+                                        <div class="bf-rh-progress-bar-fill <?php echo esc_attr($fill_class); ?>" style="width:<?php echo esc_attr(null !== $sold_pct ? $sold_pct : 100); ?>%"></div>
+                                    </div>
+                                </div>
+                                <div class="bf-ev-item-meta">
+                                    <span>🎫 <?php printf(esc_html__('Ingresaron %1$d (%2$d%%)', 'bookingfacil-reservas'), $ev_used, $ev_used_pct); ?></span>
+                                    <span class="bf-ev-revenue">$<?php echo esc_html(number_format_i18n($ev_revenue, 0)); ?></span>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            <?php endif; ?>
+        <?php endif; ?>
+
+        <div class="bf-dw-footer">
+            <a href="<?php echo esc_url($events_url); ?>"><?php esc_html_e('Gestionar Eventos', 'bookingfacil-reservas'); ?></a>
+            <span aria-hidden="true">|</span>
+            <a href="<?php echo esc_url($checkin_url); ?>"><?php esc_html_e('Check-in Puerta', 'bookingfacil-reservas'); ?></a>
             <span aria-hidden="true">|</span>
             <a href="<?php echo esc_url($refresh_url); ?>"><span class="dashicons dashicons-update" aria-hidden="true"></span><?php esc_html_e('Actualizar', 'bookingfacil-reservas'); ?></a>
         </div>

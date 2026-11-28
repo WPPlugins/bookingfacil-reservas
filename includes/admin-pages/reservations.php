@@ -67,8 +67,8 @@ function booking_facil_render_reservations_page()
                 </div>
                 <div>
                     <select id="wp-booking-view-select" class="wbf-style-1f4a39a5">
-                        <option value="all" selected class="wbf-style-8f8111c7"><?php esc_html_e( 'Todas', 'bookingfacil-reservas' ); ?></option>
-                        <option value="important" class="wbf-style-8f8111c7"><?php esc_html_e( 'Importantes', 'bookingfacil-reservas' ); ?></option>
+                        <option value="important" selected class="wbf-style-8f8111c7"><?php esc_html_e( 'Activas (Próximas, en curso o con deuda)', 'bookingfacil-reservas' ); ?></option>
+                        <option value="all" class="wbf-style-8f8111c7"><?php esc_html_e( 'Todas (incluye histórico)', 'bookingfacil-reservas' ); ?></option>
                         <option value="future" class="wbf-style-8f8111c7"><?php esc_html_e( 'Próximas', 'bookingfacil-reservas' ); ?></option>
                         <option value="current" class="wbf-style-8f8111c7"><?php esc_html_e( 'En curso', 'bookingfacil-reservas' ); ?></option>
                         <option value="debt" class="wbf-style-8f8111c7"><?php esc_html_e( 'Con deuda', 'bookingfacil-reservas' ); ?></option>
@@ -89,7 +89,16 @@ function booking_facil_render_reservations_page()
                         <option value="" class="wbf-style-8f8111c7"><?php esc_html_e( 'Todas las Unidades', 'bookingfacil-reservas' ); ?></option>
                     </select>
                 </div>
+                <div class="wp-booking-date-filter-wrap">
+                    <label for="wp-booking-filter-date-from" class="wp-booking-date-filter-label"><?php esc_html_e( 'Desde:', 'bookingfacil-reservas' ); ?></label>
+                    <input type="date" id="wp-booking-filter-date-from" class="wp-booking-date-filter-input" title="<?php esc_attr_e( 'Fecha de ingreso desde', 'bookingfacil-reservas' ); ?>" />
+                </div>
+                <div class="wp-booking-date-filter-wrap">
+                    <label for="wp-booking-filter-date-to" class="wp-booking-date-filter-label"><?php esc_html_e( 'Hasta:', 'bookingfacil-reservas' ); ?></label>
+                    <input type="date" id="wp-booking-filter-date-to" class="wp-booking-date-filter-input" title="<?php esc_attr_e( 'Fecha de ingreso hasta', 'bookingfacil-reservas' ); ?>" />
+                </div>
                 <button type="button" class="button wbf-style-8fdc7fbe" id="wp-booking-clear-filters-btn"><?php esc_html_e( 'Limpiar', 'bookingfacil-reservas' ); ?></button>
+                <button type="button" class="button" id="wp-booking-print-list-btn">🖨️ <?php esc_html_e( 'Imprimir / PDF', 'bookingfacil-reservas' ); ?></button>
             </div>
 
             <!-- VISTA LISTA -->
@@ -112,6 +121,7 @@ function booking_facil_render_reservations_page()
                         </tr>
                     </tbody>
                 </table>
+                <div id="wp-booking-reservations-pagination" class="wp-booking-reservations-pagination"></div>
             </div>
 
             <!-- VISTA CALENDARIO -->
@@ -123,6 +133,11 @@ function booking_facil_render_reservations_page()
                         <span id="wp-booking-cal-month-title" class="wbf-style-6fa66aa4"><?php esc_html_e( 'Mes Año', 'bookingfacil-reservas' ); ?></span>
                         <button type="button" class="button" id="wp-booking-cal-next-btn"><?php esc_html_e( 'Siguiente', 'bookingfacil-reservas' ); ?> ▶</button>
                         <button type="button" class="button" id="wp-booking-cal-today-btn"><?php esc_html_e( 'Hoy', 'bookingfacil-reservas' ); ?></button>
+                        <div class="wbf-cal-zoom-group" role="group" aria-label="<?php esc_attr_e( 'Ventana de días', 'bookingfacil-reservas' ); ?>">
+                            <button type="button" class="wbf-cal-zoom-btn" data-window="7"><?php esc_html_e( '7 días', 'bookingfacil-reservas' ); ?></button>
+                            <button type="button" class="wbf-cal-zoom-btn" data-window="15"><?php esc_html_e( '15 días', 'bookingfacil-reservas' ); ?></button>
+                            <button type="button" class="wbf-cal-zoom-btn is-active" data-window="month"><?php esc_html_e( 'Mes', 'bookingfacil-reservas' ); ?></button>
+                        </div>
                     </div>
                     <div class="wbf-style-e566b69a">
                         <span class="wbf-style-37e43dcd"><span class="wbf-style-e00f7e1c"></span>
@@ -212,11 +227,11 @@ function booking_facil_render_reservations_page()
                         <h3 class="wbf-style-46386530">📋 <?php esc_html_e( 'Detalles de Estadía', 'bookingfacil-reservas' ); ?></h3>
                         <form id="wp-booking-assign-form">
                             <input type="hidden" id="wp-booking-assign-booking-id" value="" />
-                            <input type="hidden" id="wp-booking-assign-qty" value="1" />
 
                             <div class="wbf-style-18a650e6">
                                 <p class="wbf-style-94cbbe9d"><strong><?php esc_html_e( 'Huésped:', 'bookingfacil-reservas' ); ?></strong> <span id="wp-booking-assign-guest-name">-</span></p>
-                                <p class="wbf-style-e2b74ba6"><strong><?php esc_html_e( 'Alojamiento:', 'bookingfacil-reservas' ); ?></strong> <span id="wp-booking-assign-unit-type">-</span></p>
+                                <p class="wbf-style-94cbbe9d"><strong><?php esc_html_e( 'Alojamiento:', 'bookingfacil-reservas' ); ?></strong> <span id="wp-booking-assign-unit-type">-</span></p>
+                                <p class="wbf-style-e2b74ba6"><strong><?php esc_html_e( 'Cantidad reservada:', 'bookingfacil-reservas' ); ?></strong> <span id="wp-booking-assign-qty-label">1 unidad</span></p>
                             </div>
 
                             <!-- Vista de solo lectura de fechas (Por defecto) -->
@@ -234,12 +249,12 @@ function booking_facil_render_reservations_page()
                                 <div class="wp-booking-dates-summary-sub">
                                     <span id="wp-booking-lbl-nights-count">-</span>
                                     <button type="button" class="button button-small" id="wp-booking-toggle-date-change-btn">
-                                        📅 <?php esc_html_e( 'Modificar Fechas', 'bookingfacil-reservas' ); ?>
+                                        📅 <?php esc_html_e( 'Modificar Fechas / Cantidad', 'bookingfacil-reservas' ); ?>
                                     </button>
                                 </div>
                             </div>
 
-                            <!-- Panel desplegable de modificación de fechas (Oculto por defecto) -->
+                            <!-- Panel desplegable de modificación de fechas y cantidad (Oculto por defecto) -->
                             <div id="wp-booking-dates-edit-box" class="wp-booking-dates-edit-card wp-booking-hidden">
                                 <div class="wbf-style-6e620cc0">
                                     <div class="wp-booking-form-group wbf-style-81ae5464">
@@ -252,12 +267,18 @@ function booking_facil_render_reservations_page()
                                     </div>
                                 </div>
 
+                                <div class="wp-booking-form-group wbf-style-81ae5464" style="margin-top: 10px;">
+                                    <label for="wp-booking-assign-qty" class="wbf-style-465a5a4f"><?php esc_html_e( 'Cantidad de Unidades *', 'bookingfacil-reservas' ); ?></label>
+                                    <input type="number" id="wp-booking-assign-qty" min="1" value="1" class="wbf-style-02ebd812" />
+                                    <small style="display:block;margin-top:4px;font-size:11px;color:#94a3b8;"><?php esc_html_e( 'Modificá este valor si el huésped reservó unidades de más por error. El importe total se recalculará automáticamente.', 'bookingfacil-reservas' ); ?></small>
+                                </div>
+
                                 <!-- Vista previa de cotización / diferencia de precio -->
                                 <div id="wp-booking-change-preview" class="wbf-style-6b3fcc8e"></div>
 
                                 <div class="wp-booking-dates-edit-actions">
                                     <button type="button" class="button button-primary button-small" id="wp-booking-apply-date-change-btn">
-                                        💾 <?php esc_html_e( 'Aplicar Nuevas Fechas', 'bookingfacil-reservas' ); ?>
+                                        💾 <?php esc_html_e( 'Aplicar Cambios y Recalcular', 'bookingfacil-reservas' ); ?>
                                     </button>
                                     <button type="button" class="button button-small" id="wp-booking-cancel-date-change-btn">
                                         <?php esc_html_e( 'Cancelar', 'bookingfacil-reservas' ); ?>
@@ -488,20 +509,24 @@ function booking_facil_render_reservations_page()
                             </table>
                         </div>
                     </div>
+                </div>
+            </div>
 
-                    <!-- Ficha: Ocupantes / Libro de Pasajeros (Ley 18.828) -->
-                    <div id="wp-booking-occupants-card" class="wbf-style-747c392f wp-booking-occupants-card">
-                        <div class="wp-booking-occupants-header">
-                            <h3 class="wbf-style-3390d001 wp-booking-occupants-title">👥 <?php esc_html_e( 'Ocupantes / Pasajeros (Ley 18.828)', 'bookingfacil-reservas' ); ?></h3>
-                            <p id="wp-booking-occupants-counter" class="wp-booking-occupants-counter">
-                                <?php esc_html_e( 'Cargando conteo de ocupantes...', 'bookingfacil-reservas' ); ?>
-                            </p>
-                            <button type="button" id="wp-booking-add-occupant-btn" class="button button-secondary button-small wp-booking-occupants-add-btn">
-                                ➕ <?php esc_html_e( 'Agregar Ocupante', 'bookingfacil-reservas' ); ?>
-                            </button>
-                        </div>
+            <!-- FILA INFERIOR 100% ANCHO: Ocupantes / Libro de Pasajeros (Ley 18.828) -->
+            <div id="wp-booking-occupants-card" class="wbf-style-747c392f wp-booking-occupants-card wp-booking-occupants-card-fullwidth">
+                <div class="wp-booking-occupants-header">
+                    <div>
+                        <h3 class="wbf-style-3390d001 wp-booking-occupants-title">👥 <?php esc_html_e( 'Ocupantes / Pasajeros (Ley 18.828)', 'bookingfacil-reservas' ); ?></h3>
+                        <p id="wp-booking-occupants-counter" class="wp-booking-occupants-counter">
+                            <?php esc_html_e( 'Cargando conteo de ocupantes...', 'bookingfacil-reservas' ); ?>
+                        </p>
+                    </div>
+                    <button type="button" id="wp-booking-add-occupant-btn" class="button button-secondary button-small wp-booking-occupants-add-btn">
+                        ➕ <?php esc_html_e( 'Agregar Ocupante', 'bookingfacil-reservas' ); ?>
+                    </button>
+                </div>
 
-                        <!-- Banner de Pre-Check-in Online -->
+                <!-- Banner de Pre-Check-in Online -->
                         <div id="wp-booking-precheckin-banner" class="wp-booking-precheckin-banner">
                             <div class="wp-booking-precheckin-banner-row">
                                 <div>
@@ -658,8 +683,6 @@ function booking_facil_render_reservations_page()
                             </form>
                         </div>
                     </div>
-                </div>
-            </div>
         </div>
     </div>
     <!-- MODAL: NUEVA RESERVA EN MOSTRADOR / MANUAL -->
@@ -775,9 +798,12 @@ function booking_facil_render_reservations_page()
 
                             <div class="wp-booking-form-group wbf-style-b0473a88">
                                 <label for="wp-booking-manual-unit-id" class="wbf-style-16fa3e7d"><?php esc_html_e( 'Tipo de Unidad Habitacional *', 'bookingfacil-reservas' ); ?></label>
-                                <select id="wp-booking-manual-unit-id" required class="wbf-style-48c62ea1">
+                                <select id="wp-booking-manual-unit-id" required class="wbf-style-48c62ea1 wp-booking-hidden" aria-hidden="true" tabindex="-1">
                                     <option value=""><?php esc_html_e( 'Seleccione una unidad...', 'bookingfacil-reservas' ); ?></option>
                                 </select>
+                                <div id="wp-booking-manual-unit-cards" class="wp-booking-unit-cards" role="radiogroup" aria-label="<?php esc_attr_e( 'Tipo de unidad habitacional', 'bookingfacil-reservas' ); ?>">
+                                    <div class="wp-booking-quote-empty-msg"><?php esc_html_e( 'Seleccioná las fechas para ver la disponibilidad de cada unidad.', 'bookingfacil-reservas' ); ?></div>
+                                </div>
                             </div>
 
                             <div class="wp-booking-form-row wbf-style-6e620cc0">

@@ -108,7 +108,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Población dinámica de provincias/localidades en la configuración de propiedad
     const selState = document.getElementById('booking_facil_state');
     const selCity = document.getElementById('booking_facil_city');
-    const locConfig = window.bookingFacilConfig || {};
+    const locConfig = window.bookingFacilLocationsConfig || {};
 
     if (selState && selCity && Array.isArray(locConfig.locations)) {
         function findLocation(stateName) {
@@ -135,6 +135,111 @@ document.addEventListener('DOMContentLoaded', function () {
 
         selState.addEventListener('change', function () {
             populateCities(this.value, '');
+        });
+    }
+
+    // Editor interactivo de plantillas de WhatsApp (variables, emojis, restaurar y vista previa)
+    initWhatsappTemplatesEditor();
+
+    function initWhatsappTemplatesEditor() {
+        const textareas = document.querySelectorAll('.wbf-wa-textarea');
+        if (!textareas.length) return;
+
+        const waCfg = window.bookingFacilWaConfig || {};
+        const defaults = waCfg.defaults || {};
+        const fallbackDefaults = {
+            arrival: '¡Hola {huesped}! 👋 Te esperamos hoy en {establecimiento}.\nTu unidad asignada es: {unidad}.\n¿A qué hora calculan llegar aproximadamente?',
+            staying: '¡Hola {huesped}! 😊 Esperamos que estés disfrutando tu estadía en {establecimiento}.\nSi necesitás cualquier asistencia, estamos a tu disposición.',
+            departure: '¡Hola {huesped}! 🙌 Muchas gracias por visitarnos en {establecimiento}.\n¡Esperamos que hayas disfrutado tu estadía y que tengas un excelente regreso! 🚗✨'
+        };
+        const propertyInput = document.getElementById('booking_facil_property_name');
+        const maxLen = 1500;
+
+        function getSamplePropertyName() {
+            if (propertyInput && propertyInput.value && propertyInput.value.trim()) {
+                return propertyInput.value.trim();
+            }
+            return waCfg.propertyName || 'Tu Establecimiento';
+        }
+
+        function renderPreviewInto(bubbleEl, rawText, mode) {
+            if (!bubbleEl) return;
+            while (bubbleEl.firstChild) bubbleEl.removeChild(bubbleEl.firstChild);
+
+            const tpl = (rawText || '').trim() || defaults[mode] || fallbackDefaults[mode] || '';
+            const rendered = tpl
+                .replace(/\{huesped\}/gi, 'Juan Pérez')
+                .replace(/\{establecimiento\}/gi, getSamplePropertyName())
+                .replace(/\{unidad\}/gi, 'Cabaña 2');
+
+            const parts = rendered.split(/(https?:\/\/[^\s]+)/gi);
+            parts.forEach(function (part) {
+                if (/^https?:\/\/\S+$/i.test(part)) {
+                    const span = document.createElement('span');
+                    span.className = 'wbf-wa-bubble-link';
+                    span.textContent = part;
+                    bubbleEl.appendChild(span);
+                } else {
+                    bubbleEl.appendChild(document.createTextNode(part));
+                }
+            });
+        }
+
+        function updateCardUI(mode) {
+            const ta = document.querySelector('.wbf-wa-textarea[data-wa-mode="' + mode + '"]');
+            if (!ta) return;
+            const counter = document.getElementById('wbf-wa-counter-' + mode);
+            const preview = document.getElementById('wbf-wa-preview-' + mode);
+            if (counter) {
+                counter.textContent = ta.value.length + '/' + maxLen;
+            }
+            renderPreviewInto(preview, ta.value, mode);
+        }
+
+        textareas.forEach(function (ta) {
+            const mode = ta.getAttribute('data-wa-mode');
+            updateCardUI(mode);
+            ta.addEventListener('input', function () {
+                updateCardUI(mode);
+            });
+        });
+
+        if (propertyInput) {
+            propertyInput.addEventListener('input', function () {
+                textareas.forEach(function (ta) {
+                    updateCardUI(ta.getAttribute('data-wa-mode'));
+                });
+            });
+        }
+
+        document.querySelectorAll('[data-wa-insert][data-wa-mode]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const mode = this.getAttribute('data-wa-mode');
+                const insertion = this.getAttribute('data-wa-insert') || '';
+                const ta = document.querySelector('.wbf-wa-textarea[data-wa-mode="' + mode + '"]');
+                if (!ta) return;
+
+                const start = typeof ta.selectionStart === 'number' ? ta.selectionStart : ta.value.length;
+                const end = typeof ta.selectionEnd === 'number' ? ta.selectionEnd : ta.value.length;
+                const next = (ta.value.slice(0, start) + insertion + ta.value.slice(end)).slice(0, maxLen);
+                ta.value = next;
+                const caret = Math.min(start + insertion.length, maxLen);
+                ta.focus();
+                if (typeof ta.setSelectionRange === 'function') {
+                    ta.setSelectionRange(caret, caret);
+                }
+                updateCardUI(mode);
+            });
+        });
+
+        document.querySelectorAll('.wbf-wa-reset-btn[data-wa-mode]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const mode = this.getAttribute('data-wa-mode');
+                const ta = document.querySelector('.wbf-wa-textarea[data-wa-mode="' + mode + '"]');
+                if (!ta) return;
+                ta.value = defaults[mode] || fallbackDefaults[mode] || '';
+                updateCardUI(mode);
+            });
         });
     }
 });

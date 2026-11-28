@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const dateFromInput = document.getElementById('wp-booking-pb-date-from');
   const dateToInput = document.getElementById('wp-booking-pb-date-to');
   const filterTypeSelect = document.getElementById('wp-booking-pb-filter-type');
+  const sourceSelect = document.getElementById('wp-booking-pb-source');
   const searchInput = document.getElementById('wp-booking-pb-search');
   const filterBtn = document.getElementById('wp-booking-pb-filter-btn');
   const printBtn = document.getElementById('wp-booking-pb-print-btn');
@@ -296,6 +297,7 @@ document.addEventListener('DOMContentLoaded', function () {
       date_from: dateFromInput ? dateFromInput.value : '',
       date_to: dateToInput ? dateToInput.value : '',
       filter_type: filterTypeSelect ? filterTypeSelect.value : 'checkin',
+      source: sourceSelect ? sourceSelect.value : 'all',
       search: searchInput ? searchInput.value.trim() : ''
     };
 
@@ -311,7 +313,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (statTotal) statTotal.textContent = res.stats?.total_passengers || 0;
       if (statAdults) statAdults.textContent = res.stats?.total_adults || 0;
       if (statMinors) statMinors.textContent = res.stats?.total_minors || 0;
-      if (statBookings) statBookings.textContent = res.stats?.total_bookings || 0;
+      if (statBookings) statBookings.textContent = (res.stats?.total_bookings || 0) + (res.stats?.total_camping || 0);
 
       renderPassengerTable(currentPassengersData);
     }).catch(err => {
@@ -363,7 +365,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const addressParts = [p.residence_address, p.residence_city, p.residence_province, p.residence_country].filter(Boolean);
       const addressText = addressParts.map(escapeHtml).join(', ') || '-';
       const procDestText = `${escapeHtml(p.origin_city || 'S/D')} ➔ ${escapeHtml(p.destination_city || 'S/D')}`;
-      const manualBadge = p.is_manual ? '<span class="wp-booking-pb-manual-badge">Manual</span>' : (p.is_primary ? '<span class="wp-booking-pb-primary-badge">Titular</span>' : '');
+      const manualBadge = p.is_camping ? '<span class="wp-booking-pb-manual-badge">⛺ Camping</span>' : (p.is_manual ? '<span class="wp-booking-pb-manual-badge">Manual</span>' : (p.is_primary ? '<span class="wp-booking-pb-primary-badge">Titular</span>' : ''));
 
       let actionsHtml = '-';
       if (p.is_manual && p.id) {
@@ -371,6 +373,8 @@ document.addEventListener('DOMContentLoaded', function () {
           <button type="button" class="wp-booking-pb-btn-action wp-booking-pb-btn-edit" data-id="${p.id}" title="Editar Pasajero">✏️</button>
           <button type="button" class="wp-booking-pb-btn-action wp-booking-pb-btn-delete" data-id="${p.id}" title="Eliminar Pasajero">🗑️</button>
         `;
+      } else if (p.is_camping) {
+        actionsHtml = '<span style="color: #71717a; font-size: 10px;">Se edita en Camping</span>';
       } else if (p.booking_id) {
         actionsHtml = `<span style="color: #71717a; font-size: 10px;">Reserva #${p.booking_id}</span>`;
       }
@@ -760,6 +764,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
   if (filterTypeSelect) filterTypeSelect.addEventListener('change', loadPassengerBook);
+  if (sourceSelect) sourceSelect.addEventListener('change', loadPassengerBook);
   if (printBtn) printBtn.addEventListener('click', printOfficialPassengerBook);
   if (exportCsvBtn) exportCsvBtn.addEventListener('click', exportPassengerBookCSV);
 

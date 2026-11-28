@@ -71,8 +71,8 @@
 }
 
 /* Botones Secundarios Cabecera */
-.wp-booking-camping-btn-report,
-#wp-booking-camping-btn-refresh {
+#wp-booking-camping-btn-refresh,
+.wp-booking-camping-header-actions .button-secondary {
     background: rgba(255, 255, 255, 0.05) !important;
     border: 1px solid rgba(255, 255, 255, 0.15) !important;
     color: #e4e4e7 !important;
@@ -87,8 +87,8 @@
     transition: all 0.2s ease !important;
 }
 
-.wp-booking-camping-btn-report:hover,
-#wp-booking-camping-btn-refresh:hover {
+#wp-booking-camping-btn-refresh:hover,
+.wp-booking-camping-header-actions .button-secondary:hover {
     background: rgba(255, 255, 255, 0.1) !important;
     border-color: rgba(255, 255, 255, 0.25) !important;
     color: #ffffff !important;
@@ -490,6 +490,27 @@
     color: #ffffff !important;
 }
 
+.wp-btn-farewell {
+    background: rgba(37, 211, 102, 0.12) !important;
+    border: 1px solid rgba(37, 211, 102, 0.35) !important;
+    color: #4ade80 !important;
+    font-weight: 600 !important;
+    padding: 3px 10px !important;
+    height: 30px !important;
+    line-height: 24px !important;
+    font-size: 12px !important;
+    border-radius: 6px !important;
+    text-decoration: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    transition: all 0.2s ease !important;
+}
+.wp-btn-farewell:hover {
+    background: rgba(37, 211, 102, 0.22) !important;
+    border-color: rgba(37, 211, 102, 0.55) !important;
+    color: #86efac !important;
+}
+
 /* ==========================================================================
    MODALES EN MODO OSCURO (DARK THEME)
    ========================================================================== */
@@ -695,167 +716,6 @@
     margin: 0 0 8px 0;
 }
 
-/* Modal Reportes Dark */
-.wp-booking-report-filter-bar {
-    background: rgba(255, 255, 255, 0.02) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    border-radius: 10px !important;
-    padding: 16px 20px !important;
-    margin-bottom: 20px !important;
-}
-
-.wp-booking-form-row-3 {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr auto !important;
-    gap: 16px !important;
-    align-items: flex-end !important;
-}
-
-.wp-booking-form-row-3 > div {
-    display: flex !important;
-    flex-direction: column !important;
-}
-
-.wp-booking-form-row-3 label {
-    display: block !important;
-    color: #a1a1aa !important;
-    font-size: 11px !important;
-    font-weight: 600 !important;
-    margin-bottom: 6px !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.3px !important;
-}
-
-.wp-booking-form-row-3 input {
-    background: #27272a !important;
-    border: 1px solid rgba(255, 255, 255, 0.15) !important;
-    color: #ffffff !important;
-    border-radius: 6px !important;
-    height: 38px !important;
-    padding: 8px 12px !important;
-    box-sizing: border-box !important;
-}
-
-.wp-booking-form-row-3 button {
-    height: 38px !important;
-    line-height: 36px !important;
-    padding: 0 16px !important;
-}
-
-.wp-booking-report-kpis {
-    display: grid !important;
-    grid-template-columns: 1.4fr 1fr !important;
-    gap: 16px !important;
-    margin-bottom: 20px !important;
-}
-
-.wp-booking-report-kpi-box {
-    background: rgba(255, 255, 255, 0.02) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    border-radius: 10px !important;
-    padding: 18px 22px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
-}
-
-.wp-booking-report-kpi-box span {
-    color: #a1a1aa !important;
-    font-size: 12px !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.5px !important;
-    font-weight: 600 !important;
-    margin-bottom: 6px !important;
-}
-
-.wp-booking-report-kpi-box strong {
-    color: #4ade80 !important;
-    font-size: 32px !important;
-    font-weight: 800 !important;
-    line-height: 1.2 !important;
-}
-
-.wp-booking-report-methods {
-    display: flex !important;
-    gap: 10px !important;
-    flex-wrap: wrap !important;
-    margin-bottom: 22px !important;
-}
-
-.wp-method-tag {
-    background: rgba(255, 255, 255, 0.04) !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    color: #d4d4d8 !important;
-    border-radius: 8px !important;
-    padding: 8px 14px !important;
-    font-size: 13px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 8px !important;
-}
-
-.wp-method-tag strong {
-    color: #ffffff !important;
-    font-size: 14px !important;
-}
-
-.wp-booking-report-content h4 {
-    color: #ffffff !important;
-    font-size: 14px !important;
-    font-weight: 700 !important;
-    margin: 18px 0 10px 0 !important;
-}
-
-.wp-booking-report-table-wrap {
-    background: rgba(255, 255, 255, 0.02) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    border-radius: 10px !important;
-    overflow-x: auto !important;
-    margin-top: 10px !important;
-}
-
-.wp-booking-camping-report-table {
-    width: 100% !important;
-    border-collapse: collapse !important;
-    border: none !important;
-    margin: 0 !important;
-    background: transparent !important;
-    color: #e4e4e7 !important;
-}
-
-.wp-booking-camping-report-table thead th {
-    background: rgba(255, 255, 255, 0.04) !important;
-    color: #a1a1aa !important;
-    font-weight: 700 !important;
-    font-size: 11px !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.5px !important;
-    padding: 12px 14px !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-    text-align: left !important;
-}
-
-.wp-booking-camping-report-table tbody tr {
-    background: transparent !important;
-    transition: background-color 0.15s ease !important;
-}
-
-.wp-booking-camping-report-table tbody tr:nth-child(even) {
-    background: rgba(255, 255, 255, 0.015) !important;
-}
-
-.wp-booking-camping-report-table tbody tr:hover {
-    background: rgba(255, 255, 255, 0.04) !important;
-}
-
-.wp-booking-camping-report-table td {
-    padding: 12px 14px !important;
-    vertical-align: middle !important;
-    font-size: 13px !important;
-    color: #e4e4e7 !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
-    background: transparent !important;
-}
 
 /* Modal de Confirmación para Finalizar/Reactivar */
 .wp-booking-camping-modal-confirm {

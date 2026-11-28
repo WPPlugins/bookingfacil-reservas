@@ -160,10 +160,7 @@
                   </div>
                 </div>
 
-                <div class="wp-booking-form-group">
-                  <label for="wp_detail_quantity">Cantidad de unidades</label>
-                  <input type="number" id="wp_detail_quantity" name="quantity" min="1" max="${unit.available_count}" value="1" class="wbf-style-68e74797" />
-                </div>
+                <input type="hidden" id="wp_detail_quantity" name="quantity" value="1" />
 
                 <div class="wp-booking-form-group wbf-style-b0473a88">
                    <label for="wp_detail_coupon_code">¿Tienes un cupón de descuento?</label>
@@ -318,7 +315,9 @@
       const basePrice = unit.total_price;
       const totalEl = document.getElementById('wp-booking-detail-total');
       const breakdownEl = document.getElementById('wp-booking-price-breakdown');
-      function recalcPrice(skipRenderPaymentOpts = false) {
+      function recalcPrice(skipRenderPaymentOpts) {
+        // Asegurar que solo se omita el renderizado de pagos si se pasa estrictamente el booleano true
+        const shouldSkipRender = skipRenderPaymentOpts === true;
         const qtyInput = detailContainer.querySelector('#wp_detail_quantity');
         const qty = qtyInput ? Math.max(1, Number(qtyInput.value) || 1) : 1;
         const checkboxes = detailContainer.querySelectorAll('.wp-booking-service-checkbox:checked');
@@ -407,7 +406,7 @@
           discountAmount = Math.round(discountAmount * 100) / 100;
         }
         const totalNetoConCupon = Math.max(0, totalBaseConExtras - discountAmount);
-        if (!skipRenderPaymentOpts) {
+        if (!shouldSkipRender) {
           let selectedVal = 'destino';
           const selectedRadio = detailContainer.querySelector('input[name="detail_payment_method"]:checked');
           if (selectedRadio) {
@@ -524,9 +523,8 @@
       });
       const qtyInputEl = detailContainer.querySelector('#wp_detail_quantity');
       if (qtyInputEl) {
-        const debouncedRecalc = f.debounce(recalcPrice, 400);
-        qtyInputEl.addEventListener('input', debouncedRecalc);
-        qtyInputEl.addEventListener('change', recalcPrice);
+        qtyInputEl.addEventListener('input', () => recalcPrice(false));
+        qtyInputEl.addEventListener('change', () => recalcPrice(false));
       }
       function closeDetailModal(reopenResults = false) {
         detailContainer.classList.remove('is-active');

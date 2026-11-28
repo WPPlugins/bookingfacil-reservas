@@ -89,6 +89,26 @@ function booking_facil_render_config_page()
             update_option('booking_facil_hk_auto_dirty_checkout', $hk_auto_dirty_checkout);
             update_option('booking_facil_hk_auto_dirty_night', $hk_auto_dirty_night);
 
+            // Plantillas de WhatsApp (preservan saltos de línea, emojis UTF-8 y links)
+            $default_wa = function_exists('booking_facil_get_default_whatsapp_templates')
+                ? booking_facil_get_default_whatsapp_templates()
+                : array('arrival' => '', 'staying' => '', 'departure' => '');
+            $wa_templates = array();
+            $wa_field_map = array(
+                'arrival'   => 'booking_facil_wa_arrival',
+                'staying'   => 'booking_facil_wa_staying',
+                'departure' => 'booking_facil_wa_departure',
+            );
+            foreach ($wa_field_map as $wa_key => $post_key) {
+                $raw_val = isset($_POST[$post_key]) ? sanitize_textarea_field(wp_unslash($_POST[$post_key])) : '';
+                $raw_val = trim(str_replace(array("\r\n", "\r"), "\n", $raw_val));
+                if ('' === $raw_val) {
+                    $raw_val = isset($default_wa[$wa_key]) ? $default_wa[$wa_key] : '';
+                }
+                $wa_templates[$wa_key] = function_exists('mb_substr') ? mb_substr($raw_val, 0, 1500) : substr($raw_val, 0, 1500);
+            }
+            update_option('booking_facil_whatsapp_templates', $wa_templates, false);
+
             booking_facil_set_contact_email($contact_email);
             update_option('booking_facil_whatsapp_number', $whatsapp_number);
             update_option('booking_facil_booking_steps', $steps);
@@ -173,7 +193,8 @@ function booking_facil_render_config_page()
                             'contactEmail' => $contact_email,
                             'mpEmail' => $mp_email,
                             'contactPhone' => $whatsapp_number,
-                            'checkinInstructions' => $instructions_text
+                            'checkinInstructions' => $instructions_text,
+                            'whatsappTemplates' => $wa_templates
                         );
 
                         booking_facil_log('[WP Booking Fácil] PUT URL: ' . $put_url);
@@ -307,11 +328,26 @@ function booking_facil_render_config_page()
     // Exponer localidades al script externo de configuración
     wp_localize_script(
         'booking-facil-admin-config',
-        'bookingFacilConfig',
+        'bookingFacilLocationsConfig',
         array(
             'locations' => array_values($portal_locations),
             'savedState' => trim($state),
             'savedCity'  => trim($city),
+        )
+    );
+
+    $wa_defaults = function_exists('booking_facil_get_default_whatsapp_templates')
+        ? booking_facil_get_default_whatsapp_templates()
+        : array('arrival' => '', 'staying' => '', 'departure' => '');
+    $wa_templates_current = function_exists('booking_facil_get_whatsapp_templates')
+        ? booking_facil_get_whatsapp_templates()
+        : $wa_defaults;
+    wp_localize_script(
+        'booking-facil-admin-config',
+        'bookingFacilWaConfig',
+        array(
+            'defaults'     => $wa_defaults,
+            'propertyName' => $property_name_saved ? $property_name_saved : __('Tu Establecimiento', 'bookingfacil-reservas'),
         )
     );
 
@@ -612,24 +648,112 @@ function booking_facil_render_config_page()
                 <button type="button" class="button" id="wp-booking-add-config-step-btn">＋ <?php esc_html_e( 'Agregar Paso a la Confirmación', 'bookingfacil-reservas' ); ?></button>
             </div>
 
+            <!-- MENSAJES RÁPIDOS DE WHATSAPP (OPERATIVA Y CAMPING) -->
+            <div class="wp-booking-tab-content wbf-style-8e790b53">
+                <h2>💬 <?php esc_html_e( 'Mensajes de WhatsApp (Operativa y Camping)', 'bookingfacil-reservas' ); ?></h2>
+                <p class="description">
+                    <?php esc_html_e( 'Personalizá los mensajes que se abren desde Operativa del Día y Camping. Admiten saltos de línea, emojis y enlaces (Google Maps, reseñas, Instagram, etc.).', 'bookingfacil-reservas' ); ?>
+                </p>
+
+                <div class="wbf-wa-list">
+                    <?php
+                    $wa_cards = array(
+                        'arrival'   => array(
+                            'field' => 'booking_facil_wa_arrival',
+                            'title' => __( 'Mensaje de Llegada', 'bookingfacil-reservas' ),
+                            'badge' => __( 'Operativa · Llegadas previstas', 'bookingfacil-reservas' ),
+                            'help'  => __( 'Se abre antes o el día del check-in para coordinar el horario de arribo.', 'bookingfacil-reservas' ),
+                        ),
+                        'staying'   => array(
+                            'field' => 'booking_facil_wa_staying',
+                            'title' => __( 'Mensaje En Estadía', 'bookingfacil-reservas' ),
+                            'badge' => __( 'Operativa · Huéspedes alojados', 'bookingfacil-reservas' ),
+                            'help'  => __( 'Ideal para saludar durante la estadía o compartir recomendaciones del lugar.', 'bookingfacil-reservas' ),
+                        ),
+                        'departure' => array(
+                            'field' => 'booking_facil_wa_departure',
+                            'title' => __( 'Mensaje de Despedida', 'bookingfacil-reservas' ),
+                            'badge' => __( 'Reservas (Salidas) y Camping', 'bookingfacil-reservas' ),
+                            'help'  => __( 'Agradecé la visita e incluí si querés un enlace para dejar reseña o seguir tus redes.', 'bookingfacil-reservas' ),
+                        ),
+                    );
+                    $wa_emojis = array( '🙌', '😊', '⭐', '🚗', '💚', '🏡', '⛺', '📍', '✨', '🙏', '👋', '🔗' );
+                    foreach ( $wa_cards as $wa_mode => $wa_info ) :
+                        $wa_val = isset( $wa_templates_current[ $wa_mode ] ) ? $wa_templates_current[ $wa_mode ] : '';
+                    ?>
+                        <div class="wbf-wa-card" data-wa-mode="<?php echo esc_attr( $wa_mode ); ?>">
+                            <div class="wbf-wa-card-head">
+                                <div>
+                                    <div class="wbf-wa-title-row">
+                                        <h3><?php echo esc_html( $wa_info['title'] ); ?></h3>
+                                        <span class="wbf-wa-badge"><?php echo esc_html( $wa_info['badge'] ); ?></span>
+                                    </div>
+                                    <p class="description"><?php echo esc_html( $wa_info['help'] ); ?></p>
+                                </div>
+                                <button type="button" class="button wbf-wa-reset-btn" data-wa-mode="<?php echo esc_attr( $wa_mode ); ?>">
+                                    <?php esc_html_e( 'Restaurar por defecto', 'bookingfacil-reservas' ); ?>
+                                </button>
+                            </div>
+
+                            <div class="wbf-wa-toolbar">
+                                <span class="wbf-wa-toolbar-label"><?php esc_html_e( 'Insertar dato:', 'bookingfacil-reservas' ); ?></span>
+                                <button type="button" class="wbf-wa-chip" data-wa-insert="{huesped}" data-wa-mode="<?php echo esc_attr( $wa_mode ); ?>">+ <?php esc_html_e( 'Nombre del huésped', 'bookingfacil-reservas' ); ?></button>
+                                <button type="button" class="wbf-wa-chip" data-wa-insert="{establecimiento}" data-wa-mode="<?php echo esc_attr( $wa_mode ); ?>">+ <?php esc_html_e( 'Establecimiento', 'bookingfacil-reservas' ); ?></button>
+                                <button type="button" class="wbf-wa-chip" data-wa-insert="{unidad}" data-wa-mode="<?php echo esc_attr( $wa_mode ); ?>">+ <?php esc_html_e( 'Unidad / Parcela', 'bookingfacil-reservas' ); ?></button>
+                            </div>
+
+                            <div class="wbf-wa-toolbar">
+                                <span class="wbf-wa-toolbar-label"><?php esc_html_e( 'Emojis:', 'bookingfacil-reservas' ); ?></span>
+                                <?php foreach ( $wa_emojis as $em ) : ?>
+                                    <button type="button" class="wbf-wa-emoji-btn" data-wa-insert="<?php echo esc_attr( $em ); ?>" data-wa-mode="<?php echo esc_attr( $wa_mode ); ?>" aria-label="<?php esc_attr_e( 'Insertar emoji', 'bookingfacil-reservas' ); ?>"><?php echo esc_html( $em ); ?></button>
+                                <?php endforeach; ?>
+                            </div>
+
+                            <div class="wbf-wa-field-group">
+                                <label for="<?php echo esc_attr( $wa_info['field'] ); ?>" class="wbf-wa-field-label">
+                                    <?php esc_html_e( 'Texto del mensaje (usá Enter para saltos de línea)', 'bookingfacil-reservas' ); ?>
+                                </label>
+                                <textarea
+                                    id="<?php echo esc_attr( $wa_info['field'] ); ?>"
+                                    name="<?php echo esc_attr( $wa_info['field'] ); ?>"
+                                    class="wbf-wa-textarea"
+                                    rows="4"
+                                    maxlength="1500"
+                                    data-wa-mode="<?php echo esc_attr( $wa_mode ); ?>"
+                                ><?php echo esc_textarea( $wa_val ); ?></textarea>
+                                <div class="wbf-wa-meta-row">
+                                    <span class="description"><?php esc_html_e( 'Variables disponibles: {huesped}, {establecimiento}, {unidad}', 'bookingfacil-reservas' ); ?></span>
+                                    <span class="wbf-wa-counter" id="wbf-wa-counter-<?php echo esc_attr( $wa_mode ); ?>"></span>
+                                </div>
+                            </div>
+
+                            <div class="wbf-wa-preview">
+                                <span class="wbf-wa-preview-label"><?php esc_html_e( 'Vista previa en WhatsApp', 'bookingfacil-reservas' ); ?></span>
+                                <div class="wbf-wa-bubble" id="wbf-wa-preview-<?php echo esc_attr( $wa_mode ); ?>"></div>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+
             <div class="wp-booking-tab-content wbf-style-8e790b53">
                 <h2>🧹 <?php esc_html_e( 'Automatización de Limpieza (Housekeeping)', 'bookingfacil-reservas' ); ?></h2>
                 <p class="description">
-                    <?php esc_html_e( 'Configura acciones automáticas para el estado de higiene y limpieza de las habitaciones/unidades físicas.', 'bookingfacil-reservas' ); ?>
+                    <?php esc_html_e( 'Elegí en qué momentos una unidad pasa a "Sucia". Podés combinar varias reglas: por ejemplo, Check-out + Auditoría Nocturna limpia al egreso y todas las noches a las unidades ocupadas.', 'bookingfacil-reservas' ); ?>
                 </p>
                 <br>
                 <div class="wbf-style-578b24de">
                     <label class="wbf-style-509dccb1">
                         <input type="checkbox" name="booking_facil_hk_auto_dirty_checkin" value="1" <?php checked(get_option('booking_facil_hk_auto_dirty_checkin', 0), 1); ?> />
-                        <?php esc_html_e( 'Cambiar automáticamente a "Sucia" al realizar Check-in (Entrada de huésped)', 'bookingfacil-reservas' ); ?>
+                        <?php esc_html_e( 'Marcar como sucia el día que llega el huésped (check-in)', 'bookingfacil-reservas' ); ?>
                     </label>
                     <label class="wbf-style-509dccb1">
                         <input type="checkbox" name="booking_facil_hk_auto_dirty_checkout" value="1" <?php checked(get_option('booking_facil_hk_auto_dirty_checkout', 1), 1); ?> />
-                        <?php esc_html_e( 'Cambiar automáticamente a "Sucia" al realizar Check-out (Salida de huésped)', 'bookingfacil-reservas' ); ?>
+                        <?php esc_html_e( 'Marcar como sucia el día que se va el huésped (check-out)', 'bookingfacil-reservas' ); ?>
                     </label>
                     <label class="wbf-style-509dccb1">
                         <input type="checkbox" name="booking_facil_hk_auto_dirty_night" value="1" <?php checked(get_option('booking_facil_hk_auto_dirty_night', 0), 1); ?> />
-                        <?php esc_html_e( 'Cambiar automáticamente a "Sucia" por Auditoría Nocturna (Cada noche a las 2:00 AM para habitaciones ocupadas)', 'bookingfacil-reservas' ); ?>
+                        <?php esc_html_e( 'Marcar como sucia cada noche a las unidades que siguen ocupadas (auditoría nocturna — estadías de más de una noche)', 'bookingfacil-reservas' ); ?>
                     </label>
                 </div>
             </div>

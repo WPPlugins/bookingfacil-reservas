@@ -14,7 +14,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const searchClearBtn = document.getElementById('wp-booking-camping-search-clear');
     const refreshBtn = document.getElementById('wp-booking-camping-btn-refresh');
     const addStayBtn = document.getElementById('wp-booking-camping-btn-add');
-    const reportBtn = document.getElementById('wp-booking-camping-btn-report');
     const filterTabs = document.querySelectorAll('.wp-booking-tab-btn');
 
     // KPI elements
@@ -38,13 +37,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const paySummary = document.getElementById('wp-booking-pay-summary');
     const payHistoryList = document.getElementById('wp-booking-pay-history-list');
 
-    // Modal 3: Reporte de ingresos
-    const reportModal = document.getElementById('wp-booking-camping-report-modal');
-    const reportModalClose = document.getElementById('wp-booking-camping-report-close');
-    const repBtnFilter = document.getElementById('wp-booking-rep-btn-filter');
-    const repBtnPrint = document.getElementById('wp-booking-rep-btn-print');
-
-    // Modal 4: Confirmación Finalizar / Reactivar
+    // Modal 3: Confirmación Finalizar / Reactivar
     const settleModal = document.getElementById('wp-booking-camping-settle-modal');
     const settleModalTitle = document.getElementById('wp-booking-settle-modal-title');
     const settleModalClose = document.getElementById('wp-booking-settle-modal-close');
@@ -66,8 +59,30 @@ document.addEventListener('DOMContentLoaded', function () {
     let searchDebounce = null;
     let loadedStays = [];
     let currentPropertyId = (window.bookingFacilConfig && window.bookingFacilConfig.defaultPropertyId) || '';
+    let remoteWaTemplates = null;
+
+    // Hidratar plantillas WhatsApp actualizadas desde el backend SaaS
+    if (typeof bookingFacilAdminFetch === 'function') {
+        bookingFacilAdminFetch('properties', 'GET')
+            .then(res => {
+                if (res && res.success && Array.isArray(res.properties) && res.properties[0] && res.properties[0].whatsapp_templates) {
+                    remoteWaTemplates = res.properties[0].whatsapp_templates;
+                    if (loadedStays.length > 0) {
+                        renderTable(loadedStays);
+                    }
+                }
+            })
+            .catch(() => {});
+    }
 
     // Formateador de moneda
+    // Fechas siempre en formato DD/MM/YYYY (acepta YYYY-MM-DD o ISO con hora)
+    function formatDateDMY(dateStr) {
+        if (!dateStr) return '-';
+        const m = String(dateStr).match(/^(\d{4})-(\d{2})-(\d{2})/);
+        return m ? `${m[3]}/${m[2]}/${m[1]}` : String(dateStr);
+    }
+
     function formatMoney(amount) {
         const num = Number(amount) || 0;
         return '$' + num.toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
@@ -128,12 +143,12 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        const today = new Date().toISOString().slice(0, 10);
         let html = '';
 
         stays.forEach(stay => {
             const isSettled = Boolean(stay.isSettled);
-            const isDebt = Number(stay.balanceDue) > 0 || (stay.paidUntilDate < today && !isSettled);
+            // Deuda = solo saldo pendiente. Que pasen los días sin finalizar no genera deuda: la contabilidad cambia al registrar pagos o extender la estadía.
+            const isDebt = Number(stay.balanceDue) > 0 && !isSettled;
             const rowClass = isSettled ? 'wp-row-settled' : (isDebt ? 'wp-row-debt' : 'wp-row-ok');
 
             // Badge de Parcela vs Dormis
@@ -152,9 +167,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // Teléfono / WhatsApp
             let phoneHtml = '-';
+            let farewellHtml = '';
             if (stay.phone) {
                 const cleanPhone = stay.phone.replace(/[^0-9]/g, '');
                 phoneHtml = `<a href="https://wa.me/${cleanPhone}" target="_blank" class="wp-whatsapp-link" title="Contactar por WhatsApp">📱 ${escapeHtml(stay.phone)}</a>`;
+
+                const propName = (window.bookingFacilConfig && window.bookingFacilConfig.property_config && window.bookingFacilConfig.property_config.name) || 'nuestro camping';
+                const farewellUrl = (typeof window.bookingFacilBuildWhatsappUrl === 'function')
+                    ? window.bookingFacilBuildWhatsappUrl(stay.phone, 'departure', {
+                        guestName: stay.guestName,
+                        propertyName: propName,
+                        unitName: stay.parcelNumber || 'tu parcela'
+                    }, remoteWaTemplates)
+                    : null;
+                if (farewellUrl) {
+                    farewellHtml = `<a href="${farewellUrl}" target="_blank" rel="noopener noreferrer" class="button wp-btn-farewell" title="Enviar mensaje de despedida por WhatsApp">💬 Despedida</a>`;
+                }
             }
 
             // Matrícula
@@ -176,8 +204,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const personasStr = `${stay.adultsCount || 1} May.` + (Number(stay.childrenCount) > 0 ? ` / ${stay.childrenCount} Men.` : '');
 
             // Fechas
-            const isDateExpired = stay.paidUntilDate < today && !isSettled;
-            const paidUntilColor = isDateExpired ? 'wp-text-danger' : 'wp-text-success';
+            const paidUntilColor = 'wp-text-success';
 
             // Finanzas
             const total = Number(stay.totalAmount) || 0;
@@ -210,8 +237,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         👥 ${personasStr}
                     </td>
                     <td class="wbf-col-periodo wp-period-text wp-strike-text">
-                        <div>Entrada: <strong>${stay.entryDate}</strong></div>
-                        <div class="${paidUntilColor}">Pago hasta: <strong>${stay.paidUntilDate}</strong></div>
+                        <div>Entrada: <strong>${formatDateDMY(stay.entryDate)}</strong></div>
+                        <div class="${paidUntilColor}">Pago hasta: <strong>${formatDateDMY(stay.paidUntilDate)}</strong></div>
                         ${stay.discountNotes ? `<div style="font-size:11px; color:#854d0e;">🏷️ ${escapeHtml(stay.discountNotes)}</div>` : ''}
                     </td>
                     <td class="wbf-col-financiero wp-finance-block">
@@ -229,6 +256,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             <button type="button" class="button wp-btn-settle ${isSettled ? 'wp-btn-settled-active' : ''}" data-action="toggle-settle" data-id="${stay.id}" title="${isSettled ? 'Reactivar estadía' : 'Finalizar estadía (Check-out)'}">
                                 ${isSettled ? '↩ Reactivar' : '🏁 Finalizar'}
                             </button>
+                            ${farewellHtml}
                             <button type="button" class="button" data-action="edit" data-id="${stay.id}" title="Editar datos" style="padding: 2px 6px; height: 28px;">
                                 ✏️
                             </button>
@@ -632,7 +660,7 @@ document.addEventListener('DOMContentLoaded', function () {
             stay.payments.forEach(p => {
                 histHtml += `
                     <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #e2e8f0; font-size:12px;">
-                        <span>📅 ${p.paymentDate} (${escapeHtml(p.paymentMethod)})</span>
+                        <span>📅 ${formatDateDMY(p.paymentDate)} (${escapeHtml(p.paymentMethod)})</span>
                         <strong style="color:#16a34a;">${formatMoney(p.amount)}</strong>
                         <span style="color:#64748b;">${escapeHtml(p.notes || '-')}</span>
                     </div>
@@ -683,79 +711,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 6. MODAL REPORTE DE INGRESOS
-    function openReportModal() {
-        if (!reportModal) return;
-        reportModal.style.display = 'flex';
-        fetchRevenueReport();
-    }
-
-    function fetchRevenueReport() {
-        const from = document.getElementById('wp-booking-rep-date-from').value;
-        const to = document.getElementById('wp-booking-rep-date-to').value;
-
-        const tableBodyRep = document.getElementById('wp-booking-rep-table-body');
-        tableBodyRep.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px;">Consultando ingresos...</td></tr>';
-
-        bookingFacilAdminFetch('camping/reports/revenue', 'GET', { dateFrom: from, dateTo: to, propertyId: currentPropertyId })
-            .then(res => {
-                if (res && res.success) {
-                    renderRevenueReport(res);
-                } else {
-                    tableBodyRep.innerHTML = `<tr><td colspan="6" style="text-align:center;">${escapeHtml(res.message || 'Error al cargar reporte.')}</td></tr>`;
-                }
-            })
-            .catch(() => {
-                tableBodyRep.innerHTML = '<tr><td colspan="6" style="text-align:center;">Error de conexión.</td></tr>';
-            });
-    }
-
-    function renderRevenueReport(data) {
-        document.getElementById('wp-booking-rep-total-revenue').textContent = formatMoney(data.totalRevenue);
-        document.getElementById('wp-booking-rep-count').textContent = data.paymentsCount || 0;
-
-        // Desglose por método con iconos
-        const methodsWrap = document.getElementById('wp-booking-rep-methods-wrap');
-        let methodsHtml = '';
-        const methodIcons = {
-            'efectivo': '💵',
-            'transferencia': '🏦',
-            'debito': '💳',
-            'credito': '💳',
-            'mercadopago': '📱'
-        };
-        if (data.byMethod) {
-            for (const [m, amt] of Object.entries(data.byMethod)) {
-                const icon = methodIcons[m.toLowerCase()] || '💰';
-                methodsHtml += `<div class="wp-method-tag">${icon} <span>${escapeHtml(m.toUpperCase())}:</span> <strong>${formatMoney(amt)}</strong></div>`;
-            }
-        }
-        methodsWrap.innerHTML = methodsHtml;
-
-        // Tabla de detalle
-        const tableBodyRep = document.getElementById('wp-booking-rep-table-body');
-        if (!data.payments || data.payments.length === 0) {
-            tableBodyRep.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px; color:#64748b;">No se registraron cobros en el rango seleccionado.</td></tr>';
-            return;
-        }
-
-        let html = '';
-        data.payments.forEach(p => {
-            const stay = p.stay || {};
-            const icon = methodIcons[(p.paymentMethod || '').toLowerCase()] || '💵';
-            html += `
-                <tr>
-                    <td><strong>${p.paymentDate}</strong></td>
-                    <td><span class="wp-badge-parcela">${escapeHtml(stay.parcelNumber || '-')}</span></td>
-                    <td>${escapeHtml(stay.guestName || '-')} <small style="color:#71717a;">(DNI: ${escapeHtml(stay.documentNumber || '-')})</small></td>
-                    <td><span style="font-size:12px; font-weight:600; color:#d4d4d8;">${icon} ${escapeHtml((p.paymentMethod || '').toUpperCase())}</span></td>
-                    <td><strong style="color:#4ade80; font-size:14px;">${formatMoney(p.amount)}</strong></td>
-                    <td style="color:#a1a1aa;">${escapeHtml(p.notes || '-')}</td>
-                </tr>
-            `;
-        });
-        tableBodyRep.innerHTML = html;
-    }
 
     // 7. EVENTOS GENERALES
     if (addStayBtn) addStayBtn.addEventListener('click', openAddModal);
@@ -764,11 +719,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (payModalClose) payModalClose.addEventListener('click', () => payModal.style.display = 'none');
     if (payModalCancel) payModalCancel.addEventListener('click', () => payModal.style.display = 'none');
-
-    if (reportBtn) reportBtn.addEventListener('click', openReportModal);
-    if (reportModalClose) reportModalClose.addEventListener('click', () => reportModal.style.display = 'none');
-    if (repBtnFilter) repBtnFilter.addEventListener('click', fetchRevenueReport);
-    if (repBtnPrint) repBtnPrint.addEventListener('click', () => window.print());
 
     // Listeners Modal Confirmación Finalizar / Reactivar
     if (settleBtnConfirm) {

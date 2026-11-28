@@ -757,3 +757,355 @@
     background: #00d3d9;
     color: #000000;
 }
+
+/* ==========================================================================
+   GRID DE PLANES Y CAMBIO DE SUSCRIPCIÓN (3 COLUMNAS / MATCH HOSTED SAAS)
+   ========================================================================== */
+.wp-booking-saas-plans-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+    margin-bottom: 20px;
+}
+
+@media (min-width: 960px) {
+    .wp-booking-saas-plans-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.wp-booking-saas-grid-card {
+    background: #202024;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+.wp-booking-saas-grid-card:hover {
+    border-color: rgba(0, 180, 185, 0.5);
+    transform: translateY(-2px);
+}
+
+.wp-booking-saas-grid-card.is-selected {
+    border: 2px solid #00b4b9;
+    background: rgba(0, 180, 185, 0.04);
+    box-shadow: 0 0 20px rgba(0, 180, 185, 0.15);
+}
+
+.wp-booking-saas-grid-card.is-blocked {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.wp-booking-saas-grid-card.is-blocked:hover {
+    border-color: rgba(255, 255, 255, 0.08);
+    transform: none;
+}
+
+.wp-booking-saas-grid-card.is-current-active {
+    border: 2px solid #10b981;
+    cursor: default;
+}
+
+.wp-booking-saas-grid-card.is-current-active:hover {
+    transform: none;
+    border-color: #10b981;
+}
+
+/* Header de la Card */
+.wbf-plan-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.wbf-plan-title-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.wbf-plan-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #ffffff;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.wbf-plan-badge-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    width: fit-content;
+    line-height: 1.3;
+}
+
+.wbf-plan-badge-tag--active {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+}
+
+.wbf-plan-badge-tag--promo {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+}
+
+.wbf-plan-badge-tag--expired {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+}
+
+.wbf-plan-badge-tag--selected {
+    background: rgba(0, 180, 185, 0.2);
+    color: #22d3ee;
+    display: none;
+}
+
+.wp-booking-saas-grid-card.is-selected .wbf-plan-badge-tag--selected {
+    display: inline-block;
+}
+
+/* Precio */
+.wbf-plan-price-col {
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.wbf-plan-price-val {
+    font-size: 18px;
+    font-weight: 800;
+    color: #34d399;
+    line-height: 1.2;
+}
+
+.wbf-plan-price-period {
+    font-size: 11px;
+    color: #a1a1aa;
+    margin-top: 2px;
+}
+
+.wbf-plan-discount-badge {
+    font-size: 10.5px;
+    color: #38bdf8;
+    font-weight: 700;
+    margin-top: 2px;
+}
+
+/* Features */
+.wbf-plan-features-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12.5px;
+    color: #d4d4d8;
+    margin-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding-top: 12px;
+}
+
+.wbf-plan-features-list span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.wbf-plan-features-list strong {
+    color: #ffffff;
+}
+
+/* Footer / Botones dentro de la card */
+.wbf-plan-card-footer {
+    margin-top: 4px;
+}
+
+.wbf-plan-alert-blocked {
+    background: rgba(239, 68, 68, 0.1);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 11.5px;
+    line-height: 1.4;
+}
+
+.wbf-plan-current-paid-status {
+    width: 100%;
+    text-align: center;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #34d399;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-sizing: border-box;
+}
+
+.wbf-card-action-btn {
+    width: 100%;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.wbf-card-action-btn--unselected {
+    padding: 9px 14px;
+    border: 1px solid rgba(0, 180, 185, 0.45);
+    background: rgba(0, 180, 185, 0.1);
+    color: #22d3ee;
+}
+
+.wbf-card-action-btn--unselected:hover {
+    background: rgba(0, 180, 185, 0.2);
+    color: #38bdf8;
+    border-color: #00b4b9;
+}
+
+.wbf-card-action-btn--selected {
+    padding: 10px 14px;
+    border: none;
+    background: #00b4b9;
+    color: #09090b;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.wbf-card-action-btn--selected:hover {
+    background: #00d3d9;
+    color: #000000;
+}
+
+/* Barra inferior de confirmación de cambio */
+.wbf-change-plan-confirmation-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+    background: linear-gradient(135deg, rgba(0, 180, 185, 0.12), rgba(24, 24, 27, 0.95));
+    padding: 18px 20px;
+    border-radius: 10px;
+    border: 1px solid rgba(0, 180, 185, 0.4);
+    box-sizing: border-box;
+}
+
+.wbf-change-plan-confirmation-bar.is-hidden {
+    display: none !important;
+}
+
+.wbf-change-plan-summary-info {
+    flex: 1 1 300px;
+}
+
+.wbf-change-plan-summary-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 4px;
+}
+
+.wbf-change-plan-summary-title .wbf-text-cyan {
+    color: #22d3ee;
+}
+
+.wbf-change-plan-summary-title .wbf-text-emerald {
+    color: #34d399;
+}
+
+.wbf-change-plan-summary-desc {
+    margin: 0;
+    font-size: 13px;
+    color: #d4d4d8;
+    line-height: 1.5;
+}
+
+.wbf-change-plan-primary-btn {
+    font-size: 14px;
+    font-weight: 800;
+    padding: 11px 22px;
+    border-radius: 8px;
+    border: none;
+    background: #00b4b9;
+    color: #09090b;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.wbf-change-plan-primary-btn:hover {
+    background: #00d3d9;
+    color: #000000;
+}
+
+.wbf-change-plan-primary-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Utilidades para botones de aviso sin inline-styles */
+.wbf-btn-reactivate-danger {
+    background: #ef4444 !important;
+    color: #ffffff !important;
+    border: none !important;
+    font-weight: 700 !important;
+    padding: 8px 18px !important;
+    border-radius: 6px !important;
+    text-decoration: none !important;
+    display: inline-block !important;
+    transition: background 0.2s ease;
+}
+
+.wbf-btn-reactivate-danger:hover {
+    background: #dc2626 !important;
+    color: #ffffff !important;
+}
+
+.wbf-btn-upgrade-teal {
+    background: #00b4b9 !important;
+    color: #09090b !important;
+    border: none !important;
+    font-weight: 800 !important;
+    padding: 7px 16px !important;
+    border-radius: 6px !important;
+    text-decoration: none !important;
+    display: inline-block !important;
+    transition: background 0.2s ease;
+}
+
+.wbf-btn-upgrade-teal:hover {
+    background: #00d3d9 !important;
+    color: #000000 !important;
+}
+
+.wbf-plan-footer-action-wrap {
+    margin-top: 14px;
+}
+
+.is-hidden {
+    display: none !important;
+}

@@ -1,0 +1,1227 @@
+/**
+ * Booking Fácil — Frontend de Eventos
+ * Cards de eventos, detalle, modal de compra y pantalla de entradas con QR.
+ * Paleta consistente con frontend-common.css (--wp-booking-*).
+ */
+
+/* ============ Lista / grilla de eventos ============ */
+
+.wbf-events-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--wbf-events-cols, 3), 1fr);
+  gap: 24px;
+  margin: 20px 0;
+}
+
+.wbf-events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 20px 0;
+}
+
+.wbf-event-card {
+  background: #fff;
+  border-radius: var(--wp-booking-border-radius, 12px);
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wbf-event-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+
+.wbf-events-list .wbf-event-card {
+  flex-direction: row;
+}
+
+.wbf-event-card-img {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background-size: cover;
+  background-position: center;
+  background-color: #e5e7eb;
+}
+
+.wbf-events-list .wbf-event-card-img {
+  width: 280px;
+  min-height: 180px;
+  aspect-ratio: auto;
+  flex-shrink: 0;
+}
+
+.wbf-event-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--wp-booking-primary);
+}
+
+.wbf-event-badge--scheduled {
+  background: #0ea5e9;
+}
+
+.wbf-event-badge--closed,
+.wbf-event-badge--soldout {
+  background: #b32d2e;
+}
+
+.wbf-event-badge--low {
+  background: #e67700;
+}
+
+.wbf-event-price-tag {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.wbf-event-card-body {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.wbf-event-card-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--wp-booking-text-dark);
+}
+
+.wbf-event-card-meta {
+  font-size: 13px;
+  color: var(--wp-booking-text-light);
+}
+
+.wbf-event-cta {
+  margin-top: auto;
+  padding: 11px 18px;
+  border: none;
+  border-radius: var(--wp-booking-border-radius, 12px);
+  background: var(--wp-booking-primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.wbf-event-cta:hover:not(:disabled) {
+  background: var(--wp-booking-primary-hover);
+}
+
+.wbf-event-cta:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+.wbf-events-empty {
+  background: #fff;
+  border: 1px dashed #d1d5db;
+  border-radius: var(--wp-booking-border-radius, 12px);
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--wp-booking-text-light);
+}
+
+/* ============ Detalle de evento ============ */
+
+.wp-booking-event-detail {
+  background: #fff;
+  border-radius: var(--wp-booking-border-radius, 12px);
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.wbf-event-hero {
+  aspect-ratio: 21 / 9;
+  background-size: cover;
+  background-position: center;
+  background-color: #e5e7eb;
+}
+
+.wbf-event-detail-body {
+  padding: 24px 28px 28px;
+  position: relative;
+}
+
+.wbf-event-detail-body .wbf-event-badge {
+  position: static;
+  display: inline-block;
+  margin-bottom: 10px;
+}
+
+.wbf-event-title {
+  margin: 0 0 12px;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--wp-booking-text-dark);
+}
+
+.wbf-event-meta-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.wbf-event-meta-row {
+  font-size: 14px;
+  color: var(--wp-booking-text-light);
+}
+
+.wbf-event-description {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--wp-booking-text-dark);
+  margin: 0 0 18px;
+}
+
+.wbf-event-section-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--wp-booking-text-dark);
+  margin: 26px 0 14px;
+}
+
+.wbf-event-types {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.wbf-event-type-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: var(--wp-booking-border-radius, 12px);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.wbf-event-type-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  border-color: var(--wp-booking-primary);
+}
+
+.wbf-event-type-card.is-soldout {
+  opacity: 0.55;
+}
+
+.wbf-event-type-card.is-soldout:hover {
+  transform: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  border-color: #e5e7eb;
+}
+
+.wbf-event-type-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--wp-booking-text-dark);
+}
+
+.wbf-event-type-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.wbf-event-type-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--wp-booking-text-light);
+  flex: 1;
+}
+
+/* Beneficios del tipo de entrada (una línea = un punto) */
+.wbf-event-type-features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.wbf-event-type-features li {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--wp-booking-text-light);
+  padding-left: 16px;
+  position: relative;
+}
+
+.wbf-event-type-features li::before {
+  content: '•';
+  position: absolute;
+  left: 4px;
+  color: var(--wp-booking-primary, #00b4b9);
+  font-weight: 700;
+}
+
+.wbf-event-type-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px dashed #e5e7eb;
+}
+
+.wbf-event-type-price {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--wp-booking-primary);
+}
+
+.wbf-event-type-avail {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--wp-booking-text-light);
+  background: #f3f4f6;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+
+.wbf-event-type-avail.is-low {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.wbf-event-type-avail.is-out {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.wbf-event-buy-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: var(--wp-booking-border-radius, 12px);
+  background: var(--wp-booking-primary);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.wbf-event-buy-btn:hover:not(:disabled) {
+  background: var(--wp-booking-primary-hover);
+}
+
+.wbf-event-buy-btn:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+/* ============ Modal de compra ============ */
+
+.wbf-events-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(2px);
+}
+
+.wbf-events-modal {
+  background: #fff;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.wbf-events-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  background: rgba(0, 0, 0, 0.06);
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--wp-booking-text-dark);
+  z-index: 2;
+}
+
+.wbf-events-modal-close:hover {
+  background: rgba(0, 0, 0, 0.12);
+}
+
+#wbf-events-modal-body {
+  padding: 26px 24px 24px;
+}
+
+.wbf-m-head h2 {
+  margin: 0 0 4px;
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--wp-booking-text-dark);
+}
+
+.wbf-m-subtitle {
+  font-size: 13px;
+  color: var(--wp-booking-text-light);
+  margin-bottom: 18px;
+}
+
+.wbf-m-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 40px 0;
+  color: var(--wp-booking-text-light);
+}
+
+.wbf-m-error {
+  background: #fbeae5;
+  border-left: 4px solid #b32d2e;
+  color: #b32d2e;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  margin: 14px 0;
+}
+
+.wbf-m-warn {
+  background: #fff8e1;
+  border-left: 4px solid #ffb300;
+  color: #8d5b00;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.wbf-m-note {
+  font-size: 13px;
+  color: var(--wp-booking-text-light);
+  background: var(--wp-booking-bg);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 10px 0;
+}
+
+/* Spinner (replica de frontend-detail para no depender de ese CSS) */
+.wp-booking-qr-spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #e5e7eb;
+  border-top-color: var(--wp-booking-primary);
+  border-radius: 50%;
+  animation: wbf-spin 0.8s linear infinite;
+}
+
+@keyframes wbf-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --- Paso 1: tipos --- */
+
+.wbf-types {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.wbf-type-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.wbf-type-row.is-blocked {
+  opacity: 0.55;
+}
+
+.wbf-type-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wbf-type-info strong {
+  font-size: 15px;
+  color: var(--wp-booking-text-dark);
+}
+
+.wbf-type-info small {
+  font-size: 12px;
+  color: var(--wp-booking-text-light);
+}
+
+/* Beneficios del tipo dentro del modal de compra */
+.wbf-type-features {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0;
+}
+
+.wbf-type-feature {
+  font-size: 12px;
+  color: var(--wp-booking-text-light);
+}
+
+.wbf-type-meta {
+  font-size: 11px !important;
+}
+
+.wbf-type-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.wbf-type-price {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--wp-booking-primary);
+}
+
+.wbf-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 9999px;
+  padding: 3px 6px;
+}
+
+.wbf-step-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: var(--wp-booking-primary);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wbf-step-btn:hover:not(:disabled) {
+  background: var(--wp-booking-primary-hover);
+}
+
+.wbf-step-btn:disabled {
+  background: #d1d5db;
+  cursor: not-allowed;
+}
+
+.wbf-step-val {
+  min-width: 20px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+/* --- Paso 2: formulario --- */
+
+.wbf-form-sec {
+  margin-bottom: 18px;
+}
+
+.wbf-form-sec h4 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--wp-booking-text-dark);
+}
+
+.wbf-link-btn {
+  background: none;
+  border: none;
+  color: var(--wp-booking-primary);
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0 4px;
+}
+
+.wbf-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.wbf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wbf-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--wp-booking-text-light);
+}
+
+.wbf-field input {
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.wbf-field input:focus {
+  outline: none;
+  border-color: var(--wp-booking-primary);
+  box-shadow: 0 0 0 2px rgba(0, 132, 137, 0.15);
+}
+
+.wbf-holders {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wbf-holder-row {
+  display: grid;
+  grid-template-columns: 130px 1fr 1fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.wbf-holder-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--wp-booking-primary);
+  background: rgba(0, 132, 137, 0.08);
+  border-radius: 6px;
+  padding: 6px 8px;
+  text-align: center;
+}
+
+.wbf-holder-row input {
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 13px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.wbf-holder-row input:focus {
+  outline: none;
+  border-color: var(--wp-booking-primary);
+}
+
+/* --- Paso 3: resumen --- */
+
+.wbf-summary {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.wbf-summary-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 11px 16px;
+  font-size: 14px;
+  border-bottom: 1px solid #f3f4f6;
+  color: var(--wp-booking-text-dark);
+}
+
+.wbf-summary-total {
+  background: var(--wp-booking-bg);
+  font-weight: 800;
+  font-size: 16px;
+  border-bottom: none;
+}
+
+.wbf-turnstile-box {
+  margin: 14px 0;
+  display: flex;
+  justify-content: center;
+}
+
+/* --- Botones / footer del modal --- */
+
+.wbf-m-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.wbf-m-total {
+  font-size: 15px;
+  color: var(--wp-booking-text-dark);
+}
+
+.wbf-btn {
+  border: none;
+  border-radius: var(--wp-booking-border-radius, 12px);
+  padding: 12px 22px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, opacity 0.2s ease;
+  text-decoration: none;
+  display: inline-block;
+  text-align: center;
+}
+
+.wbf-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.wbf-btn-primary {
+  background: var(--wp-booking-primary);
+  color: #fff;
+}
+
+.wbf-btn-primary:hover:not(:disabled) {
+  background: var(--wp-booking-primary-hover);
+}
+
+.wbf-btn-ghost {
+  background: transparent;
+  color: var(--wp-booking-text-light);
+}
+
+.wbf-btn-ghost:hover {
+  color: var(--wp-booking-text-dark);
+}
+
+.wbf-btn-pay {
+  background: #00b1ea;
+  color: #fff;
+  flex: 1;
+}
+
+.wbf-btn-pay:hover:not(:disabled) {
+  background: #009ed8;
+}
+
+/* --- Éxito / QRs --- */
+
+.wbf-m-success {
+  text-align: center;
+}
+
+.wbf-success-icon {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: #d1fae5;
+  color: #059669;
+  font-size: 30px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 4px auto 14px;
+}
+
+.wbf-success-icon.wbf-icon-fail {
+  background: #fbeae5;
+  color: #b32d2e;
+}
+
+.wbf-m-success h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  color: var(--wp-booking-text-dark);
+}
+
+.wbf-m-success p {
+  font-size: 14px;
+  color: var(--wp-booking-text-light);
+  margin: 4px 0;
+}
+
+.wbf-qr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin: 18px 0;
+}
+
+.wbf-qr-item {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.wbf-qr-box {
+  width: 140px;
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wbf-qr-box img,
+.wbf-qr-box canvas {
+  display: block;
+}
+
+.wbf-qr-item strong {
+  font-size: 13px;
+  color: var(--wp-booking-text-dark);
+  letter-spacing: 0.5px;
+}
+
+.wbf-qr-item small {
+  font-size: 12px;
+  color: var(--wp-booking-text-light);
+}
+
+/* Powered by dentro de eventos */
+.wp-booking-powered-by--events {
+  margin-top: 18px;
+}
+
+.wp-booking-powered-by--events a {
+  color: var(--wp-booking-text-light);
+  background: rgba(0, 0, 0, 0.04);
+}
+
+/* ============ Responsive ============ */
+
+@media (max-width: 900px) {
+  .wbf-events-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .wbf-events-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .wbf-events-list .wbf-event-card {
+    flex-direction: column;
+  }
+
+  .wbf-events-list .wbf-event-card-img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+
+  .wbf-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wbf-holder-row {
+    grid-template-columns: 1fr;
+  }
+
+  .wbf-holder-tag {
+    text-align: left;
+  }
+
+  .wbf-qr-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wbf-event-detail-body {
+    padding: 18px;
+  }
+
+  #wbf-events-modal-body {
+    padding: 20px 16px;
+  }
+}
+
+/* === Galería, video y mapa del detalle === */
+.wbf-event-gallery-main {
+  position: relative;
+  aspect-ratio: 21 / 9;
+  background-size: cover;
+  background-position: center;
+  background-color: #e5e7eb;
+  transition: background-image 0.25s ease;
+}
+
+.wbf-ev-gnav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1f2937;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+  z-index: 2;
+}
+
+.wbf-ev-gnav:hover {
+  background: #ffffff;
+}
+
+.wbf-ev-gprev {
+  left: 12px;
+}
+
+.wbf-ev-gnext {
+  right: 12px;
+}
+
+.wbf-ev-gdots {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  z-index: 2;
+}
+
+.wbf-ev-gdot {
+  width: 9px;
+  height: 9px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  padding: 0;
+}
+
+.wbf-ev-gdot.active {
+  background: #ffffff;
+}
+
+.wbf-event-gallery-thumbs {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  overflow-x: auto;
+}
+
+.wbf-ev-gthumb {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 44px;
+  border-radius: 6px;
+  background-size: cover;
+  background-position: center;
+  cursor: pointer;
+  border: 2px solid transparent;
+  opacity: 0.65;
+}
+
+.wbf-ev-gthumb.active {
+  border-color: var(--wp-booking-primary, #0ea5e9);
+  opacity: 1;
+}
+
+.wbf-event-video {
+  margin: 16px 0;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.wbf-event-video iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: none;
+}
+
+.wbf-event-map {
+  margin: 16px 0;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  position: relative;
+  padding-bottom: 10px;
+}
+
+.wbf-event-map iframe {
+  display: block;
+  width: 100%;
+  height: 280px;
+  border: none;
+}
+
+.wbf-event-map-link {
+  display: inline-block;
+  margin: 8px 0 2px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--wp-booking-primary, #0ea5e9);
+  text-decoration: none;
+  padding: 6px 12px;
+  border: 1px solid var(--wp-booking-primary, #0ea5e9);
+  border-radius: 6px;
+}
+
+.wbf-event-map-link:hover {
+  background: var(--wp-booking-primary, #0ea5e9);
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .wbf-event-gallery-main {
+    aspect-ratio: 16 / 9;
+  }
+
+  .wbf-ev-gnav {
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+  }
+
+  .wbf-event-map iframe {
+    height: 220px;
+  }
+}
+
+/* Descripción enriquecida (HTML del editor) */
+.wbf-event-description ul,
+.wbf-event-description ol {
+  margin: 8px 0 8px 20px;
+  padding-left: 8px;
+}
+
+.wbf-event-description li {
+  margin-bottom: 4px;
+}
+
+.wbf-event-description ul {
+  list-style: disc;
+}
+
+.wbf-event-description ol {
+  list-style: decimal;
+}
+
+.wbf-event-description a {
+  color: var(--wp-booking-primary, #0ea5e9);
+  text-decoration: underline;
+}
+
+.wbf-event-description p {
+  margin: 0 0 10px;
+}
+
+/* ============ Modal de detalle del evento (desde la lista) ============ */
+
+.wbf-event-detail-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 999998;
+  /* debajo del modal de compra (999999) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  overflow-y: auto;
+}
+
+.wbf-event-detail-modal {
+  background: #fff;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 920px;
+  max-height: 92vh;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+  margin: auto;
+}
+
+.wbf-event-detail-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease;
+}
+
+.wbf-event-detail-close:hover {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+/* La card entera abre el detalle */
+.wbf-event-card--clickable {
+  cursor: pointer;
+}
+
+.wbf-event-card--clickable .wbf-event-cta {
+  margin-top: auto;
+}
+
+@media (max-width: 640px) {
+  .wbf-event-detail-overlay {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .wbf-event-detail-modal {
+    max-width: 100%;
+    max-height: none;
+    min-height: 100vh;
+    border-radius: 0;
+  }
+}
+
+/* Documentos descargables del evento */
+.wbf-event-attachment-item {
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.wbf-event-attachment-item:hover {
+  background: rgba(0, 180, 185, 0.1) !important;
+  border-color: rgba(0, 180, 185, 0.35) !important;
+  transform: translateY(-1px);
+}
+
+/* Asistentes y campos personalizados en checkout de eventos */
+.wbf-holder-card {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.02);
+  box-sizing: border-box;
+}
+
+.wbf-holder-card-head {
+  margin-bottom: 8px;
+}
+
+.wbf-holder-card-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.wbf-holder-card-grid.no-doc {
+  grid-template-columns: 1fr;
+}
+
+.wbf-holder-custom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.wbf-holder-custom-grid.single-col {
+  grid-template-columns: 1fr;
+}
+
+.wbf-holder-field label {
+  display: block;
+  font-size: 12px;
+  color: #4b5563;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.wbf-holder-field input,
+.wbf-holder-field select {
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  width: 100%;
+  box-sizing: border-box;
+  background: #ffffff;
+  color: #111827;
+}
+
+.wbf-holder-field input:focus,
+.wbf-holder-field select:focus {
+  outline: none;
+  border-color: var(--wp-booking-primary);
+  box-shadow: 0 0 0 2px rgba(0, 132, 137, 0.15);
+}
+
+@media (max-width: 640px) {
+  .wbf-holder-card-grid,
+  .wbf-holder-custom-grid {
+    grid-template-columns: 1fr !important;
+  }
+}

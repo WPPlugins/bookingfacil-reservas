@@ -111,14 +111,17 @@ function booking_facil_render_units_page()
 
                         <div class="wp-booking-form-row">
                             <div class="wp-booking-form-group">
-                                <label for="wp-booking-prop-adults"><?php esc_html_e( 'Capacidad Adultos *', 'bookingfacil-reservas' ); ?></label>
+                                <label for="wp-booking-prop-adults"><?php esc_html_e( 'Plazas para adultos *', 'bookingfacil-reservas' ); ?></label>
                                 <input type="number" id="wp-booking-prop-adults" min="1" value="2" required />
+                                <small class="description"><?php esc_html_e( 'Los niños también pueden ocupar estas plazas.', 'bookingfacil-reservas' ); ?></small>
                             </div>
                             <div class="wp-booking-form-group">
-                                <label for="wp-booking-prop-children"><?php esc_html_e( 'Capacidad Niños', 'bookingfacil-reservas' ); ?></label>
+                                <label for="wp-booking-prop-children"><?php esc_html_e( 'Plazas adicionales solo para niños', 'bookingfacil-reservas' ); ?></label>
                                 <input type="number" id="wp-booking-prop-children" min="0" value="0" />
+                                <small class="description"><?php esc_html_e( 'Dejalo en 0 si la unidad no tiene camas o cunas extra para niños.', 'bookingfacil-reservas' ); ?></small>
                             </div>
                         </div>
+                        <p id="wp-booking-prop-capacity-total" class="description wp-booking-capacity-total"></p>
 
                         <!-- ESPECIFICACIONES CLAVE: DORMITORIOS Y BAÑOS -->
                         <div class="wp-booking-form-row">

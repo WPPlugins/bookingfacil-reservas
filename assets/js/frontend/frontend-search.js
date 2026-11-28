@@ -470,7 +470,7 @@
                         <h3 class="wp-booking-range-unit-name">${f.escapeHtml(unit.name)}</h3>
                       </div>
                       <div class="wp-booking-range-unit-meta">
-                        <span class="wp-booking-range-meta-pill">👥 Capacidad: ${parseInt(unit.capacity.adults, 10)} adultos</span>
+                        <span class="wp-booking-range-meta-pill">👥 Hasta ${(parseInt(unit.capacity.adults, 10) || 0) + (parseInt(unit.capacity.children, 10) || 0)} personas</span>
                         ${minNightsBadge}
                       </div>
                       <div class="wp-booking-range-chips-list">
@@ -498,21 +498,55 @@
             }
 
             const defaultMsg = 'No se encontraron unidades disponibles para las fechas y capacidad seleccionadas.';
-            const showDetailMsg = data.message && data.message.trim() !== defaultMsg;
+            const isPausedByLimit = Boolean(data.booking_paused_by_limit);
+            const showDetailMsg = !isPausedByLimit && data.message && data.message.trim() !== defaultMsg;
+            const headerTitle = isPausedByLimit
+              ? '🔄 Motor de reservas online en actualización'
+              : '🔍 Resultados de Disponibilidad';
+
+            const cfg = window.bookingFacilConfig || {};
+            const rawPhone = (cfg.whatsapp_number || cfg.property_phone || '').replace(/\D/g, '');
+            const waText = encodeURIComponent(`Hola! Quería consultar disponibilidad y tarifa del ${checkinFmt} al ${checkoutFmt} (${adults} adultos${Number(children) > 0 ? `, ${children} niños` : ''}). En la web indica que el calendario online está aguardando confirmación en el panel de recepción.`);
+            const waBtnHtml = (isPausedByLimit && rawPhone)
+              ? `<a href="https://wa.me/${rawPhone}?text=${waText}" target="_blank" rel="noopener noreferrer" style="background: #16a34a; color: #fff; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 22px; border-radius: 10px; font-weight: 700; font-size: 0.95rem; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm.01 1.67c2.2 0 4.26.86 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.19 8.19 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24zm4.52 11.64c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.4-1.75-.15-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.13-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.78 2.72 4.31 3.81.6.26 1.07.42 1.44.54.61.19 1.16.17 1.6.1.49-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.11-.23-.18-.48-.3z"/></svg><span>Consultar tarifa por WhatsApp →</span></a>`
+              : '';
+
+            const closeBtnHtml = isPausedByLimit
+              ? `<button type="button" class="wp-booking-btn-modify-search" id="wp-booking-modify-search-btn" style="background: transparent; color: #334155; border: 1.5px solid #cbd5e1; padding: 13px 24px; border-radius: 10px; font-weight: 700; font-size: 0.92rem; cursor: pointer; transition: all 0.15s ease;">Cerrar</button>`
+              : `<button type="button" class="wp-booking-btn wp-booking-btn-submit wp-booking-btn-modify-search" id="wp-booking-modify-search-btn">Modificar Búsqueda</button>`;
+
+            const boxContentHtml = isPausedByLimit
+              ? `
+                <div style="background: linear-gradient(135deg, rgba(14, 165, 233, 0.08), rgba(16, 185, 129, 0.08)); border: 1px solid rgba(14, 165, 233, 0.28); border-radius: 14px; padding: 18px 20px; text-align: left; margin-bottom: 16px;">
+                  <div style="font-size: 1rem; font-weight: 800; color: #0284c7; display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                    <span>ℹ️</span>
+                    <span>¡Las unidades siguen disponibles para reservar!</span>
+                  </div>
+                  <p style="margin: 0; font-size: 0.9rem; color: #475569; line-height: 1.55;">
+                    En este momento el calendario de reservas automáticas se encuentra aguardando confirmación en el panel de recepción del establecimiento. Por favor, comunicate directamente para consultar tu tarifa.
+                  </p>
+                </div>
+              `
+              : `
+                <p class="wp-booking-no-results-title">⚠️ ${defaultMsg}</p>
+                ${showDetailMsg ? `<p class="wp-booking-no-results-detail">${f.escapeHtml(data.message)}</p>` : ''}
+                ${availableUnitsHtml}
+                <p class="wp-booking-no-results-hint">Prueba seleccionando otras fechas o reduciendo la cantidad de personas.</p>
+              `;
 
             resultsModal.innerHTML = `
-              <div class="wp-booking-results-dialog" role="dialog" aria-modal="true">
+              <div class="wp-booking-results-dialog" role="dialog" aria-modal="true" style="${isPausedByLimit ? 'max-width: 680px;' : ''}">
                 <button type="button" class="wp-booking-modal-close" id="wp-booking-results-close-btn" aria-label="Cerrar">&times;</button>
                 <div class="wp-booking-results-header">
-                  <h2>🔍 Resultados de Disponibilidad</h2>
+                  <h2>${headerTitle}</h2>
                   <div class="wp-booking-results-subtitle">📍 Fechas: <strong>${f.escapeHtml(checkinFmt)}</strong> al <strong>${f.escapeHtml(checkoutFmt)}</strong> · ${parseInt(nights, 10) || 1} noche(s)</div>
                 </div>
                 <div class="wp-booking-no-results-box">
-                  <p class="wp-booking-no-results-title">⚠️ No se encontraron unidades disponibles para las fechas y capacidad seleccionadas.</p>
-                  ${showDetailMsg ? `<p class="wp-booking-no-results-detail">${f.escapeHtml(data.message)}</p>` : ''}
-                  ${availableUnitsHtml}
-                  <p class="wp-booking-no-results-hint">Prueba seleccionando otras fechas o reduciendo la cantidad de personas.</p>
-                  <button type="button" class="wp-booking-btn wp-booking-btn-submit wp-booking-btn-modify-search" id="wp-booking-modify-search-btn">Modificar Búsqueda</button>
+                  ${boxContentHtml}
+                  <div style="margin-top: 18px; display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap;">
+                    ${waBtnHtml}
+                    ${closeBtnHtml}
+                  </div>
                 </div>
                 ${getBrandingBadgeHtml('results_modal_ranges')}
               </div>

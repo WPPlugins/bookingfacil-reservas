@@ -247,7 +247,7 @@ document.addEventListener('DOMContentLoaded', function () {
         `;
     bookingFacilAdminFetch(`guests/${id}`, 'GET').then(data => {
       if (data.success && data.guest) {
-        renderGuestDetailsCard(data.guest, data.stats, data.bookings || []);
+        renderGuestDetailsCard(data.guest, data.stats, data.bookings || [], data.camping_stays || []);
       } else {
         detailPanel.innerHTML = `<div class="wp-booking-admin-feedback error">Error cargando ficha: ${data.message}</div>`;
       }
@@ -255,7 +255,7 @@ document.addEventListener('DOMContentLoaded', function () {
       detailPanel.innerHTML = `<div class="wp-booking-admin-feedback error">Error al conectar con el servidor SaaS.</div>`;
     });
   }
-  function renderGuestDetailsCard(guest, stats, bookings) {
+  function renderGuestDetailsCard(guest, stats, bookings, campingStays = []) {
     if (!detailPanel) return;
 
     // Renderizado del historial de reservas
@@ -288,7 +288,23 @@ document.addEventListener('DOMContentLoaded', function () {
                     </tr>
                 `;
       });
-    } else {
+    }
+    // Estadías de camping / parcelas
+    campingStays.forEach(c => {
+      const label = `⛺ Parcela ${c.parcel_number}${c.sector ? ' (' + c.sector + ')' : ''}`;
+      const totalStr = '$' + Number(c.paid_amount || 0).toLocaleString('es-AR', { maximumFractionDigits: 0 });
+      const statusLabel = c.is_settled ? 'Finalizada' : (Number(c.balance_due) > 0 ? 'Con saldo' : 'En predio');
+      const statusClass = c.is_settled ? 'cancelled' : (Number(c.balance_due) > 0 ? 'pending_payment' : 'confirmed');
+      historyRows += `
+                    <tr class="wbf-style-62b75090">
+                        <td class="wbf-style-04595134">${escapeHtml(label)}</td>
+                        <td class="wbf-style-881f2ed2">${bookingFacilFormatDate(c.entry_date)} a ${bookingFacilFormatDate(c.exit_date)}</td>
+                        <td class="wbf-style-5ed972aa">${totalStr}</td>
+                        <td class="wbf-style-21b51e81"><span class="wp-booking-guest-status wp-booking-status-${statusClass}">${statusLabel}</span></td>
+                    </tr>
+                `;
+    });
+    if (!historyRows) {
       historyRows = '<tr><td colspan="4" class="wbf-style-79a08ee3">No tiene estadías registradas.</td></tr>';
     }
     detailPanel.innerHTML = `
@@ -369,7 +385,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     if (exportAct) {
       exportAct.addEventListener('click', () => {
-        exportGuestSheet(guest, stats, bookings);
+        exportGuestSheet(guest, stats, bookings, campingStays);
       });
     }
     if (deleteAct) {
@@ -416,7 +432,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (guestSubmitBtn) guestSubmitBtn.textContent = '💾 Actualizar Perfil';
       document.getElementById('wp-booking-guest-id').value = data.id;
       document.getElementById('wp-booking-guest-name').value = data.name;
-      document.getElementById('wp-booking-guest-email').value = data.email;
+      document.getElementById('wp-booking-guest-email').value = data.email || '';
       document.getElementById('wp-booking-guest-email').disabled = false; // Permitimos edición
       document.getElementById('wp-booking-guest-phone').value = data.phone || '';
       document.getElementById('wp-booking-guest-doc-type').value = data.documentType || 'DNI';
@@ -442,12 +458,21 @@ document.addEventListener('DOMContentLoaded', function () {
         guestFeedback.style.display = 'block';
         guestFeedback.innerHTML = 'Procesando datos... <span class="wp-booking-admin-spinner"></span>';
       }
+      if (!email && !documentNumber) {
+        if (guestFeedback) {
+          guestFeedback.className = 'wp-booking-admin-feedback error';
+          guestFeedback.textContent = 'Ingresá al menos el correo electrónico o el número de documento.';
+        }
+        return;
+      }
       const isEdit = !!id;
       const method = isEdit ? 'PUT' : 'POST';
       const endpoint = isEdit ? `guests/${id}` : 'guests';
+      // El proxy de WordPress pisa el campo `email` con el correo del propietario, por eso el email del huésped viaja como `guest_email`
       const payload = {
         name,
         email,
+        guest_email: email,
         phone: phone || null,
         documentType: documentType || null,
         documentNumber: documentNumber || null,
@@ -570,7 +595,7 @@ document.addEventListener('DOMContentLoaded', function () {
       alert('Error de conexión al exportar: ' + err.message);
     });
   }
-  function exportGuestSheet(guest, stats, bookings) {
+  function exportGuestSheet(guest, stats, bookings, campingStays = []) {
     const XLSX = getXlsx();
     if (!XLSX) {
       alert('No se pudo cargar la librería de exportación a Excel. Revisa tu conexión.');
@@ -590,6 +615,9 @@ document.addEventListener('DOMContentLoaded', function () {
       const checkout = new Date(b.checkout);
       const noches = Math.ceil(Math.abs(checkout - checkin) / (1000 * 60 * 60 * 24));
       estadiasRows.push([b.id, b.unit ? b.unit.name : 'Cabaña', b.checkin, b.checkout, b.status, noches || 0, Number(b.totalPrice) || 0]);
+    });
+    campingStays.forEach(c => {
+      estadiasRows.push([`Camping #${c.id}`, `Parcela ${c.parcel_number}${c.sector ? ' (' + c.sector + ')' : ''}`, c.entry_date, c.exit_date, c.is_settled ? 'finalizada' : 'en predio', c.nights || 0, Number(c.paid_amount) || 0]);
     });
     const estadiasSheet = XLSX.utils.aoa_to_sheet(estadiasRows);
     XLSX.utils.book_append_sheet(workbook, estadiasSheet, 'Estadías');

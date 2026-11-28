@@ -308,6 +308,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const adults = parseInt(document.getElementById('wp-booking-prop-adults')?.value, 10) || 0;
     const children = parseInt(document.getElementById('wp-booking-prop-children')?.value, 10) || 0;
     const totalGuests = adults + children;
+    const totalEl = document.getElementById('wp-booking-prop-capacity-total');
+    if (totalEl) {
+      totalEl.textContent = `Capacidad total: ${totalGuests} persona${totalGuests !== 1 ? 's' : ''}` +
+        (adults > 0 ? ` (hasta ${adults} adulto${adults !== 1 ? 's' : ''}${children > 0 ? `; ${children} plaza${children !== 1 ? 's' : ''} solo para niños` : ''})` : '');
+    }
     const highlight = document.getElementById('wp-booking-prop-highlight')?.value?.trim();
 
     // Imagen principal y slider indicator

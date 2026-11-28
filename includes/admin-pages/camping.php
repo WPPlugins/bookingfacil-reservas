@@ -50,9 +50,9 @@ function booking_facil_render_camping_page()
                 <button type="button" class="button button-primary wp-booking-camping-btn-add" id="wp-booking-camping-btn-add">
                     ➕ <?php esc_html_e('Nuevo Ingreso', 'bookingfacil-reservas'); ?>
                 </button>
-                <button type="button" class="button button-secondary wp-booking-camping-btn-report" id="wp-booking-camping-btn-report">
-                    📊 <?php esc_html_e('Reporte de Ingresos', 'bookingfacil-reservas'); ?>
-                </button>
+                <a href="<?php echo esc_url(admin_url('admin.php?page=booking-reports')); ?>" class="button button-secondary" title="<?php esc_attr_e('Abrir el Centro de Reportes (requiere PIN)', 'bookingfacil-reservas'); ?>">
+                    📊 <?php esc_html_e('Reportes', 'bookingfacil-reservas'); ?>
+                </a>
                 <button type="button" class="button button-secondary" id="wp-booking-camping-btn-refresh" title="<?php esc_attr_e('Actualizar datos', 'bookingfacil-reservas'); ?>">
                     🔄
                 </button>
@@ -73,9 +73,9 @@ function booking_facil_render_camping_page()
             <div class="wp-booking-camping-kpi-card wp-booking-kpi-debt" id="wp-booking-kpi-filter-debt">
                 <div class="wp-booking-camping-kpi-icon">⚠️</div>
                 <div class="wp-booking-camping-kpi-info">
-                    <span class="wp-booking-camping-kpi-label"><?php esc_html_e('Con Pago Vencido / Deuda', 'bookingfacil-reservas'); ?></span>
+                    <span class="wp-booking-camping-kpi-label"><?php esc_html_e('Con Saldo Pendiente', 'bookingfacil-reservas'); ?></span>
                     <strong class="wp-booking-camping-kpi-val wp-booking-val-danger" id="wp-booking-kpi-debt-count">0</strong>
-                    <span class="wp-booking-camping-kpi-hint"><?php esc_html_e('Requieren cobro en caja', 'bookingfacil-reservas'); ?></span>
+                    <span class="wp-booking-camping-kpi-hint"><?php esc_html_e('Tienen saldo por cobrar en caja', 'bookingfacil-reservas'); ?></span>
                 </div>
             </div>
 
@@ -105,7 +105,7 @@ function booking_facil_render_camping_page()
                     ⛺ <?php esc_html_e('Activas en Predio', 'bookingfacil-reservas'); ?>
                 </button>
                 <button type="button" class="wp-booking-tab-btn" data-status="debt">
-                    ⚠️ <?php esc_html_e('Solo Deudores', 'bookingfacil-reservas'); ?>
+                    ⚠️ <?php esc_html_e('Con Saldo Pendiente', 'bookingfacil-reservas'); ?>
                 </button>
                 <button type="button" class="wp-booking-tab-btn" data-status="settled">
                     🏁 <?php esc_html_e('Finalizadas', 'bookingfacil-reservas'); ?>
@@ -357,76 +357,7 @@ function booking_facil_render_camping_page()
         </div>
     </div>
 
-    <!-- MODAL 3: REPORTE DE INGRESOS ENTRE FECHAS -->
-    <div id="wp-booking-camping-report-modal" class="wp-booking-admin-modal" style="display:none;">
-        <div class="wp-booking-admin-modal-content wp-booking-camping-modal-large">
-            <div class="wp-booking-admin-modal-header">
-                <h3>📊 <?php esc_html_e('Reporte de Ingresos de Camping y Parcelas', 'bookingfacil-reservas'); ?></h3>
-                <button type="button" class="wp-booking-admin-modal-close" id="wp-booking-camping-report-close">&times;</button>
-            </div>
-            
-            <div class="wp-booking-report-filter-bar">
-                <div class="wp-booking-form-row-3">
-                    <div>
-                        <label for="wp-booking-rep-date-from"><?php esc_html_e('Desde:', 'bookingfacil-reservas'); ?></label>
-                        <input type="date" id="wp-booking-rep-date-from" value="<?php echo esc_attr(current_time('Y-m-01')); ?>" />
-                    </div>
-                    <div>
-                        <label for="wp-booking-rep-date-to"><?php esc_html_e('Hasta:', 'bookingfacil-reservas'); ?></label>
-                        <input type="date" id="wp-booking-rep-date-to" value="<?php echo esc_attr($today); ?>" />
-                    </div>
-                    <div style="display: flex; align-items: flex-end; gap: 8px;">
-                        <button type="button" class="button button-primary" id="wp-booking-rep-btn-filter">
-                            🔍 <?php esc_html_e('Consultar', 'bookingfacil-reservas'); ?>
-                        </button>
-                        <button type="button" class="button" id="wp-booking-rep-btn-print">
-                            🖨️ <?php esc_html_e('Imprimir', 'bookingfacil-reservas'); ?>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- RESULTADOS DEL REPORTE -->
-            <div id="wp-booking-report-content" class="wp-booking-report-content">
-                <div class="wp-booking-report-kpis">
-                    <div class="wp-booking-report-kpi-box">
-                        <span><?php esc_html_e('Total Recaudado en el Período', 'bookingfacil-reservas'); ?></span>
-                        <strong id="wp-booking-rep-total-revenue">$0</strong>
-                    </div>
-                    <div class="wp-booking-report-kpi-box">
-                        <span><?php esc_html_e('Cobros Realizados', 'bookingfacil-reservas'); ?></span>
-                        <strong id="wp-booking-rep-count">0</strong>
-                    </div>
-                </div>
-
-                <div class="wp-booking-report-methods" id="wp-booking-rep-methods-wrap">
-                    <!-- Desglose por método de pago -->
-                </div>
-
-                <h4>📋 <?php esc_html_e('Detalle de Movimientos de Caja', 'bookingfacil-reservas'); ?></h4>
-                <div class="wp-booking-report-table-wrap">
-                    <table class="wp-booking-admin-table wp-booking-camping-report-table">
-                        <thead>
-                            <tr>
-                                <th><?php esc_html_e('Fecha', 'bookingfacil-reservas'); ?></th>
-                                <th><?php esc_html_e('Parcela', 'bookingfacil-reservas'); ?></th>
-                                <th><?php esc_html_e('Acampante', 'bookingfacil-reservas'); ?></th>
-                                <th><?php esc_html_e('Medio de Pago', 'bookingfacil-reservas'); ?></th>
-                                <th><?php esc_html_e('Monto', 'bookingfacil-reservas'); ?></th>
-                                <th><?php esc_html_e('Comprobante / Detalle', 'bookingfacil-reservas'); ?></th>
-                            </tr>
-                        </thead>
-                        <tbody id="wp-booking-rep-table-body">
-                            <!-- Filas dinámicas -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- MODAL 4: CONFIRMACIÓN PARA FINALIZAR O REACTIVAR ESTADÍA -->
+    <!-- MODAL 3: CONFIRMACIÓN PARA FINALIZAR O REACTIVAR ESTADÍA -->
     <div id="wp-booking-camping-settle-modal" class="wp-booking-admin-modal" style="display:none;">
         <div class="wp-booking-admin-modal-content wp-booking-camping-modal-confirm">
             <div class="wp-booking-admin-modal-header">

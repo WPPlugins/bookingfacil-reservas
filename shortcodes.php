@@ -102,7 +102,9 @@ function booking_facil_register_assets() {
         $should_enqueue = false;
         if ( is_a( $post, 'WP_Post' ) ) {
             $should_enqueue = has_shortcode( $post->post_content, 'booking_facil_search' )
-                || has_shortcode( $post->post_content, 'booking_facil_catalog' );
+                || has_shortcode( $post->post_content, 'booking_facil_catalog' )
+                || has_shortcode( $post->post_content, 'booking_facil_events' )
+                || has_shortcode( $post->post_content, 'booking_facil_event' );
         }
         $should_enqueue = apply_filters( 'booking_facil_should_enqueue_frontend_assets', $should_enqueue, $post );
 
@@ -1187,10 +1189,7 @@ function booking_facil_render_footer_modal() {
                                 <?php endfor; ?>
                             </select>
                         </div>
-                        <div class="wp-booking-form-group">
-                            <label for="booking_facil_quantity"><?php esc_html_e( 'Unidades *', 'bookingfacil-reservas' ); ?></label>
-                            <input type="number" id="booking_facil_quantity" name="quantity" min="1" value="1" required class="wbf-style-199b6f0e" />
-                        </div>
+                        <input type="hidden" id="booking_facil_quantity" name="quantity" value="1" />
                     </div>
 
                     <button type="button" id="wp-booking-check-availability" class="wp-booking-btn wp-booking-btn-book wbf-style-9dd5f195">

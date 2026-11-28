@@ -9,6 +9,7 @@
     let currentDate = getTodayString();
     let fpInstance = null;
     let overviewData = null;
+    const fdBookings = {};
 
     function getTodayString() {
         const d = new Date();
@@ -107,6 +108,7 @@
 
     // Renderizado general
     function renderOverview(data) {
+        overviewData = data;
         // 1. KPIs Superiores
         const kpis = data.kpis || {};
         document.getElementById('wp-booking-fd-kpi-checkins').textContent = kpis.checkins_count || 0;
@@ -239,9 +241,15 @@
                 hkPill = `<span class="wp-booking-hk-status-pill ${hkClass}">${hkTexts[hkClass] || hkClass}</span>`;
             }
 
-            const cleanPhone = (b.guest_phone || '').replace(/[^0-9]/g, '');
-            const waMsg = encodeURIComponent(`¡Hola ${b.guest_name}! Te esperamos hoy en ${b.property_name}. Tu unidad asignada es: ${b.assigned_unit_name || b.unit_name}. ¿A qué hora calculan llegar aproximadamente?`);
-            const waLink = cleanPhone ? `https://wa.me/${cleanPhone}?text=${waMsg}` : '#';
+            const waTpl = overviewData && overviewData.whatsapp_templates ? overviewData.whatsapp_templates : null;
+            const waLink = (typeof window.bookingFacilBuildWhatsappUrl === 'function')
+                ? (window.bookingFacilBuildWhatsappUrl(b.guest_phone, 'arrival', {
+                    guestName: b.guest_name,
+                    propertyName: b.property_name,
+                    unitName: b.assigned_unit_name || b.unit_name
+                }, waTpl) || '#')
+                : '#';
+            const cleanPhone = waLink !== '#';
 
             return `
                 <div class="wp-booking-fd-card">
@@ -348,9 +356,15 @@
                 ? `<span class="wp-booking-fd-unit-badge">🔑 ${escapeHtml(b.assigned_unit_name)}</span>`
                 : `<span class="wp-booking-fd-unit-badge unassigned">${escapeHtml(b.unit_name)}</span>`;
 
-            const cleanPhone = (b.guest_phone || '').replace(/[^0-9]/g, '');
-            const waMsg = encodeURIComponent(`¡Hola ${b.guest_name}! Muchas gracias por alojarte con nosotros en ${b.property_name}. ¡Esperamos que hayas disfrutado tu estadía y que tengas un excelente regreso!`);
-            const waLink = cleanPhone ? `https://wa.me/${cleanPhone}?text=${waMsg}` : '#';
+            const waTpl = overviewData && overviewData.whatsapp_templates ? overviewData.whatsapp_templates : null;
+            const waLink = (typeof window.bookingFacilBuildWhatsappUrl === 'function')
+                ? (window.bookingFacilBuildWhatsappUrl(b.guest_phone, 'departure', {
+                    guestName: b.guest_name,
+                    propertyName: b.property_name,
+                    unitName: b.assigned_unit_name || b.unit_name
+                }, waTpl) || '#')
+                : '#';
+            const cleanPhone = waLink !== '#';
 
             return `
                 <div class="wp-booking-fd-card">
@@ -376,9 +390,9 @@
 
                     <div class="wp-booking-fd-actions">
                         ${b.is_checked_out
-                            ? '<span class="wp-booking-fd-status-checkout-registered">🚪 Egreso Registrado</span>'
-                            : `<button type="button" class="button button-checkout-ok wp-booking-fd-btn-checkout" data-booking-id="${b.id}" data-unit="${escapeHtml(b.assigned_unit_name)}">
-                                🚪 Registrar Check-out
+                            ? '<span class="wp-booking-fd-status-checkout-registered">🏁 Estadía Finalizada</span>'
+                            : `<button type="button" class="button button-checkout-ok wp-booking-fd-btn-finish" data-booking-id="${b.id}">
+                                🏁 Finalizar
                                </button>`
                         }
 
@@ -392,26 +406,7 @@
             `;
         }).join('');
 
-        // Eventos de Check-out
-        grid.querySelectorAll('.wp-booking-fd-btn-checkout').forEach(btn => {
-            btn.addEventListener('click', function () {
-                const bookingId = this.getAttribute('data-booking-id');
-                const unitName = this.getAttribute('data-unit');
-                if (!confirm(`¿Confirmar egreso de la reserva #${bookingId}?\nLa cabaña '${unitName || 'asignada'}' se marcará automáticamente como SUCIA para el equipo de limpieza.`)) {
-                    return;
-                }
-
-                this.disabled = true;
-                this.textContent = 'Registrando...';
-                apiCall('frontdesk/checkout', 'POST', { booking_id: parseInt(bookingId, 10) })
-                    .then(() => fetchDailyOverview(currentDate))
-                    .catch(err => {
-                        alert('Error al registrar egreso: ' + err.message);
-                        this.disabled = false;
-                        this.textContent = '🚪 Registrar Check-out';
-                    });
-            });
-        });
+        registerFinishButtons(grid, checkouts);
     }
 
     // 🏡 RENDER: EN ESTANCIA
@@ -433,9 +428,15 @@
                 ? '<span class="wp-booking-fd-staying-today-badge">🟢 Ingresó Hoy</span>'
                 : '';
 
-            const cleanPhone = (b.guest_phone || '').replace(/[^0-9]/g, '');
-            const waMsg = encodeURIComponent(`¡Hola ${b.guest_name}! Esperamos que estés disfrutando tu estadía en ${b.property_name}. Si necesitas cualquier asistencia estamos a tu disposición.`);
-            const waLink = cleanPhone ? `https://wa.me/${cleanPhone}?text=${waMsg}` : '#';
+            const waTpl = overviewData && overviewData.whatsapp_templates ? overviewData.whatsapp_templates : null;
+            const waLink = (typeof window.bookingFacilBuildWhatsappUrl === 'function')
+                ? (window.bookingFacilBuildWhatsappUrl(b.guest_phone, 'staying', {
+                    guestName: b.guest_name,
+                    propertyName: b.property_name,
+                    unitName: b.assigned_unit_name || b.unit_name
+                }, waTpl) || '#')
+                : '#';
+            const cleanPhone = waLink !== '#';
 
             return `
                 <div class="wp-booking-fd-card">
@@ -476,6 +477,10 @@
                             </a>
                         ` : ''}
 
+                        <button type="button" class="button wp-booking-fd-btn-finish" data-booking-id="${b.id}" title="Cerrar la estadía (incluye salida anticipada)">
+                            🏁 Finalizar
+                        </button>
+
                         ${isTodayArrival ? `
                             <button type="button" class="button wp-booking-fd-btn-undo-checkin" 
                                 data-booking-id="${b.id}" 
@@ -488,6 +493,8 @@
                 </div>
             `;
         }).join('');
+
+        registerFinishButtons(grid, staying);
 
         // Eventos de Cobro en Estancia
         grid.querySelectorAll('.wp-booking-fd-btn-collect').forEach(btn => {
@@ -613,6 +620,98 @@
     }
 
     // Modal de Cobro Rápido
+    // 🏁 FINALIZAR ESTADÍA (mismo flujo para Salidas Previstas y Huéspedes en Estancia)
+    function registerFinishButtons(grid, bookings) {
+        bookings.forEach(b => { fdBookings[b.id] = b; });
+        grid.querySelectorAll('.wp-booking-fd-btn-finish').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const b = fdBookings[this.getAttribute('data-booking-id')];
+                if (b) openFinishModal(b);
+            });
+        });
+    }
+
+    let finishingBooking = null;
+
+    function openFinishModal(b) {
+        const modal = document.getElementById('wp-booking-fd-finish-modal');
+        if (!modal) return;
+        finishingBooking = b;
+        const today = getTodayString();
+        const balance = Number(b.balance) || 0;
+
+        document.getElementById('wp-booking-fd-finish-details').innerHTML = `
+            <p><strong>Reserva:</strong> #${b.id}</p>
+            <p><strong>Huésped:</strong> ${escapeHtml(b.guest_name)}</p>
+            <p><strong>Unidad:</strong> ${escapeHtml(b.assigned_unit_name || b.unit_name)}</p>
+            <p><strong>Estadía prevista:</strong> ${formatDateDisplay(b.checkin)} al ${formatDateDisplay(b.checkout)}</p>
+        `;
+
+        const debtAlert = document.getElementById('wp-booking-fd-finish-debt-alert');
+        const collectBtn = document.getElementById('wp-booking-fd-finish-collect');
+        const confirmBtn = document.getElementById('wp-booking-fd-finish-confirm');
+        if (balance > 0) {
+            debtAlert.innerHTML = `⚠️ <strong>El huésped adeuda ${formatCurrency(balance)}.</strong> Podés cobrarlo ahora o finalizar igualmente: la reserva quedará con deuda y seguirá visible en Reservas, vista "Con deuda".`;
+            debtAlert.classList.add('visible');
+            collectBtn.classList.remove('wp-booking-fd-is-hidden');
+            confirmBtn.textContent = '🏁 Finalizar de todos modos';
+        } else {
+            debtAlert.classList.remove('visible');
+            collectBtn.classList.add('wp-booking-fd-is-hidden');
+            confirmBtn.textContent = '🏁 Finalizar';
+        }
+
+        // Salida anticipada: solo si hoy es posterior al ingreso y anterior a la salida prevista
+        const shortenWrap = document.getElementById('wp-booking-fd-finish-shorten-wrap');
+        const shortenInput = document.getElementById('wp-booking-fd-finish-shorten');
+        shortenInput.checked = false;
+        if (b.checkin < today && b.checkout > today) {
+            document.getElementById('wp-booking-fd-finish-shorten-text').textContent =
+                `El huésped se va antes de lo previsto: acortar la reserva hasta hoy (${formatDateDisplay(today)}) y recalcular el total. Las noches no usadas dejan de cobrarse.`;
+            shortenWrap.classList.add('visible');
+        } else {
+            shortenWrap.classList.remove('visible');
+        }
+
+        confirmBtn.disabled = false;
+        modal.classList.add('visible');
+    }
+
+    function closeFinishModal() {
+        const modal = document.getElementById('wp-booking-fd-finish-modal');
+        if (modal) modal.classList.remove('visible');
+        finishingBooking = null;
+    }
+
+    function confirmFinishStay() {
+        if (!finishingBooking) return;
+        const b = finishingBooking;
+        const confirmBtn = document.getElementById('wp-booking-fd-finish-confirm');
+        const shorten = document.getElementById('wp-booking-fd-finish-shorten-wrap').classList.contains('visible') &&
+            document.getElementById('wp-booking-fd-finish-shorten').checked;
+
+        confirmBtn.disabled = true;
+        const originalLabel = confirmBtn.textContent;
+        confirmBtn.textContent = 'Finalizando...';
+
+        apiCall('frontdesk/checkout', 'POST', { booking_id: parseInt(b.id, 10), shorten_to_today: shorten })
+            .then(res => {
+                closeFinishModal();
+                // Informar al operador la situación económica final cuando corresponde
+                if (res && Number(res.balance) > 0) {
+                    alert(`Estadía finalizada.\n\nSaldo pendiente de cobro: ${formatCurrency(res.balance)}.\nLa reserva queda en Reservas, vista "Con deuda".`);
+                } else if (res && Number(res.credit) > 0) {
+                    alert(`Estadía finalizada.\n\nEl huésped pagó ${formatCurrency(res.credit)} más que el nuevo total: corresponde devolver o acreditar ese importe.`);
+                }
+                fetchDailyOverview(currentDate);
+            })
+            .catch(err => {
+                alert('No se pudo finalizar la estadía: ' + err.message);
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = originalLabel;
+            });
+    }
+
     function openCollectModal(bookingId, guestName, balance) {
         const modal = document.getElementById('wp-booking-fd-collect-modal');
         const details = document.getElementById('wp-booking-fd-collect-details');
@@ -690,6 +789,15 @@
         });
 
         // Cerrar modal
+        document.getElementById('wp-booking-fd-finish-close')?.addEventListener('click', closeFinishModal);
+        document.getElementById('wp-booking-fd-finish-cancel')?.addEventListener('click', closeFinishModal);
+        document.getElementById('wp-booking-fd-finish-confirm')?.addEventListener('click', confirmFinishStay);
+        document.getElementById('wp-booking-fd-finish-collect')?.addEventListener('click', function () {
+            if (!finishingBooking) return;
+            const b = finishingBooking;
+            closeFinishModal();
+            openCollectModal(b.id, b.guest_name, Number(b.balance) || 0);
+        });
         document.getElementById('wp-booking-fd-collect-close')?.addEventListener('click', closeCollectModal);
         document.getElementById('wp-booking-fd-collect-cancel')?.addEventListener('click', closeCollectModal);
 
